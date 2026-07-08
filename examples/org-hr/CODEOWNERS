@@ -1,0 +1,9 @@
+# Each domain is owned by its steward team. Changes under a domain require the
+# owning team's review before merge (branch protection enforces this on GitHub).
+
+/domains/hr/            @acme/hr-data-office
+/tests/golden/hr.yaml   @acme/hr-data-office
+
+# Framework config changes are owned by the platform team.
+/registry.config.yaml   @acme/data-platform
+/adapters.config.yaml   @acme/data-platform

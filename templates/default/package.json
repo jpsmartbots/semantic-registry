@@ -1,0 +1,17 @@
+{
+  "name": "__PKG_NAME__",
+  "version": "0.1.0",
+  "private": true,
+  "description": "__ORG__ semantic context registry",
+  "scripts": {
+    "validate": "registry validate",
+    "test": "registry test",
+    "plan": "registry plan",
+    "publish:context": "registry publish"
+  },
+  "dependencies": {
+    "@smartbots/registry-cli": "^0.1.0",
+    "@smartbots/adapter-claude": "^0.1.0",
+    "@smartbots/adapter-databricks": "^0.1.0"
+  }
+}

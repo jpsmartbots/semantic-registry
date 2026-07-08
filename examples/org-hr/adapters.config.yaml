@@ -1,0 +1,7 @@
+adapters:
+  claude:
+    enabled: true
+    options: {}
+  databricks:
+    enabled: true
+    options: {}

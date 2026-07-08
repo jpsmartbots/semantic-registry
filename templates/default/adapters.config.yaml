@@ -1,0 +1,9 @@
+# Enable the platforms this org publishes semantics to. Only enabled adapters
+# with a built-in (or installed) implementation will run on `registry publish`.
+adapters:
+  claude:
+    enabled: true
+    options: {}
+  databricks:
+    enabled: true
+    options: {}

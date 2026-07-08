@@ -1,0 +1,7 @@
+org: Acme Corp
+schema_version: 1
+domains:
+  - hr
+governance:
+  model: pr-review
+  breaking_change: gate

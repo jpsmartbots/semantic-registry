@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+import { Command } from "commander";
+import { CliError, EXIT } from "./errors.js";
+import { line, pc } from "./output.js";
+import type { GlobalOpts } from "./output.js";
+import { cmdNew } from "./commands/new.js";
+import { cmdLs } from "./commands/ls.js";
+import { cmdShow } from "./commands/show.js";
+import { cmdValidate } from "./commands/validate.js";
+import { cmdTest } from "./commands/test.js";
+import { cmdPlan } from "./commands/plan.js";
+import { cmdPublish } from "./commands/publish.js";
+import { cmdDoctor } from "./commands/doctor.js";
+
+/** Wrap a command handler with uniform error handling + exit-code plumbing. */
+function run(fn: () => number): void {
+  try {
+    process.exitCode = fn();
+  } catch (err) {
+    if (err instanceof CliError) {
+      line(pc.red(`error: ${err.message}`));
+      process.exitCode = err.code;
+    } else {
+      line(pc.red(`error: ${(err as Error).message}`));
+      process.exitCode = EXIT.config;
+    }
+  }
+}
+
+const program = new Command();
+
+program
+  .name("registry")
+  .description("Own, govern, and publish your enterprise semantic layer (SmartBots).")
+  .version("0.1.0")
+  .option("--json", "machine-readable JSON output")
+  .option("--domain <name>", "scope to a single domain")
+  .option("--target <platform>", "scope to a single adapter/platform")
+  .option("--dry-run", "compute and show, but change nothing")
+  .option("--verbose", "verbose logging")
+  .option("--config <dir>", "registry root directory (default: auto-discover)");
+
+program
+  .command("new")
+  .description("scaffold a new context object")
+  .argument("<type>", "object type or id prefix (term, metric, entity, rule, ...)")
+  .argument("<name>", "snake_case name, e.g. active_employee")
+  .action((type: string, name: string, _opts: unknown, cmd: Command) =>
+    run(() => cmdNew(cmd.optsWithGlobals() as GlobalOpts, type, name)),
+  );
+
+program
+  .command("ls")
+  .description("list context objects")
+  .option("--type <type>", "filter by object type")
+  .action((_opts, cmd: Command) => run(() => cmdLs(cmd.optsWithGlobals() as GlobalOpts & { type?: string })));
+
+program
+  .command("show")
+  .description("show one object with its references and dependents")
+  .argument("<id>", "object id, e.g. term.active_employee")
+  .action((id: string, _opts: unknown, cmd: Command) =>
+    run(() => cmdShow(cmd.optsWithGlobals() as GlobalOpts, id)),
+  );
+
+program
+  .command("validate")
+  .description("validate schema, references, and version discipline")
+  .action((_opts, cmd: Command) => run(() => cmdValidate(cmd.optsWithGlobals() as GlobalOpts)));
+
+program
+  .command("test")
+  .description("run golden-question checks against published context")
+  .action((_opts, cmd: Command) => run(() => cmdTest(cmd.optsWithGlobals() as GlobalOpts)));
+
+program
+  .command("plan")
+  .description("diff the working tree against the published manifest (blast radius)")
+  .action((_opts, cmd: Command) => run(() => cmdPlan(cmd.optsWithGlobals() as GlobalOpts)));
+
+program
+  .command("publish")
+  .description("generate and write platform artifacts via adapters")
+  .action((_opts, cmd: Command) => run(() => cmdPublish(cmd.optsWithGlobals() as GlobalOpts)));
+
+program
+  .command("doctor")
+  .description("check configuration and registry health")
+  .action((_opts, cmd: Command) => run(() => cmdDoctor(cmd.optsWithGlobals() as GlobalOpts)));
+
+program.parse();

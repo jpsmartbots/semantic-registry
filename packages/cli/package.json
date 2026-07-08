@@ -1,0 +1,22 @@
+{
+  "name": "@smartbots/registry-cli",
+  "version": "0.1.0",
+  "description": "The `registry` command-line interface for the SmartBots semantic context registry",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "registry": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean"
+  },
+  "dependencies": {
+    "@smartbots/adapter-claude": "workspace:*",
+    "@smartbots/adapter-databricks": "workspace:*",
+    "@smartbots/registry-core": "workspace:*",
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.6.1"
+  }
+}

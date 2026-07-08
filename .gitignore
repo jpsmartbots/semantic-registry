@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Registry publish outputs (generated artifacts + state) inside example/org repos
+examples/**/dist/
+examples/**/.smartbots/
+
+# Generated at build time by create-smartbots-registry (copied from templates/default)
+packages/create-registry/template/

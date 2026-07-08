@@ -1,0 +1,30 @@
+id: term.active_employee
+type: business_term
+label: Active Employee
+definition: >-
+  A full-time or part-time employee whose HRMS status is active as of the
+  reporting date. Employees on approved leave of absence (LOA) are counted as
+  active. Contractors are excluded.
+domain: hr
+owner: HR Data Office
+version: 2.1.0
+effective_date: "2026-01-15"
+status: approved
+synonyms:
+  - active headcount
+  - active FTE
+counter_examples:
+  - Contractors are excluded (see entity.employee)
+  - Terminated and suspended employees are NOT active
+  - Approved LOA IS included (a common point of disagreement)
+entities:
+  - employee
+references:
+  - entity.employee
+target_platforms:
+  - databricks
+  - claude
+  - glean
+source_mappings:
+  - platform: databricks
+    ref: workspace.hr.dim_employee

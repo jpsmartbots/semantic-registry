@@ -1,0 +1,23 @@
+{
+  "name": "@smartbots/adapter-databricks",
+  "version": "0.1.0",
+  "description": "Publishes registry context objects to Databricks Metric View filters and Genie Space instructions",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean"
+  },
+  "dependencies": {
+    "@smartbots/registry-core": "workspace:*",
+    "yaml": "^2.6.1"
+  }
+}

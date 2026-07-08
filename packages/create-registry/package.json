@@ -1,0 +1,17 @@
+{
+  "name": "create-smartbots-registry",
+  "version": "0.1.0",
+  "description": "Scaffold a new SmartBots semantic context registry (your org's private meaning-layer repo)",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-smartbots-registry": "./dist/index.js"
+  },
+  "files": ["dist", "template"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean && rm -rf template && cp -R ../../templates/default template"
+  },
+  "dependencies": {
+    "picocolors": "^1.1.1"
+  }
+}

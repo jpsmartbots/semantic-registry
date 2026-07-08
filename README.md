@@ -1,0 +1,78 @@
+# SmartBots Semantic Context Registry
+
+A **git-native, meaning-as-code** framework for owning and governing your
+enterprise semantic layer.
+
+Enterprises shouldn't let each AI platform *infer* what their business terms
+mean — inferred meaning drifts, can't be governed, and can't be migrated between
+runtimes. Institutional facts ("an active employee excludes contractors") are
+*decided*, not discovered, so they must be **authored and owned**. This framework
+lets an organization author those definitions once, govern them with git, and
+**publish** them to every platform (Databricks/Genie, Claude/MCP, Glean, BI) via
+typed adapters.
+
+> Rent retrieval. Author meaning. Own governance.
+
+## Two repos
+
+- **This repo** is the open-source *framework* (engine + CLI + adapters +
+  scaffolder). You install it; you don't put your semantics here.
+- **Your org's registry** is a separate private repo, scaffolded from a template,
+  that holds *your* definitions and pins this framework as a dependency.
+
+```bash
+npx create-smartbots-registry my-org-semantics
+cd my-org-semantics && pnpm install
+registry doctor
+```
+
+## Packages
+
+| Package | What it is |
+|---|---|
+| [`@smartbots/registry-core`](packages/core) | Schema, validation, dependency graph, plan engine |
+| [`@smartbots/registry-cli`](packages/cli) | The `registry` CLI (`new`/`ls`/`show`/`validate`/`test`/`plan`/`publish`/`doctor`) |
+| [`@smartbots/adapter-claude`](packages/adapter-claude) | Publishes to Claude context blocks + MCP tool specs |
+| [`@smartbots/adapter-databricks`](packages/adapter-databricks) | Publishes to Databricks Metric Views + Genie instructions |
+| [`create-smartbots-registry`](packages/create-registry) | Scaffolds a new org registry |
+
+## The model
+
+- **Author** typed, versioned YAML objects (terms, metrics, entities, rules)
+  under `domains/<domain>/`, each with an owner and **counter-examples** (what's
+  *excluded* — the load-bearing distinction).
+- **Govern** with git primitives: `CODEOWNERS` routes each domain to its steward;
+  a major version bump is a breaking change; `registry plan` shows the downstream
+  blast radius before merge; `registry validate` blocks a changed definition that
+  wasn't re-versioned.
+- **Publish** with adapters — one registry change compiles into every platform's
+  artifact. No manual per-platform editing, no silent drift.
+
+## Try it on the example
+
+```bash
+pnpm install && pnpm build
+node packages/cli/dist/index.js validate --config examples/org-hr
+node packages/cli/dist/index.js plan     --config examples/org-hr
+node packages/cli/dist/index.js publish  --config examples/org-hr
+node packages/cli/dist/index.js test     --config examples/org-hr
+```
+
+## Development
+
+```bash
+pnpm install
+pnpm build       # build all packages
+pnpm test        # unit + adapter + CLI integration tests
+```
+
+## Roadmap (deliberately deferred)
+
+- Git-backed authoring **UI** for business stewards (forms → commits/PRs)
+- **Live platform push** adapters (Databricks/Claude/Glean via credentials)
+- `registry import` from existing Genie instructions / skill prompts / BI models
+- Feedback-loop ingestion and LLM-based golden evaluation
+
+## License
+
+MIT

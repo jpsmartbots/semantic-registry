@@ -1,0 +1,26 @@
+id: entity.employee
+type: entity
+label: Employee
+definition: >-
+  A person with an employment relationship to the company, recorded in the HRMS.
+  Covers full-time, part-time, and fixed-term staff. Distinct from contractors
+  and vendors, who are engaged commercially rather than employed.
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+synonyms:
+  - staff member
+  - worker
+counter_examples:
+  - Contractors are NOT employees (commercial engagement, no HRMS employment record)
+  - Vendors and agency temps are NOT employees
+entities: []
+references: []
+target_platforms:
+  - databricks
+  - claude
+source_mappings:
+  - platform: databricks
+    ref: workspace.hr.dim_employee

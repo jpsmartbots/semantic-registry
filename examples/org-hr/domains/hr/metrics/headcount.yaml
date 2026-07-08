@@ -1,0 +1,28 @@
+id: metric.headcount
+type: metric
+label: Headcount
+definition: >-
+  The count of active employees as of the reporting date. Uses the Active
+  Employee definition for inclusion, so LOA is counted and contractors are not.
+  Point-in-time, not an average over the period.
+domain: hr
+owner: HR Data Office
+version: 1.2.0
+effective_date: "2026-01-15"
+status: approved
+synonyms:
+  - active headcount
+  - FTE count
+counter_examples:
+  - Not a period average — it is a point-in-time snapshot
+  - Does not include open requisitions or offers not yet accepted
+entities:
+  - employee
+references:
+  - term.active_employee
+target_platforms:
+  - databricks
+  - claude
+source_mappings:
+  - platform: databricks
+    ref: workspace.hr.fct_headcount

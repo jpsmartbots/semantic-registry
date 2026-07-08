@@ -1,0 +1,24 @@
+cases:
+  - question: Are contractors included in active employee counts?
+    expects:
+      object: term.active_employee
+      status: approved
+      contains:
+        - contractors are excluded
+        - approved loa
+  - question: Is headcount a point-in-time number or a period average?
+    expects:
+      object: metric.headcount
+      contains:
+        - point-in-time
+  - question: Does an approved leave of absence count as active?
+    expects:
+      object: rule.loa_inclusion
+      contains:
+        - approved leave of absence
+        - unapproved leave
+  - question: What counts as an employee versus a contractor?
+    expects:
+      object: entity.employee
+      contains:
+        - contractors are not employees

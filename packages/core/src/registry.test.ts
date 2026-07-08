@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import { registryConfigSchema } from "./config.js";
+import { hashObject } from "./hash.js";
+import type { LoadedRegistry } from "./load.js";
+import { buildManifest } from "./manifest.js";
+import { hasChanges, plan } from "./plan.js";
+import { contextObjectSchema } from "./schema.js";
+import type { ContextObject } from "./schema.js";
+import { validateRegistry } from "./validate.js";
+
+function obj(partial: Partial<ContextObject> & { id: string; type: ContextObject["type"] }): ContextObject {
+  return contextObjectSchema.parse({
+    label: partial.id,
+    definition: "d",
+    domain: "hr",
+    owner: "o",
+    version: "1.0.0",
+    effective_date: "2026-01-01",
+    ...partial,
+  });
+}
+
+function loaded(objects: ContextObject[], domains = ["hr"]): LoadedRegistry {
+  return {
+    root: "/tmp/reg",
+    config: registryConfigSchema.parse({ org: "acme", domains }),
+    adapters: { adapters: {} },
+    objects,
+    index: new Map(objects.map((o) => [o.id, o])),
+    files: new Map(objects.map((o) => [o.id, `domains/hr/${o.id}.yaml`])),
+    problems: [],
+  };
+}
+
+describe("validateRegistry", () => {
+  it("flags orphaned references as errors", () => {
+    const reg = loaded([obj({ id: "metric.headcount", type: "metric", references: ["term.missing"] })]);
+    const problems = validateRegistry(reg);
+    expect(problems.some((p) => p.code === "orphaned-ref" && p.severity === "error")).toBe(true);
+  });
+
+  it("warns on id/type prefix mismatch and unknown domain", () => {
+    const reg = loaded([obj({ id: "term.thing", type: "metric", domain: "finance" })]);
+    const problems = validateRegistry(reg);
+    expect(problems.some((p) => p.code === "id-prefix")).toBe(true);
+    expect(problems.some((p) => p.code === "unknown-domain")).toBe(true);
+  });
+
+  it("detects a changed definition without a version bump", () => {
+    const original = obj({ id: "term.active_employee", type: "business_term", definition: "v1" });
+    const manifest = buildManifest([original]);
+    const edited = obj({ id: "term.active_employee", type: "business_term", definition: "v2" });
+    const problems = validateRegistry(loaded([edited]), manifest);
+    expect(problems.some((p) => p.code === "unbumped-change")).toBe(true);
+  });
+
+  it("detects version downgrades", () => {
+    const published = obj({ id: "term.x", type: "business_term", version: "2.0.0" });
+    const manifest = buildManifest([published]);
+    const downgraded = obj({ id: "term.x", type: "business_term", version: "1.0.0" });
+    const problems = validateRegistry(loaded([downgraded]), manifest);
+    expect(problems.some((p) => p.code === "version-downgrade")).toBe(true);
+  });
+
+  it("stays clean when a bumped version accompanies a changed definition", () => {
+    const original = obj({ id: "term.x", type: "business_term", definition: "v1", version: "1.0.0" });
+    const manifest = buildManifest([original]);
+    const bumped = obj({ id: "term.x", type: "business_term", definition: "v2", version: "1.1.0" });
+    const problems = validateRegistry(loaded([bumped]), manifest);
+    expect(problems.filter((p) => p.severity === "error")).toHaveLength(0);
+  });
+});
+
+describe("plan", () => {
+  it("classifies added, changed, and blast radius", () => {
+    const employeeV1 = obj({ id: "entity.employee", type: "entity", version: "1.0.0" });
+    const term = obj({
+      id: "term.active_employee",
+      type: "business_term",
+      entities: ["employee"],
+      target_platforms: ["claude"],
+    });
+    const manifest = buildManifest([employeeV1, term]);
+
+    const employeeV2 = obj({ id: "entity.employee", type: "entity", version: "2.0.0" });
+    const result = plan(loaded([employeeV2, term]), manifest);
+
+    expect(hasChanges(result)).toBe(true);
+    expect(result.changed.map((c) => c.id)).toEqual(["entity.employee"]);
+    expect(result.changed[0]!.level).toBe("major");
+    expect(result.breakingCount).toBe(1);
+    expect(result.affectedObjects).toContain("term.active_employee");
+    expect(result.affectedPlatforms).toContain("claude");
+  });
+
+  it("reports no changes when nothing moved", () => {
+    const a = obj({ id: "term.x", type: "business_term" });
+    const manifest = buildManifest([a]);
+    const result = plan(loaded([a]), manifest);
+    expect(hasChanges(result)).toBe(false);
+  });
+
+  it("treats everything as added with no manifest", () => {
+    const a = obj({ id: "term.x", type: "business_term" });
+    const result = plan(loaded([a]));
+    expect(result.added.map((c) => c.id)).toEqual(["term.x"]);
+  });
+});
+
+describe("hashObject", () => {
+  it("is stable across key order and ignores version", () => {
+    const a = obj({ id: "term.x", type: "business_term", version: "1.0.0", synonyms: ["a", "b"] });
+    const b = obj({ id: "term.x", type: "business_term", version: "9.9.9", synonyms: ["a", "b"] });
+    expect(hashObject(a)).toBe(hashObject(b));
+  });
+});

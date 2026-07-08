@@ -1,0 +1,25 @@
+id: rule.loa_inclusion
+type: business_rule
+label: Leave-of-Absence Inclusion Rule
+definition: >-
+  Employees on an approved leave of absence (parental, medical, sabbatical) are
+  counted as active for headcount and org-hierarchy purposes. Unapproved or
+  lapsed leave is treated as inactive from the lapse date.
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+synonyms:
+  - LOA rule
+counter_examples:
+  - Unapproved leave does NOT count as active
+  - Leave that has lapsed past its approved end date does NOT count as active
+entities:
+  - employee
+references:
+  - term.active_employee
+target_platforms:
+  - databricks
+  - claude
+source_mappings: []

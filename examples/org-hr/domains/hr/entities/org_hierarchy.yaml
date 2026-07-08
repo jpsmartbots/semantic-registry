@@ -1,0 +1,28 @@
+id: entity.org_hierarchy
+type: entity
+label: Org Hierarchy
+definition: >-
+  The reporting structure of employees: each employee has at most one direct
+  manager, forming a tree rooted at the CEO. Reflects the HRMS reporting line as
+  of the effective date, not dotted-line or project relationships.
+domain: hr
+owner: HR Data Office
+version: 1.4.0
+effective_date: "2026-01-15"
+status: approved
+synonyms:
+  - reporting structure
+  - management chain
+counter_examples:
+  - Dotted-line / matrix relationships are NOT part of the hierarchy
+  - Project team membership is NOT a reporting relationship
+entities:
+  - employee
+references:
+  - entity.employee
+target_platforms:
+  - databricks
+  - claude
+source_mappings:
+  - platform: databricks
+    ref: workspace.hr.dim_employee.manager_id

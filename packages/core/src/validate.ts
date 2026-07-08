@@ -1,0 +1,93 @@
+import { hashObject } from "./hash.js";
+import type { LoadedRegistry } from "./load.js";
+import type { PublishedManifest } from "./manifest.js";
+import type { Problem } from "./problems.js";
+import { ID_PREFIX_BY_TYPE } from "./schema.js";
+import { compareSemver } from "./version.js";
+
+/**
+ * Run all cross-object checks on a loaded registry. Includes the load-time
+ * problems so a caller gets a single, complete list. A published `manifest`
+ * (optional) enables drift checks: definition-changed-without-bump and version
+ * downgrades.
+ */
+export function validateRegistry(
+  loaded: LoadedRegistry,
+  manifest?: PublishedManifest,
+): Problem[] {
+  const problems: Problem[] = [...loaded.problems];
+  const { objects, index, files, config } = loaded;
+  const knownDomains = new Set(config.domains);
+
+  for (const obj of objects) {
+    const file = files.get(obj.id);
+
+    const expectedPrefix = ID_PREFIX_BY_TYPE[obj.type];
+    if (!obj.id.startsWith(`${expectedPrefix}.`)) {
+      problems.push({
+        severity: "warning",
+        code: "id-prefix",
+        message: `id '${obj.id}' should start with '${expectedPrefix}.' for type '${obj.type}'`,
+        objectId: obj.id,
+        file,
+      });
+    }
+
+    if (knownDomains.size > 0 && !knownDomains.has(obj.domain)) {
+      problems.push({
+        severity: "warning",
+        code: "unknown-domain",
+        message: `domain '${obj.domain}' is not declared in registry.config.yaml`,
+        objectId: obj.id,
+        file,
+      });
+    }
+
+    for (const ref of obj.references) {
+      const target = index.get(ref);
+      if (!target) {
+        problems.push({
+          severity: "error",
+          code: "orphaned-ref",
+          message: `references unknown object '${ref}'`,
+          objectId: obj.id,
+          file,
+        });
+      } else if (target.status === "deprecated" && obj.status !== "deprecated") {
+        problems.push({
+          severity: "warning",
+          code: "deprecated-ref",
+          message: `references deprecated object '${ref}'`,
+          objectId: obj.id,
+          file,
+        });
+      }
+    }
+
+    if (manifest) {
+      const prev = manifest.objects[obj.id];
+      if (prev) {
+        const cmp = compareSemver(obj.version, prev.version);
+        if (cmp < 0) {
+          problems.push({
+            severity: "error",
+            code: "version-downgrade",
+            message: `version ${obj.version} is lower than published ${prev.version}`,
+            objectId: obj.id,
+            file,
+          });
+        } else if (cmp === 0 && hashObject(obj) !== prev.hash) {
+          problems.push({
+            severity: "error",
+            code: "unbumped-change",
+            message: `definition changed but version ${obj.version} was not bumped`,
+            objectId: obj.id,
+            file,
+          });
+        }
+      }
+    }
+  }
+
+  return problems;
+}

@@ -1,0 +1,8 @@
+# Assign each domain to its steward team so changes require the owning team's
+# review before merge. Enforce with branch protection on your git host.
+#
+# /domains/hr/          @your-org/hr-data-office
+# /domains/finance/     @your-org/finance-data-office
+
+/registry.config.yaml   @your-org/data-platform
+/adapters.config.yaml   @your-org/data-platform
