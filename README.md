@@ -34,6 +34,7 @@ registry doctor
 | [`@smartbots/registry-cli`](packages/cli) | The `registry` CLI (`new`/`ls`/`show`/`validate`/`test`/`plan`/`publish`/`doctor`) |
 | [`@smartbots/adapter-claude`](packages/adapter-claude) | Publishes to Claude context blocks + MCP tool specs |
 | [`@smartbots/adapter-databricks`](packages/adapter-databricks) | Publishes to Databricks Metric Views + Genie instructions |
+| [`@smartbots/registry-ui`](packages/registry-ui) | Git-backed authoring UI for business stewards (`registry ui`) |
 | [`create-smartbots-registry`](packages/create-registry) | Scaffolds a new org registry |
 
 ## The model
@@ -47,6 +48,21 @@ registry doctor
   wasn't re-versioned.
 - **Publish** with adapters — one registry change compiles into every platform's
   artifact. No manual per-platform editing, no silent drift.
+
+## Authoring UI (for business stewards)
+
+Stewards don't edit YAML or open PRs. `registry ui` launches a local, git-backed
+authoring app — a form over the repo that reuses the same schema, validation, and
+dependency graph as the CLI:
+
+```bash
+registry ui                # serves http://localhost:4000 over the current registry
+```
+
+Editing a definition shows inline validation and the downstream blast radius as you
+type; **Save** writes the YAML file; **Commit & push** shells out to git. Source of
+truth stays the repo. (Hosted deployment, SSO, and opening a GitHub PR on save are on
+the roadmap.)
 
 ## Try it on the example
 
@@ -68,7 +84,8 @@ pnpm test        # unit + adapter + CLI integration tests
 
 ## Roadmap (deliberately deferred)
 
-- Git-backed authoring **UI** for business stewards (forms → commits/PRs)
+- Hosted deployment + SSO for the authoring UI, and **opening a GitHub PR on save**
+  (v0 does a local commit/push)
 - **Live platform push** adapters (Databricks/Claude/Glean via credentials)
 - `registry import` from existing Genie instructions / skill prompts / BI models
 - Feedback-loop ingestion and LLM-based golden evaluation

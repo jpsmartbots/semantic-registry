@@ -1,5 +1,7 @@
 export * from "./schema.js";
 export * from "./config.js";
+export * from "./paths.js";
+export * from "./serialize.js";
 export * from "./adapter.js";
 export * from "./problems.js";
 export * from "./hash.js";

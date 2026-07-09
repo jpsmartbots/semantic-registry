@@ -11,6 +11,8 @@ platform.
 ```bash
 pnpm install
 registry doctor            # check config + adapters
+registry ui                # author in a browser (business stewards) — http://localhost:4000
+# or author from the CLI:
 registry new term active_employee --domain hr
 # edit the generated file, then:
 registry validate

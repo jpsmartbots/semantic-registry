@@ -12,3 +12,5 @@ examples/**/.smartbots/
 
 # Generated at build time by create-smartbots-registry (copied from templates/default)
 packages/create-registry/template/
+.demo-registry/
+.claude/

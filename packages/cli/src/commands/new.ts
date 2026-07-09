@@ -1,33 +1,20 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ID_PREFIX_BY_TYPE, OBJECT_TYPES } from "@smartbots/registry-core";
+import {
+  idFor,
+  objectRelPath,
+  OBJECT_TYPES,
+  resolveType as resolveTypeCore,
+  slugFromName,
+} from "@smartbots/registry-core";
 import type { ObjectType } from "@smartbots/registry-core";
 import { resolveRoot } from "../context.js";
 import { CliError, EXIT } from "../errors.js";
 import { line, pc, printJson } from "../output.js";
 import type { GlobalOpts } from "../output.js";
 
-const FOLDER_BY_TYPE: Record<ObjectType, string> = {
-  business_term: "terms",
-  metric: "metrics",
-  entity: "entities",
-  business_rule: "rules",
-  source_mapping: "sources",
-  agent_contract: "agents",
-  feedback_signal: "feedback",
-};
-
-const TYPE_BY_ALIAS: Record<string, ObjectType> = (() => {
-  const map: Record<string, ObjectType> = {};
-  for (const t of OBJECT_TYPES) {
-    map[t] = t;
-    map[ID_PREFIX_BY_TYPE[t]] = t;
-  }
-  return map;
-})();
-
 function resolveType(input: string): ObjectType {
-  const t = TYPE_BY_ALIAS[input];
+  const t = resolveTypeCore(input);
   if (!t) {
     throw new CliError(
       `Unknown type '${input}'. Use one of: ${OBJECT_TYPES.join(", ")} (or their id prefixes).`,
@@ -67,11 +54,10 @@ export function cmdNew(
 ): number {
   if (!opts.domain) throw new CliError("--domain is required for `new`", EXIT.config);
   const type = resolveType(typeInput);
-  const prefix = ID_PREFIX_BY_TYPE[type];
-  const slug = name.replace(/^.*\./, "");
-  const id = `${prefix}.${slug}`;
+  const slug = slugFromName(name);
+  const id = idFor(type, slug);
   const root = resolveRoot(opts);
-  const relPath = join("domains", opts.domain, FOLDER_BY_TYPE[type], `${slug}.yaml`);
+  const relPath = objectRelPath(opts.domain, type, slug);
   const abs = join(root, relPath);
   if (existsSync(abs)) {
     throw new CliError(`File already exists: ${relPath}`, EXIT.config);

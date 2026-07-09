@@ -11,6 +11,7 @@ import { cmdTest } from "./commands/test.js";
 import { cmdPlan } from "./commands/plan.js";
 import { cmdPublish } from "./commands/publish.js";
 import { cmdDoctor } from "./commands/doctor.js";
+import { cmdUi } from "./commands/ui.js";
 
 /** Wrap a command handler with uniform error handling + exit-code plumbing. */
 function run(fn: () => number): void {
@@ -87,5 +88,24 @@ program
   .command("doctor")
   .description("check configuration and registry health")
   .action((_opts, cmd: Command) => run(() => cmdDoctor(cmd.optsWithGlobals() as GlobalOpts)));
+
+program
+  .command("ui")
+  .description("launch the git-backed authoring UI for business stewards")
+  .option("--port <n>", "port to listen on", "4000")
+  .option("--no-open", "do not open a browser window")
+  .action(async (_opts, cmd: Command) => {
+    try {
+      await cmdUi(cmd.optsWithGlobals() as GlobalOpts & { port?: string; open?: boolean });
+    } catch (err) {
+      if (err instanceof CliError) {
+        line(pc.red(`error: ${err.message}`));
+        process.exitCode = err.code;
+      } else {
+        line(pc.red(`error: ${(err as Error).message}`));
+        process.exitCode = EXIT.config;
+      }
+    }
+  });
 
 program.parse();

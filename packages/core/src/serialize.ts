@@ -1,0 +1,29 @@
+import { stringify as stringifyYaml } from "yaml";
+import type { ContextObject } from "./schema.js";
+
+/**
+ * Serialize a context object to canonical YAML with a stable, human-friendly
+ * field order (matching how objects are authored). Empty optional arrays are
+ * kept so the file shows the full shape the steward can fill in.
+ */
+export function stringifyObject(obj: ContextObject): string {
+  const ordered: Record<string, unknown> = {
+    id: obj.id,
+    type: obj.type,
+    label: obj.label,
+    definition: obj.definition,
+    domain: obj.domain,
+    owner: obj.owner,
+    version: obj.version,
+    effective_date: obj.effective_date,
+    status: obj.status,
+    synonyms: obj.synonyms,
+    counter_examples: obj.counter_examples,
+    entities: obj.entities,
+    references: obj.references,
+    target_platforms: obj.target_platforms,
+    source_mappings: obj.source_mappings,
+  };
+  if (obj.published) ordered.published = obj.published;
+  return stringifyYaml(ordered, { lineWidth: 0 });
+}
