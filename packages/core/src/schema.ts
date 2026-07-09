@@ -63,7 +63,13 @@ export const contextObjectSchema = z
     label: z.string().min(1),
     definition: z.string().min(1),
     domain: z.string().min(1),
-    owner: z.string().min(1),
+    // Optional at the schema level so freshly-captured drafts (whose steward is
+    // often unknown) still validate. An owner is *required to approve* — enforced
+    // in validate.ts, not here. Missing/null normalizes to "".
+    owner: z
+      .string()
+      .nullish()
+      .transform((v) => v ?? ""),
     version: z.string().regex(SEMVER_RE, "version must be semver (major.minor.patch)"),
     effective_date: z.string().min(1),
     status: z.enum(OBJECT_STATUSES).default("draft"),

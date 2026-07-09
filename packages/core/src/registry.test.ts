@@ -124,4 +124,32 @@ describe("hashObject", () => {
     });
     expect(hashObject(sourced)).toBe(hashObject(bare));
   });
+
+  it("ignores lifecycle metadata so approving a draft is not an unversioned change", () => {
+    const draft = obj({ id: "term.x", type: "business_term", definition: "d", status: "draft", owner: "" });
+    const approved = obj({
+      id: "term.x",
+      type: "business_term",
+      definition: "d",
+      status: "approved",
+      owner: "HR Data Office",
+      effective_date: "2027-01-01",
+    });
+    expect(hashObject(approved)).toBe(hashObject(draft));
+  });
+});
+
+describe("owner governance", () => {
+  it("allows a draft with no owner (warning, not error)", () => {
+    const reg = loaded([obj({ id: "term.x", type: "business_term", status: "draft", owner: "" })]);
+    const problems = validateRegistry(reg);
+    expect(problems.some((p) => p.code === "owner-missing" && p.severity === "warning")).toBe(true);
+    expect(problems.some((p) => p.severity === "error")).toBe(false);
+  });
+
+  it("requires an owner to approve", () => {
+    const reg = loaded([obj({ id: "term.x", type: "business_term", status: "approved", owner: "" })]);
+    const problems = validateRegistry(reg);
+    expect(problems.some((p) => p.code === "owner-required" && p.severity === "error")).toBe(true);
+  });
 });

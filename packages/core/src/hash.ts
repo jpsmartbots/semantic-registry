@@ -24,9 +24,18 @@ function sortKeys(value: unknown): unknown {
  * bumped".
  */
 export function hashObject(obj: ContextObject): string {
-  // Exclude version, publish bookkeeping, and provenance — provenance records
-  // where the meaning came from, not the meaning itself, so editing it must not
-  // force a version bump.
-  const { version: _version, published: _published, provenance: _provenance, ...rest } = obj;
-  return createHash("sha256").update(stableStringify(rest)).digest("hex").slice(0, 16);
+  // Hash the *meaning* only. Lifecycle/governance metadata — version, status,
+  // owner, effective_date, provenance, publish bookkeeping — is excluded, so
+  // approving a draft (assigning an owner, flipping status) never looks like an
+  // unversioned change to the definition.
+  const {
+    version: _version,
+    status: _status,
+    owner: _owner,
+    effective_date: _effectiveDate,
+    provenance: _provenance,
+    published: _published,
+    ...meaning
+  } = obj;
+  return createHash("sha256").update(stableStringify(meaning)).digest("hex").slice(0, 16);
 }

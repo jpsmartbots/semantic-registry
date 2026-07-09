@@ -45,7 +45,7 @@ label: Active Employee
 definition: >-                    # the authoritative meaning, in business language
   ...
 domain: hr
-owner: HR Data Office             # the accountable steward; LEAVE BLANK if not stated
+owner: ""                         # accountable steward; use "" if not stated (drafts may omit it)
 version: 0.1.0                    # start new drafts at 0.1.0
 effective_date: "2026-07-09"
 status: draft                     # ALWAYS draft for AI-authored objects
@@ -77,7 +77,10 @@ provenance:                       # WHERE the meaning came from — always recor
    - `status: draft`, `version: 0.1.0`;
    - `references`/`entities` links to related objects (existing or newly drafted);
    - `owner` **only if stated** — otherwise leave blank and raise a question.
-5. **Validate.** Run `registry validate` and fix schema/reference errors.
+5. **Validate.** Run `registry validate` and fix schema/reference **errors**.
+   A `owner-missing` **warning** on a draft is EXPECTED and fine — do not try to
+   fix it by inventing an owner or deleting the field; add it to your questions
+   instead. Drafts are allowed to be incomplete; owner is only required to approve.
 6. **Show the blast radius.** Run `registry plan`.
 7. **Summarize for the steward**: the drafts created, the links proposed, and a
    short list of **clarifying questions** for everything the transcript did not

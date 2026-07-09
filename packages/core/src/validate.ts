@@ -33,6 +33,26 @@ export function validateRegistry(
       });
     }
 
+    if (!obj.owner.trim()) {
+      if (obj.status === "draft") {
+        problems.push({
+          severity: "warning",
+          code: "owner-missing",
+          message: "draft has no owner — assign a steward before approving",
+          objectId: obj.id,
+          file,
+        });
+      } else {
+        problems.push({
+          severity: "error",
+          code: "owner-required",
+          message: `owner is required to set status '${obj.status}' (only drafts may omit it)`,
+          objectId: obj.id,
+          file,
+        });
+      }
+    }
+
     if (knownDomains.size > 0 && !knownDomains.has(obj.domain)) {
       problems.push({
         severity: "warning",
