@@ -24,6 +24,9 @@ function sortKeys(value: unknown): unknown {
  * bumped".
  */
 export function hashObject(obj: ContextObject): string {
-  const { version: _version, published: _published, ...rest } = obj;
+  // Exclude version, publish bookkeeping, and provenance — provenance records
+  // where the meaning came from, not the meaning itself, so editing it must not
+  // force a version bump.
+  const { version: _version, published: _published, provenance: _provenance, ...rest } = obj;
   return createHash("sha256").update(stableStringify(rest)).digest("hex").slice(0, 16);
 }

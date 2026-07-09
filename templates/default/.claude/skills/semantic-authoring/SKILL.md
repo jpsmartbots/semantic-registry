@@ -1,0 +1,113 @@
+---
+name: semantic-authoring
+description: >-
+  Turn tribal knowledge — workshop recordings, meeting transcripts, notes, or
+  existing platform artifacts — into governed DRAFT context objects in this
+  semantic registry. Use when the user drops a transcript in transcripts/, says
+  "capture these terms", "draft objects from this workshop", "we call it X…", or
+  asks to add business definitions/metrics/entities from a conversation. Produces
+  reviewable YAML drafts; never publishes.
+---
+
+# Authoring semantics from conversations
+
+This repository is an **enterprise semantic context registry**: the governed,
+versioned definitions (terms, metrics, entities, rules) that AI platforms
+consume. Your job with this skill is to convert unstructured business knowledge
+into **draft** context objects that a human steward then ratifies. You draft;
+the human decides.
+
+## Where things live
+
+- Definitions: `domains/<domain>/<folder>/<slug>.yaml`
+  (`terms/`, `metrics/`, `entities/`, `rules/`, `sources/`, `agents/`, `feedback/`).
+- Source material: `transcripts/` (recordings, transcripts, notes you work from).
+- Golden checks: `tests/golden/`.
+
+## The CLI is your toolkit (run, don't reinvent)
+
+Use the `registry` command (via `pnpm exec registry <cmd>`) — do not hand-roll
+validation or publishing:
+
+- `registry ls` / `registry show <id>` — see what already exists (for dedup).
+- `registry new <type> <name> --domain <d>` — scaffold a file, or write YAML directly.
+- `registry validate` — schema + reference + version checks. **Run after every draft.**
+- `registry plan` — shows the downstream blast radius of your changes.
+- `registry ui` — the human's review surface.
+- **Never run `registry publish`.** Publishing is a human/CI action.
+
+## The object shape (author these fields)
+
+```yaml
+id: term.active_employee          # prefix.snake_case; prefix must match type
+type: business_term               # business_term|metric|entity|business_rule|source_mapping|agent_contract|feedback_signal
+label: Active Employee
+definition: >-                    # the authoritative meaning, in business language
+  ...
+domain: hr
+owner: HR Data Office             # the accountable steward; LEAVE BLANK if not stated
+version: 0.1.0                    # start new drafts at 0.1.0
+effective_date: "2026-07-09"
+status: draft                     # ALWAYS draft for AI-authored objects
+synonyms: [active headcount]
+counter_examples:                 # REQUIRED thinking: what is EXCLUDED / the constraint
+  - Contractors are excluded
+entities: [employee]              # bare entity names this depends on
+references: [entity.employee]     # full ids this depends on
+target_platforms: [databricks, claude]
+source_mappings: []
+provenance:                       # WHERE the meaning came from — always record it
+  - source: workshop 2026-06-12 supply-chain planning
+    ref: transcripts/2026-06-12-supply-chain.md
+    quote: "RCF is constrained because of supply..."
+```
+
+## Procedure: transcript → draft objects
+
+1. **Read the source** from `transcripts/` (or the pasted text).
+2. **List candidate concepts** — the jargon, acronyms, metrics, and entities the
+   business people used. Keep the exact phrasing they used.
+3. **Dedup first.** `registry ls` and skim `domains/` — if a concept already
+   exists (possibly under a different name), propose an edit/synonym, not a new object.
+4. **Draft each object.** For every concept, write a YAML file with:
+   - a plain-language `definition`;
+   - `counter_examples` — actively hunt the transcript for what's **excluded** and
+     any **constraint** ("constrained *by supply*"). This is the load-bearing part;
+   - `provenance` with the `source` and a `quote` of the actual words;
+   - `status: draft`, `version: 0.1.0`;
+   - `references`/`entities` links to related objects (existing or newly drafted);
+   - `owner` **only if stated** — otherwise leave blank and raise a question.
+5. **Validate.** Run `registry validate` and fix schema/reference errors.
+6. **Show the blast radius.** Run `registry plan`.
+7. **Summarize for the steward**: the drafts created, the links proposed, and a
+   short list of **clarifying questions** for everything the transcript did not
+   settle (owners, ambiguous constraints, unclear scope).
+8. **Open a PR** for review: create a branch (`git checkout -b capture/<topic>`),
+   commit the drafts. **Do not push to `main`. Do not publish.**
+
+## Guardrails (do not violate)
+
+- Everything you author is `status: draft` with `provenance`. Never `approved`.
+- Never run `registry publish`; never commit to `main`.
+- **Ask, don't invent.** If the transcript doesn't state an owner, a boundary, or
+  the nature of a constraint, leave the field blank and put it in your questions —
+  do not guess a plausible value. A confident wrong definition is the failure mode
+  this whole system exists to prevent.
+
+## Worked example (RCF / URCF)
+
+From a supply-chain workshop transcript containing *"RCF is constrained because of
+supply, URCF is what we could sell if supply weren't the limit; the supply-chain
+manager looks at the gap to see achievable vs potential revenue"*, draft:
+
+- `entity.supply_constraint` — the limiting factor (draft; ask: manufacturing
+  capacity, allocation, or both?).
+- `term.urcf` — "Unconstrained Revenue Forecast": potential revenue if supply were
+  unlimited. counter_examples: "ignores supply limits". provenance quote attached.
+- `term.rcf` — "Constrained Revenue Forecast": achievable revenue given supply
+  limits. counter_examples: "excludes demand that can't be met due to supply — that
+  gap is URCF − RCF". references: `[term.urcf, entity.supply_constraint]`.
+
+Then: `registry validate`, `registry plan`, summarize, list questions ("Who owns
+RCF/URCF? Is the constraint manufacturing or allocation?"), open a PR. Leave the
+approval to the steward.

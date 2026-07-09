@@ -49,6 +49,28 @@ registry doctor
 - **Publish** with adapters — one registry change compiles into every platform's
   artifact. No manual per-platform editing, no silent drift.
 
+## Capturing meaning (ingestion)
+
+Authoring objects by hand doesn't scale — most meaning is tribal knowledge that
+lives in conversations, not forms. There are three ingestion paths, and the
+framework core stays LLM-free (the intelligence is external and optional):
+
+1. **Manual** — the authoring UI (`registry ui`) or `registry new`. Always available.
+2. **Claude-assisted** — a bundled [`semantic-authoring` skill](templates/default/.claude/skills/semantic-authoring/SKILL.md)
+   that teaches Claude (in Claude Cowork, Claude Code, or the Agent SDK) this repo,
+   the `registry` CLI, and how to turn a workshop transcript into **draft** objects:
+   drop a recording/notes in `transcripts/`, then ask Claude to "draft objects from
+   this transcript". It extracts terms, hunts for counter-examples/constraints,
+   records **provenance** (source + quote), dedups against existing objects, runs
+   `registry validate`/`plan`, and opens a PR — it never publishes. A steward then
+   ratifies in the UI or via PR review.
+3. **Standalone extractor** *(roadmap)* — `registry import transcript` with a
+   pluggable model provider, for the no-Cowork / on-prem case. Shares the same
+   procedure and output contract as the skill.
+
+Every captured draft carries `status: draft` and `provenance`, and flows through
+the same validation and governance as a hand-authored object.
+
 ## Authoring UI (for business stewards)
 
 Stewards don't edit YAML or open PRs. `registry ui` launches a local, git-backed
@@ -86,6 +108,8 @@ pnpm test        # unit + adapter + CLI integration tests
 
 - Hosted deployment + SSO for the authoring UI, and **opening a GitHub PR on save**
   (v0 does a local commit/push)
+- **Standalone LLM extractor** (`registry import transcript`) with a pluggable
+  provider — the no-Cowork / on-prem ingestion path
 - **Live platform push** adapters (Databricks/Claude/Glean via credentials)
 - `registry import` from existing Genie instructions / skill prompts / BI models
 - Feedback-loop ingestion and LLM-based golden evaluation

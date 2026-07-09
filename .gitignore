@@ -13,4 +13,7 @@ examples/**/.smartbots/
 # Generated at build time by create-smartbots-registry (copied from templates/default)
 packages/create-registry/template/
 .demo-registry/
-.claude/
+
+# Machine-specific local config at the repo root only (e.g. preview launch.json).
+# Nested .claude/ dirs (template + example skills) are intentionally tracked.
+/.claude/

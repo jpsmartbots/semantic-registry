@@ -11,7 +11,7 @@ synonyms:
   - staff member
   - worker
 counter_examples:
-  - Contractor/s are NOT employees (commercial engagement, no HRMS employment record)
+  - Contractors are NOT employees (commercial engagement, no HRMS employment record)
   - Vendors and agency temps are NOT employees
 entities: []
 references: []

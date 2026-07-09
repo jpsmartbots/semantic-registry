@@ -42,6 +42,20 @@ const sourceMapping = z.object({
 });
 export type SourceMapping = z.infer<typeof sourceMapping>;
 
+/**
+ * Where a definition's meaning came from — the audit trail for tribal knowledge
+ * captured from workshops, transcripts, or existing platform artifacts. A decided
+ * fact's only ground is the decision, so we record where the decision was voiced.
+ */
+const provenanceEntry = z
+  .object({
+    source: z.string().min(1),
+    ref: z.string().optional(),
+    quote: z.string().optional(),
+  })
+  .strict();
+export type ProvenanceEntry = z.infer<typeof provenanceEntry>;
+
 export const contextObjectSchema = z
   .object({
     id: z.string().regex(OBJECT_ID_RE, "id must be `prefix.snake_case_name`"),
@@ -60,6 +74,7 @@ export const contextObjectSchema = z
     counter_examples: z.array(z.string()).default([]),
     target_platforms: z.array(z.string()).default([]),
     source_mappings: z.array(sourceMapping).default([]),
+    provenance: z.array(provenanceEntry).optional(),
     published: z.record(z.string(), z.string()).optional(),
   })
   .strict();

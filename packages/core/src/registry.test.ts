@@ -113,4 +113,15 @@ describe("hashObject", () => {
     const b = obj({ id: "term.x", type: "business_term", version: "9.9.9", synonyms: ["a", "b"] });
     expect(hashObject(a)).toBe(hashObject(b));
   });
+
+  it("ignores provenance (origin is not meaning)", () => {
+    const bare = obj({ id: "term.x", type: "business_term", definition: "d" });
+    const sourced = obj({
+      id: "term.x",
+      type: "business_term",
+      definition: "d",
+      provenance: [{ source: "workshop 2026-06-12", quote: "we call it RCF" }],
+    });
+    expect(hashObject(sourced)).toBe(hashObject(bare));
+  });
 });
