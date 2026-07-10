@@ -23,9 +23,9 @@ function nameOf(o: ContextObject): string {
  */
 function renderMetricView(o: ContextObject): string {
   const b = o.binding!.databricks!;
-  if (!b.measure) {
+  if (b.measures.length === 0) {
     throw new Error(
-      `metric '${o.id}' has a databricks binding but no 'measure' expression — a Metric View requires one.`,
+      `metric '${o.id}' has a databricks binding but no measures — a Metric View requires at least one.`,
     );
   }
   const doc: Record<string, unknown> = {
@@ -36,7 +36,7 @@ function renderMetricView(o: ContextObject): string {
   if (b.dimensions.length) {
     doc.dimensions = b.dimensions.map((d) => ({ name: d.name, expr: d.expr }));
   }
-  doc.measures = [{ name: o.label, expr: b.measure }];
+  doc.measures = b.measures.map((m) => ({ name: m.name, expr: m.expr }));
   return (
     `# ${o.label} (${o.id}, v${o.version}) — generated from the semantic registry.\n` +
     `# Do not edit here; edit the registry and re-publish.\n` +
@@ -75,7 +75,8 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
     const b = o.binding?.databricks;
     if (b) {
       lines.push("");
-      lines.push(`Backed by \`${b.source}\`${b.measure ? ` · measure: \`${b.measure}\`` : ""}.`);
+      const measures = b.measures.map((m) => `\`${m.name}\``).join(", ");
+      lines.push(`Backed by \`${b.source}\`${measures ? ` · measures: ${measures}` : ""}.`);
       if (isDeployableMetric(o)) {
         lines.push(`Query via the \`${nameOf(o)}\` Metric View.`);
       }
@@ -109,3 +110,7 @@ export const databricksAdapter: Adapter = {
 };
 
 export default databricksAdapter;
+
+export { DatabricksClient } from "./client.js";
+export type { DatabricksClientOptions, QueryResult } from "./client.js";
+export { metricViewDDL, parseMetricViewDDL, objectFromMetricView } from "./metricview.js";

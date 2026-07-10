@@ -12,19 +12,35 @@ import { cmdPlan } from "./commands/plan.js";
 import { cmdPublish } from "./commands/publish.js";
 import { cmdDoctor } from "./commands/doctor.js";
 import { cmdUi } from "./commands/ui.js";
+import { cmdConnect } from "./commands/connect.js";
+import { cmdImport } from "./commands/import.js";
+import { cmdDeploy } from "./commands/deploy.js";
 
 /** Wrap a command handler with uniform error handling + exit-code plumbing. */
 function run(fn: () => number): void {
   try {
     process.exitCode = fn();
   } catch (err) {
-    if (err instanceof CliError) {
-      line(pc.red(`error: ${err.message}`));
-      process.exitCode = err.code;
-    } else {
-      line(pc.red(`error: ${(err as Error).message}`));
-      process.exitCode = EXIT.config;
-    }
+    reportError(err);
+  }
+}
+
+/** Async variant for commands that do I/O (ui, connect, import, deploy). */
+async function runAsync(fn: () => Promise<void>): Promise<void> {
+  try {
+    await fn();
+  } catch (err) {
+    reportError(err);
+  }
+}
+
+function reportError(err: unknown): void {
+  if (err instanceof CliError) {
+    line(pc.red(`error: ${err.message}`));
+    process.exitCode = err.code;
+  } else {
+    line(pc.red(`error: ${(err as Error).message}`));
+    process.exitCode = EXIT.config;
   }
 }
 
@@ -88,6 +104,33 @@ program
   .command("doctor")
   .description("check configuration and registry health")
   .action((_opts, cmd: Command) => run(() => cmdDoctor(cmd.optsWithGlobals() as GlobalOpts)));
+
+program
+  .command("connect")
+  .description("save a platform connection (host + warehouse) to adapters.config.yaml")
+  .argument("<platform>", "platform to connect (databricks)")
+  .option("--host <host>", "workspace host, e.g. dbc-xxxx.cloud.databricks.com")
+  .option("--warehouse <id>", "SQL warehouse id")
+  .action((platform: string, _o: unknown, cmd: Command) =>
+    runAsync(() => cmdConnect(cmd.optsWithGlobals() as GlobalOpts & { host?: string; warehouse?: string }, platform)),
+  );
+
+program
+  .command("import")
+  .description("import existing definitions from a platform as draft objects")
+  .argument("<platform>", "source platform (databricks)")
+  .option("--from <catalog.schema>", "Unity Catalog schema to import Metric Views from")
+  .action((platform: string, _o: unknown, cmd: Command) =>
+    runAsync(() => cmdImport(cmd.optsWithGlobals() as GlobalOpts & { from?: string }, platform)),
+  );
+
+program
+  .command("deploy")
+  .description("deploy metric objects as live Databricks Metric Views")
+  .option("--into <catalog.schema>", "target schema for the Metric Views")
+  .action((_o: unknown, cmd: Command) =>
+    runAsync(() => cmdDeploy(cmd.optsWithGlobals() as GlobalOpts & { into?: string })),
+  );
 
 program
   .command("ui")

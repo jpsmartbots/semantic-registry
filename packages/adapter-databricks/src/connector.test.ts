@@ -1,0 +1,120 @@
+import { describe, expect, it, vi } from "vitest";
+import { parse as parseYaml } from "yaml";
+import { contextObjectSchema } from "@smartbots/registry-core";
+import type { ContextObject } from "@smartbots/registry-core";
+import { DatabricksClient } from "./client.js";
+import { metricViewDDL, objectFromMetricView, parseMetricViewDDL } from "./metricview.js";
+
+function metric(): ContextObject {
+  return contextObjectSchema.parse({
+    id: "metric.headcount",
+    type: "metric",
+    label: "Headcount",
+    definition: "d",
+    domain: "hr",
+    owner: "HR",
+    version: "1.2.0",
+    effective_date: "2026-01-01",
+    binding: {
+      databricks: {
+        source: "workspace.hr.fct_headcount",
+        filter: "is_active = true",
+        dimensions: [{ name: "Department", expr: "department" }],
+        measures: [{ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" }],
+      },
+    },
+  });
+}
+
+describe("metricViewDDL", () => {
+  it("wraps the binding YAML in CREATE OR REPLACE ... WITH METRICS", () => {
+    const ddl = metricViewDDL(metric(), "sandbox.registry_demo");
+    expect(ddl).toContain("CREATE OR REPLACE VIEW `sandbox`.`registry_demo`.`headcount`");
+    expect(ddl).toContain("WITH METRICS");
+    const yaml = /\$\$([\s\S]*?)\$\$/.exec(ddl)![1]!;
+    const doc = parseYaml(yaml);
+    expect(doc.version).toBe("0.1");
+    expect(doc.source).toBe("workspace.hr.fct_headcount");
+    expect(doc.measures[0].expr).toBe("COUNT(DISTINCT employee_id)");
+  });
+
+  it("refuses to deploy an object without measures", () => {
+    const noBind = contextObjectSchema.parse({
+      id: "metric.x",
+      type: "metric",
+      label: "X",
+      definition: "d",
+      domain: "hr",
+      owner: "o",
+      version: "1.0.0",
+      effective_date: "2026-01-01",
+    });
+    expect(() => metricViewDDL(noBind, "s.s")).toThrow(/deployable/);
+  });
+});
+
+describe("parseMetricViewDDL", () => {
+  it("round-trips a SHOW CREATE metric view back to a binding", () => {
+    const showCreate = metricViewDDL(metric(), "cat.sch");
+    const b = parseMetricViewDDL(showCreate)!;
+    expect(b.source).toBe("workspace.hr.fct_headcount");
+    expect(b.filter).toBe("is_active = true");
+    expect(b.dimensions[0]).toEqual({ name: "Department", expr: "department" });
+    expect(b.measures[0]).toEqual({ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" });
+  });
+
+  it("returns null for a non-metric (plain) view", () => {
+    expect(parseMetricViewDDL("CREATE VIEW a.b.c AS SELECT 1")).toBeNull();
+  });
+});
+
+describe("objectFromMetricView", () => {
+  it("produces a valid draft metric object with provenance", () => {
+    const b = parseMetricViewDDL(metricViewDDL(metric(), "cat.sch"))!;
+    const obj = objectFromMetricView({ viewName: "headcount", domain: "hr", binding: b, from: "cat.sch" });
+    expect(obj.id).toBe("metric.headcount");
+    expect(obj.status).toBe("draft");
+    expect(obj.provenance?.[0]?.source).toBe("databricks:cat.sch");
+    expect(obj.binding?.databricks?.measures[0]?.expr).toBe("COUNT(DISTINCT employee_id)");
+  });
+});
+
+describe("DatabricksClient", () => {
+  it("posts a statement, polls to SUCCEEDED, and returns rows", async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url);
+      calls.push(`${init?.method ?? "GET"} ${u}`);
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init!.body));
+        expect(body.warehouse_id).toBe("wh1");
+        expect((init!.headers as Record<string, string>).authorization).toBe("Bearer tok");
+        return new Response(JSON.stringify({ statement_id: "s1", status: { state: "RUNNING" } }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          statement_id: "s1",
+          status: { state: "SUCCEEDED" },
+          manifest: { schema: { columns: [{ name: "one" }] } },
+          result: { data_array: [["1"]] },
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const client = new DatabricksClient({ host: "example.databricks.com", warehouseId: "wh1", token: "tok", fetchImpl, pollMs: 1 });
+    const res = await client.execute("SELECT 1");
+    expect(res.columns).toEqual(["one"]);
+    expect(res.rows).toEqual([["1"]]);
+    expect(calls[0]).toBe("POST https://example.databricks.com/api/2.0/sql/statements");
+    expect(calls[1]).toContain("GET https://example.databricks.com/api/2.0/sql/statements/s1");
+  });
+
+  it("throws when the statement fails", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify({ statement_id: "s", status: { state: "FAILED", error: { message: "boom" } } }), { status: 200 }),
+    ) as unknown as typeof fetch;
+    const client = new DatabricksClient({ host: "h", warehouseId: "w", token: "t", fetchImpl });
+    await expect(client.execute("SELECT bad")).rejects.toThrow(/boom/);
+  });
+});

@@ -33,8 +33,8 @@ describe("databricksAdapter", () => {
       databricks: {
         source: "workspace.hr.fct_headcount",
         filter: "is_active = true",
-        measure: "COUNT(DISTINCT employee_id)",
         dimensions: [{ name: "Department", expr: "department" }],
+        measures: [{ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" }],
       },
     },
   });
@@ -62,11 +62,11 @@ describe("databricksAdapter", () => {
     expect(doc.dimensions[0]).toEqual({ name: "Department", expr: "department" });
   });
 
-  it("throws when a bound metric has no measure expression", () => {
+  it("throws when a bound metric has no measures", () => {
     const bad = obj({
       id: "metric.bad",
       type: "metric",
-      binding: { databricks: { source: "s.t", dimensions: [] } },
+      binding: { databricks: { source: "s.t", dimensions: [], measures: [] } },
     });
     expect(() => databricksAdapter.generate([bad], ctx)).toThrow(/measure/);
   });

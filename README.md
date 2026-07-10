@@ -130,6 +130,31 @@ isn't compiled to a deployable view. Business stewards own the meaning; engineer
 add the binding — both live in one versioned object, and changing a `measure`
 expression requires a version bump like any other semantic change.
 
+## Databricks round-trip (import + live deploy)
+
+Beyond emitting files, the Databricks connector can read existing Metric Views
+into the registry and deploy them back — over the SQL Statement Execution API
+(host + PAT + SQL warehouse, no native deps).
+
+```bash
+export DATABRICKS_HOST=dbc-xxxx.cloud.databricks.com
+export DATABRICKS_TOKEN=dapi...
+registry connect databricks --host "$DATABRICKS_HOST" --warehouse <warehouse-id>
+
+# import existing Metric Views as draft metric objects (with bindings + provenance)
+registry import databricks --from main.hr
+
+# edit in the UI / YAML, bump the version, then re-deploy — safely, to a sandbox:
+registry deploy --into sandbox.registry_demo --dry-run   # prints the DDL
+registry deploy --into sandbox.registry_demo             # CREATE OR REPLACE the views
+```
+
+`deploy` requires an explicit `--into <catalog.schema>` so you never overwrite the
+source views by accident. Imported objects come in as `status: draft` with
+`provenance: databricks:<schema>`, so they flow through the same review/governance
+as anything else. File emission (`registry publish`) is unchanged — deploy is an
+additional, separate step.
+
 ## Development
 
 ```bash

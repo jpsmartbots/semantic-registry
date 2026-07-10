@@ -66,12 +66,17 @@ const dimensionBinding = z
   .object({ name: z.string().min(1), expr: z.string().min(1) })
   .strict();
 
+const measureBinding = z
+  .object({ name: z.string().min(1), expr: z.string().min(1) })
+  .strict();
+export type MeasureBinding = z.infer<typeof measureBinding>;
+
 const databricksBinding = z
   .object({
     source: z.string().min(1),
     filter: z.string().optional(),
-    measure: z.string().optional(),
     dimensions: z.array(dimensionBinding).default([]),
+    measures: z.array(measureBinding).default([]),
   })
   .strict();
 export type DatabricksBinding = z.infer<typeof databricksBinding>;
