@@ -96,6 +96,40 @@ node packages/cli/dist/index.js publish  --config examples/org-hr
 node packages/cli/dist/index.js test     --config examples/org-hr
 ```
 
+## Adapters: how meaning becomes platform artifacts
+
+Publishing compiles each object into platform-native artifacts. The compile step
+is pure, deterministic code (no LLM) — it runs in CI on every publish.
+
+An object's meaning (definition, counter-examples, synonyms) always flows into
+descriptive artifacts. To produce a *deployable, executable* artifact, add an
+optional `binding` — the implementation a data engineer supplies:
+
+```yaml
+id: metric.headcount
+type: metric
+definition: Count of active employees, point-in-time; LOA included, contractors excluded.
+binding:
+  databricks:
+    source: workspace.hr.fct_headcount
+    filter: "is_active = true OR on_approved_loa = true"
+    measure: "COUNT(DISTINCT employee_id)"
+    dimensions:
+      - { name: Department, expr: department }
+```
+
+The **Databricks adapter** then emits:
+- `metric_views/<name>.yaml` — a deployable Unity Catalog **Metric View**
+  (`version: 0.1`, source, filter, dimensions, measures) for every metric with a
+  binding;
+- `genie_instructions.md` — NL definitions, scope rules, and synonyms for the
+  Genie Space, cross-referencing the Metric Views.
+
+A metric without a binding still contributes to the Genie instructions; it just
+isn't compiled to a deployable view. Business stewards own the meaning; engineers
+add the binding — both live in one versioned object, and changing a `measure`
+expression requires a version bump like any other semantic change.
+
 ## Development
 
 ```bash

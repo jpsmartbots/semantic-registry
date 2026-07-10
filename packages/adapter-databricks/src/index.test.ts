@@ -22,39 +22,62 @@ const ctx: GenerateContext = {
 };
 
 describe("databricksAdapter", () => {
-  const objects = [
-    obj({
-      id: "metric.headcount",
-      type: "metric",
-      label: "Headcount",
-      definition: "Count of active employees.",
-      counter_examples: ["Excludes contractors"],
-      synonyms: ["FTE count"],
-      source_mappings: [{ platform: "databricks", ref: "workspace.hr.dim_employee" }],
-    }),
-    obj({ id: "entity.employee", type: "entity", label: "Employee" }),
-  ];
+  const boundMetric = obj({
+    id: "metric.headcount",
+    type: "metric",
+    label: "Headcount",
+    definition: "Count of active employees.",
+    counter_examples: ["Excludes contractors"],
+    synonyms: ["FTE count"],
+    binding: {
+      databricks: {
+        source: "workspace.hr.fct_headcount",
+        filter: "is_active = true",
+        measure: "COUNT(DISTINCT employee_id)",
+        dimensions: [{ name: "Department", expr: "department" }],
+      },
+    },
+  });
+  const term = obj({ id: "term.active_employee", type: "business_term", label: "Active Employee" });
+  const unboundMetric = obj({ id: "metric.attrition", type: "metric", label: "Attrition" });
 
-  it("emits genie instructions plus metric views for metric-like objects only", () => {
-    const paths = databricksAdapter.generate(objects, ctx).map((a) => a.path);
-    expect(paths).toEqual(["hr/genie_instructions.md", "hr/headcount.metric_view.yaml"]);
+  it("emits a deployable Metric View only for metrics with a binding", () => {
+    const paths = databricksAdapter.generate([boundMetric, term, unboundMetric], ctx).map((a) => a.path);
+    expect(paths).toContain("hr/metric_views/headcount.yaml");
+    expect(paths).toContain("hr/genie_instructions.md");
+    // no binding → no metric view for these
+    expect(paths).not.toContain("hr/metric_views/attrition.yaml");
+    expect(paths.some((p) => p.includes("active_employee"))).toBe(false);
   });
 
-  it("renders a valid metric-view yaml with source mappings", () => {
+  it("renders a valid UC Metric View from the binding", () => {
     const mv = databricksAdapter
-      .generate(objects, ctx)
-      .find((a) => a.path === "hr/headcount.metric_view.yaml")!;
+      .generate([boundMetric], ctx)
+      .find((a) => a.path === "hr/metric_views/headcount.yaml")!;
     const doc = parseYaml(mv.content);
-    expect(doc.name).toBe("headcount");
-    expect(doc.filter_rules).toEqual(["Excludes contractors"]);
-    expect(doc.source_mappings[0].ref).toBe("workspace.hr.dim_employee");
+    expect(doc.version).toBe("0.1");
+    expect(doc.source).toBe("workspace.hr.fct_headcount");
+    expect(doc.filter).toBe("is_active = true");
+    expect(doc.measures[0]).toEqual({ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" });
+    expect(doc.dimensions[0]).toEqual({ name: "Department", expr: "department" });
   });
 
-  it("includes scope rules in the genie instructions", () => {
+  it("throws when a bound metric has no measure expression", () => {
+    const bad = obj({
+      id: "metric.bad",
+      type: "metric",
+      binding: { databricks: { source: "s.t", dimensions: [] } },
+    });
+    expect(() => databricksAdapter.generate([bad], ctx)).toThrow(/measure/);
+  });
+
+  it("flows definitions, scope rules, and binding hints into Genie instructions", () => {
     const gi = databricksAdapter
-      .generate(objects, ctx)
+      .generate([boundMetric, term], ctx)
       .find((a) => a.path === "hr/genie_instructions.md")!;
-    expect(gi.content).toContain("Excludes contractors");
     expect(gi.content).toContain("Acme — hr Genie Space instructions");
+    expect(gi.content).toContain("Excludes contractors");
+    expect(gi.content).toContain("workspace.hr.fct_headcount");
+    expect(gi.content).toContain("Query via the `headcount` Metric View.");
   });
 });

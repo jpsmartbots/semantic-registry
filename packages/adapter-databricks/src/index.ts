@@ -11,26 +11,42 @@ function groupByDomain(objects: ContextObject[]): Map<string, ContextObject[]> {
   return map;
 }
 
-/** Objects that translate to a Metric View artifact. */
-function isMetricViewObject(o: ContextObject): boolean {
-  return o.type === "metric" || o.type === "business_term" || o.type === "business_rule";
+function nameOf(o: ContextObject): string {
+  return o.id.split(".")[1] ?? o.id;
 }
 
+/**
+ * Render a deployable Unity Catalog Metric View from a metric object's Databricks
+ * binding. Throws if the metric declares a binding but no measure expression —
+ * a metric view is not queryable without a measure, and silently dropping it
+ * would hide the mistake.
+ */
 function renderMetricView(o: ContextObject): string {
-  const doc = {
-    name: o.id.split(".")[1] ?? o.id,
-    label: o.label,
-    version: o.version,
-    owner: o.owner,
-    definition: o.definition,
-    synonyms: o.synonyms,
-    filter_rules: o.counter_examples,
-    source_mappings: o.source_mappings.map((s) => ({ platform: s.platform, ref: s.ref })),
+  const b = o.binding!.databricks!;
+  if (!b.measure) {
+    throw new Error(
+      `metric '${o.id}' has a databricks binding but no 'measure' expression — a Metric View requires one.`,
+    );
+  }
+  const doc: Record<string, unknown> = {
+    version: "0.1",
+    source: b.source,
   };
+  if (b.filter) doc.filter = b.filter;
+  if (b.dimensions.length) {
+    doc.dimensions = b.dimensions.map((d) => ({ name: d.name, expr: d.expr }));
+  }
+  doc.measures = [{ name: o.label, expr: b.measure }];
   return (
-    `# Generated from the semantic registry — do not edit by hand.\n` +
+    `# ${o.label} (${o.id}, v${o.version}) — generated from the semantic registry.\n` +
+    `# Do not edit here; edit the registry and re-publish.\n` +
     stringifyYaml(doc)
   );
+}
+
+/** True when a metric carries enough binding to compile to a deployable Metric View. */
+function isDeployableMetric(o: ContextObject): boolean {
+  return o.type === "metric" && !!o.binding?.databricks?.source;
 }
 
 function renderGenieInstructions(domain: string, org: string, objects: ContextObject[]): string {
@@ -39,7 +55,8 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
     `# ${org} — ${domain} Genie Space instructions`,
     "",
     "> Generated from the semantic registry. Do not edit in the Genie UI; edit",
-    "> the registry and re-publish.",
+    "> the registry and re-publish. Paste these into the Genie Space general",
+    "> instructions; deploy the metric_view YAML files as Unity Catalog Metric Views.",
     "",
   ];
   for (const o of sorted) {
@@ -54,6 +71,14 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
     if (o.synonyms.length) {
       lines.push("");
       lines.push(`Synonyms: ${o.synonyms.join(", ")}`);
+    }
+    const b = o.binding?.databricks;
+    if (b) {
+      lines.push("");
+      lines.push(`Backed by \`${b.source}\`${b.measure ? ` · measure: \`${b.measure}\`` : ""}.`);
+      if (isDeployableMetric(o)) {
+        lines.push(`Query via the \`${nameOf(o)}\` Metric View.`);
+      }
     }
     lines.push("");
   }
@@ -71,12 +96,12 @@ export const databricksAdapter: Adapter = {
         content: renderGenieInstructions(domain, ctx.config.org, domainObjects),
       });
       for (const o of domainObjects) {
-        if (!isMetricViewObject(o)) continue;
-        const name = o.id.split(".")[1] ?? o.id;
-        artifacts.push({
-          path: `${domain}/${name}.metric_view.yaml`,
-          content: renderMetricView(o),
-        });
+        if (isDeployableMetric(o)) {
+          artifacts.push({
+            path: `${domain}/metric_views/${nameOf(o)}.yaml`,
+            content: renderMetricView(o),
+          });
+        }
       }
     }
     return artifacts.sort((a, b) => a.path.localeCompare(b.path));

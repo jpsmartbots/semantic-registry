@@ -56,6 +56,33 @@ const provenanceEntry = z
   .strict();
 export type ProvenanceEntry = z.infer<typeof provenanceEntry>;
 
+/**
+ * Platform binding — the *executable* implementation of a definition, kept
+ * alongside its meaning so an adapter can compile a deployable artifact. Optional:
+ * a semantics-only object omits it and adapters emit description/instructions only.
+ * Business stewards author the meaning; data engineers add the binding.
+ */
+const dimensionBinding = z
+  .object({ name: z.string().min(1), expr: z.string().min(1) })
+  .strict();
+
+const databricksBinding = z
+  .object({
+    source: z.string().min(1),
+    filter: z.string().optional(),
+    measure: z.string().optional(),
+    dimensions: z.array(dimensionBinding).default([]),
+  })
+  .strict();
+export type DatabricksBinding = z.infer<typeof databricksBinding>;
+
+const binding = z
+  .object({
+    databricks: databricksBinding.optional(),
+  })
+  .strict();
+export type Binding = z.infer<typeof binding>;
+
 export const contextObjectSchema = z
   .object({
     id: z.string().regex(OBJECT_ID_RE, "id must be `prefix.snake_case_name`"),
@@ -80,6 +107,7 @@ export const contextObjectSchema = z
     counter_examples: z.array(z.string()).default([]),
     target_platforms: z.array(z.string()).default([]),
     source_mappings: z.array(sourceMapping).default([]),
+    binding: binding.optional(),
     provenance: z.array(provenanceEntry).optional(),
     published: z.record(z.string(), z.string()).optional(),
   })

@@ -26,3 +26,13 @@ target_platforms:
 source_mappings:
   - platform: databricks
     ref: workspace.hr.fct_headcount
+binding:
+  databricks:
+    source: workspace.hr.fct_headcount
+    filter: "is_active = true OR on_approved_loa = true"
+    measure: "COUNT(DISTINCT employee_id)"
+    dimensions:
+      - name: Department
+        expr: department
+      - name: Location
+        expr: location
