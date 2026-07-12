@@ -1,0 +1,22 @@
+{
+  "name": "@smartbots/adapter-neo4j",
+  "version": "0.1.0",
+  "description": "Publishes the registry ontology (entities + relationships) to a Neo4j graph schema",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean"
+  },
+  "dependencies": {
+    "@smartbots/registry-core": "workspace:*"
+  }
+}

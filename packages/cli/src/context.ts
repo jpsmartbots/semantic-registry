@@ -9,6 +9,7 @@ import {
 import type { Adapter, LoadedRegistry, PublishedManifest } from "@smartbots/registry-core";
 import { claudeAdapter } from "@smartbots/adapter-claude";
 import { databricksAdapter } from "@smartbots/adapter-databricks";
+import { neo4jAdapter } from "@smartbots/adapter-neo4j";
 import { CliError, EXIT } from "./errors.js";
 import type { GlobalOpts } from "./output.js";
 
@@ -16,6 +17,7 @@ import type { GlobalOpts } from "./output.js";
 export const ADAPTERS: Record<string, Adapter> = {
   claude: claudeAdapter,
   databricks: databricksAdapter,
+  neo4j: neo4jAdapter,
 };
 
 export interface CliContext {

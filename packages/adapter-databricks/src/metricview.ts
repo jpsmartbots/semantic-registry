@@ -43,7 +43,10 @@ export function assembleView(view: ContextObject, members: ContextObject[]): Rec
 }
 
 export function metricViewBodyYaml(doc: Record<string, unknown>): string {
-  return stringifyYaml(doc, { lineWidth: 0 });
+  // YAML 1.2 (this lib) emits `on:` bare, but Databricks' metric-view parser reads
+  // `on`/`off`/`yes`/`no` as booleans (YAML 1.1). Quote those keys so a join's
+  // `on:` stays a string key.
+  return stringifyYaml(doc, { lineWidth: 0 }).replace(/^(\s*)(on|off|yes|no):(\s)/gim, '$1"$2":$3');
 }
 
 /**

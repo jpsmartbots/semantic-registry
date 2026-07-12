@@ -62,6 +62,23 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
       const measure = o.binding.databricks.measure;
       lines.push(`Measure: \`${measure.expr}\`${o.binding.databricks.view ? ` (in ${o.binding.databricks.view})` : ""}.`);
     }
+    if (o.type === "relationship" && o.relation) {
+      lines.push("");
+      const r = o.relation;
+      lines.push(`Relates \`${r.subject}\` → \`${r.object}\` (${r.cardinality}${r.inverse_label ? `, inverse: ${r.inverse_label}` : ""}).`);
+    }
+    lines.push("");
+  }
+
+  // Compact join map so Genie knows how the entities relate.
+  const rels = sorted.filter((o) => o.type === "relationship" && o.relation);
+  if (rels.length) {
+    lines.push("## Relationships (how entities relate / join)");
+    lines.push("");
+    for (const o of rels) {
+      const r = o.relation!;
+      lines.push(`- **${o.label}**: \`${r.subject}\` → \`${r.object}\` (${r.cardinality})`);
+    }
     lines.push("");
   }
   return lines.join("\n");

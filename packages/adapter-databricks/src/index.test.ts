@@ -84,4 +84,20 @@ describe("databricksAdapter", () => {
     expect(gi.content).toContain("Total Revenue");
     expect(gi.content).toContain("SUM(source.totalPrice)");
   });
+
+  it("renders relationships as join guidance in the Genie instructions", () => {
+    const emp = obj({ id: "entity.employee", type: "entity", label: "Employee" });
+    const dept = obj({ id: "entity.department", type: "entity", label: "Department" });
+    const memberOf = obj({
+      id: "rel.member_of",
+      type: "relationship",
+      label: "Member Of",
+      relation: { subject: "entity.employee", object: "entity.department", cardinality: "many_to_one", directed: true },
+    });
+    const gi = databricksAdapter
+      .generate([emp, dept, memberOf], ctx)
+      .find((a) => a.path === "sales/genie_instructions.md")!;
+    expect(gi.content).toContain("Relationships (how entities relate / join)");
+    expect(gi.content).toContain("`entity.employee` → `entity.department` (many_to_one)");
+  });
 });

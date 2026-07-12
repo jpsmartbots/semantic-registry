@@ -5,3 +5,7 @@ adapters:
   databricks:
     enabled: true
     options: {}
+  neo4j:
+    enabled: true
+    options:
+      database: neo4j

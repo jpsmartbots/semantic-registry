@@ -4,8 +4,10 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { objectRelPath, slugFromName, stringifyObject } from "@smartbots/registry-core";
 import type { ContextObject } from "@smartbots/registry-core";
 import { objectsFromMetricView, parseMetricViewYaml } from "@smartbots/adapter-databricks";
+import { objectsFromNeo4jSchema } from "@smartbots/adapter-neo4j";
 import { loadContext } from "../context.js";
 import { databricksClient } from "../databricks.js";
+import { neo4jClient } from "../neo4j.js";
 import { CliError, EXIT } from "../errors.js";
 import { line, pc, printJson } from "../output.js";
 import type { GlobalOpts } from "../output.js";
@@ -34,11 +36,40 @@ function ensureDomainRegistered(root: string, domain: string): void {
   }
 }
 
-/** Import Databricks Metric Views as a metric_view container + per-measure metrics. */
 export async function cmdImport(opts: GlobalOpts & ImportOpts, platform: string): Promise<void> {
-  if (platform !== "databricks") {
-    throw new CliError(`Unsupported import source '${platform}'. Supported: databricks.`, EXIT.config);
-  }
+  if (platform === "databricks") return importDatabricks(opts);
+  if (platform === "neo4j") return importNeo4j(opts);
+  throw new CliError(`Unsupported import source '${platform}'. Supported: databricks, neo4j.`, EXIT.config);
+}
+
+/** Import an existing Neo4j graph's schema as draft entity + relationship objects. */
+async function importNeo4j(opts: GlobalOpts & ImportOpts): Promise<void> {
+  const ctx = loadContext(opts);
+  const client = neo4jClient(ctx.loaded);
+  const domain = opts.domain || "graph";
+
+  const labelsRes = await client.run("CALL db.labels() YIELD label RETURN label");
+  const nodeLabels = (labelsRes[0]?.rows ?? []).map((r) => String(r[0])).filter(Boolean);
+  const relsRes = await client.run(
+    "MATCH (a)-[r]->(b) RETURN DISTINCT labels(a)[0] AS `from`, type(r) AS type, labels(b)[0] AS `to`",
+  );
+  const rels = (relsRes[0]?.rows ?? [])
+    .map((r) => ({ from: String(r[0]), type: String(r[1]), to: String(r[2]) }))
+    .filter((r) => r.from && r.type && r.to);
+
+  const objects = objectsFromNeo4jSchema({ domain, nodeLabels, rels, from: "neo4j" });
+  const written = objects.map((o) => writeObject(ctx.root, o));
+  if (written.length) ensureDomainRegistered(ctx.root, domain);
+
+  if (opts.json) return printJson({ from: "neo4j", domain, imported: written });
+  for (const rel of written) line(`${pc.green("imported")} ${rel}`);
+  line("");
+  line(`imported ${nodeLabels.length} entit(ies) + ${rels.length} relationship(s) into domain '${domain}'.`);
+  if (written.length) line(pc.dim("Review the drafts (definitions + cardinality are TODO), then `registry validate`."));
+}
+
+/** Import Databricks Metric Views as a metric_view container + per-measure metrics. */
+async function importDatabricks(opts: GlobalOpts & ImportOpts): Promise<void> {
   if (!opts.from) throw new CliError("import databricks requires --from <catalog.schema>", EXIT.config);
 
   const ctx = loadContext(opts);

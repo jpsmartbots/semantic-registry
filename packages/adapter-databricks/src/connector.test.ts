@@ -83,9 +83,13 @@ describe("assembleView + metricViewDDL (reassemble)", () => {
 
     const ddl = metricViewDDL(view, metrics, "sandbox.demo");
     expect(ddl).toContain("CREATE OR REPLACE VIEW `sandbox`.`demo`.`bakehouse_metrics`");
+    // join `on` key must be quoted so Databricks (YAML 1.1) doesn't read it as boolean
+    expect(ddl).toContain('"on":');
+    expect(ddl).not.toMatch(/^\s*on:/m);
     const parsed = parseYaml(/\$\$([\s\S]*?)\$\$/.exec(ddl)![1]!);
     expect(parsed.measures[0].display_name).toBeDefined();
     expect(parsed.joins[0].name).toBe("customers");
+    expect(parsed.joins[0].on).toBe("source.customerID = customers.customerID");
   });
 
   it("refuses to deploy a view with no members", () => {
