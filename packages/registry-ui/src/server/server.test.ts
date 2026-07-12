@@ -62,62 +62,10 @@ describe("registry-ui server", () => {
     expect(data.referencedBy).toContain("term.active_employee");
   });
 
-  it("dry-run validate reports blast radius for a candidate edit", async () => {
-    const { object } = await (await get("/api/objects/entity.employee")).json();
-    const res = await (await post("/api/objects/validate", { ...object, version: "2.0.0" })).json();
-    expect(res.ok).toBe(true);
-    expect(res.affectedObjects).toContain("term.active_employee");
-  });
-
-  it("dry-run validate flags a bad candidate", async () => {
-    const res = await (await post("/api/objects/validate", { id: "term.x", type: "business_term" })).json();
-    expect(res.ok).toBe(false);
-    expect(res.issues.length).toBeGreaterThan(0);
-  });
-
-  it("saves an object to disk and reloads", async () => {
-    const { object } = await (await get("/api/objects/term.active_employee")).json();
-    const edited = { ...object, synonyms: [...object.synonyms, "roster count"], version: "2.2.0" };
-    const res = await (await post("/api/objects", edited)).json();
-    expect(res.ok).toBe(true);
-    const written = readFileSync(join(root, res.path), "utf8");
-    expect(written).toContain("roster count");
-    expect(written).toContain("version: 2.2.0");
-  });
-
-  it("rejects an invalid save with 400 + issues", async () => {
-    const res = await post("/api/objects", { id: "bad id", type: "metric" });
-    expect(res.status).toBe(400);
-    expect((await res.json()).issues.length).toBeGreaterThan(0);
-  });
-});
-
-describe("git commit endpoint", () => {
-  it("commits staged changes in a real repo", async () => {
-    const gitRoot = mkdtempSync(join(tmpdir(), "reg-git-"));
-    cpSync(FIXTURE, gitRoot, { recursive: true });
-    rmSync(join(gitRoot, ".smartbots"), { recursive: true, force: true });
-    rmSync(join(gitRoot, "dist"), { recursive: true, force: true });
-    execFileSync("git", ["init", "-q"], { cwd: gitRoot });
-    execFileSync("git", ["config", "user.email", "t@t.dev"], { cwd: gitRoot });
-    execFileSync("git", ["config", "user.name", "t"], { cwd: gitRoot });
-
-    const app = createApp(gitRoot);
-    const srv = app.listen(0);
-    const b = `http://localhost:${(srv.address() as AddressInfo).port}`;
-    const res = await (
-      await fetch(b + "/api/git/commit", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: "chore: seed", push: false }),
-      })
-    ).json();
-    srv.close();
-
-    expect(res.ok).toBe(true);
-    expect(res.committed).toBe(true);
-    const log = execFileSync("git", ["log", "--oneline"], { cwd: gitRoot, encoding: "utf8" });
-    expect(log).toContain("chore: seed");
-    expect(existsSync(gitRoot)).toBe(true);
+  it("is read-only — write and commit routes are not mounted", async () => {
+    const write = await post("/api/objects", { id: "term.x", type: "business_term" });
+    const commit = await post("/api/git/commit", { message: "nope" });
+    expect(write.status).toBe(404);
+    expect(commit.status).toBe(404);
   });
 });

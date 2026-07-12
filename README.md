@@ -55,7 +55,7 @@ Authoring objects by hand doesn't scale — most meaning is tribal knowledge tha
 lives in conversations, not forms. There are three ingestion paths, and the
 framework core stays LLM-free (the intelligence is external and optional):
 
-1. **Manual** — the authoring UI (`registry ui`) or `registry new`. Always available.
+1. **Manual** — `registry new` (or `registry import`) on the terminal. Always available.
 2. **Claude-assisted** — a bundled [`semantic-authoring` skill](templates/default/.claude/skills/semantic-authoring/SKILL.md)
    that teaches Claude (in Claude Cowork, Claude Code, or the Agent SDK) this repo,
    the `registry` CLI, and how to turn a workshop transcript into **draft** objects:
@@ -63,7 +63,7 @@ framework core stays LLM-free (the intelligence is external and optional):
    this transcript". It extracts terms, hunts for counter-examples/constraints,
    records **provenance** (source + quote), dedups against existing objects, runs
    `registry validate`/`plan`, and opens a PR — it never publishes. A steward then
-   ratifies in the UI or via PR review.
+   ratifies via PR review (and can browse everything in the read-only UI).
 3. **Standalone extractor** *(roadmap)* — `registry import transcript` with a
    pluggable model provider, for the no-Cowork / on-prem case. Shares the same
    procedure and output contract as the skill.
@@ -71,20 +71,25 @@ framework core stays LLM-free (the intelligence is external and optional):
 Every captured draft carries `status: draft` and `provenance`, and flows through
 the same validation and governance as a hand-authored object.
 
-## Authoring UI (for business stewards)
+## Read-only UI
 
-Stewards don't edit YAML or open PRs. `registry ui` launches a local, git-backed
-authoring app — a form over the repo that reuses the same schema, validation, and
-dependency graph as the CLI:
+`registry ui` launches a local, **read-only** viewer over the registry — browse
+objects, definitions, counter-examples, bindings (source/joins/dimensions/measures),
+dependencies, and validation status. It never writes: all changes happen on the
+terminal (`registry new` / `import` / `rename-domain`, edit YAML, git).
 
 ```bash
 registry ui                # serves http://localhost:4000 over the current registry
 ```
 
-Editing a definition shows inline validation and the downstream blast radius as you
-type; **Save** writes the YAML file; **Commit & push** shells out to git. Source of
-truth stays the repo. (Hosted deployment, SSO, and opening a GitHub PR on save are on
-the roadmap.)
+## Managing the registry from the terminal
+
+```bash
+registry new metric revenue --domain sales   # scaffold an object
+registry rename-domain jp_smartbots_ai sales # move a whole domain
+registry validate                            # schema, references, version discipline
+registry plan                                # blast radius of pending changes
+```
 
 ## Try it on the example
 

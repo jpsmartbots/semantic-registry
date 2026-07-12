@@ -22,5 +22,5 @@ export async function cmdUi(opts: GlobalOpts & { port?: string; open?: boolean }
   const port = opts.port ? Number(opts.port) : 4000;
   const { url } = await mod.startServer({ root, port, open: opts.open !== false });
   line(`${pc.green("registry ui")} → ${pc.bold(url)}   ${pc.dim(`(serving ${root})`)}`);
-  line(pc.dim("Business stewards can author here. Press Ctrl+C to stop."));
+  line(pc.dim("Read-only viewer. Author on the terminal (`registry …`). Press Ctrl+C to stop."));
 }

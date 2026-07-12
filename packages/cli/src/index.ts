@@ -15,6 +15,7 @@ import { cmdUi } from "./commands/ui.js";
 import { cmdConnect } from "./commands/connect.js";
 import { cmdImport } from "./commands/import.js";
 import { cmdDeploy } from "./commands/deploy.js";
+import { cmdRenameDomain } from "./commands/rename-domain.js";
 
 /** Wrap a command handler with uniform error handling + exit-code plumbing. */
 function run(fn: () => number): void {
@@ -130,6 +131,15 @@ program
   .option("--into <catalog.schema>", "target schema for the Metric Views")
   .action((_o: unknown, cmd: Command) =>
     runAsync(() => cmdDeploy(cmd.optsWithGlobals() as GlobalOpts & { into?: string })),
+  );
+
+program
+  .command("rename-domain")
+  .description("rename a domain: move its objects and update the config")
+  .argument("<old>", "current domain name")
+  .argument("<new>", "new domain name")
+  .action((oldD: string, newD: string, _o: unknown, cmd: Command) =>
+    run(() => cmdRenameDomain(cmd.optsWithGlobals() as GlobalOpts, oldD, newD)),
   );
 
 program
