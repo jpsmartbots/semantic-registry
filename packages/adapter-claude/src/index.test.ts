@@ -55,4 +55,23 @@ describe("claudeAdapter", () => {
       "term.active_employee",
     ]);
   });
+
+  it("renders the ontology and an ontology_query tool when relationships exist", () => {
+    const dept = obj({ id: "entity.department", type: "entity", label: "Department" });
+    const memberOf = obj({
+      id: "rel.member_of",
+      type: "relationship",
+      label: "Member Of",
+      relation: { subject: "entity.employee", object: "entity.department", cardinality: "many_to_one", directed: true },
+    });
+    const arts = claudeAdapter.generate([...objects, dept, memberOf], ctx);
+    const block = arts.find((a) => a.path === "hr.context.md")!;
+    expect(block.content).toContain("## Ontology (entities & relationships)");
+    expect(block.content).toContain("Member Of → `entity.department` (many_to_one)");
+
+    const spec = JSON.parse(arts.find((a) => a.path === "hr.mcp.json")!.content);
+    const ontologyTool = spec.tools.find((t: { name: string }) => t.name === "hr_ontology_query");
+    expect(ontologyTool).toBeDefined();
+    expect(ontologyTool.inputSchema.properties.entity_id.enum).toContain("entity.department");
+  });
 });

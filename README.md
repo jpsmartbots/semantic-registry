@@ -34,6 +34,7 @@ registry doctor
 | [`@smartbots/registry-cli`](packages/cli) | The `registry` CLI (`new`/`ls`/`show`/`validate`/`test`/`plan`/`publish`/`doctor`) |
 | [`@smartbots/adapter-claude`](packages/adapter-claude) | Publishes to Claude context blocks + MCP tool specs |
 | [`@smartbots/adapter-databricks`](packages/adapter-databricks) | Publishes to Databricks Metric Views + Genie instructions |
+| [`@smartbots/adapter-neo4j`](packages/adapter-neo4j) | Publishes the ontology to a Neo4j graph schema (constraints) |
 | [`@smartbots/registry-ui`](packages/registry-ui) | Git-backed authoring UI for business stewards (`registry ui`) |
 | [`create-smartbots-registry`](packages/create-registry) | Scaffolds a new org registry |
 
@@ -196,7 +197,22 @@ The registry holds the **schema/ontology only** — entity and relationship *typ
 and their cardinality/constraints. The instance data (the actual nodes and edges)
 lives in the graph platform. `registry ui` → the **Graph** tab renders the ontology
 (entities as nodes, relationships as edges); click any node or edge for its governed
-definition. Publishing the ontology to a graph database (Neo4j) is on the roadmap.
+definition.
+
+### Consuming the graph
+
+One governed ontology is projected into each platform's native mechanism — the
+same source, so everyone agrees on what an entity means and how it joins:
+
+- **Databricks Genie** — relationships become a "how entities relate / join"
+  section in the generated Genie instructions (join guidance from one source).
+- **Neo4j** — `registry deploy --target neo4j` (or `publish`) emits the graph
+  *schema*: a uniqueness constraint per entity label + the canonical
+  `(:Subject)-[:REL]->(:Object)` patterns. `registry import neo4j` reads an existing
+  graph's labels/relationships back into draft objects. Instance data stays in Neo4j.
+- **Claude / MCP** — the Claude context block gains an Ontology section, and the
+  MCP spec gains an `ontology_query` tool so an agent can fetch an entity's
+  definition + its relationships for graph reasoning.
 
 ## Development
 
@@ -212,9 +228,9 @@ pnpm test        # unit + adapter + CLI integration tests
   (v0 does a local commit/push)
 - **Standalone LLM extractor** (`registry import transcript`) with a pluggable
   provider — the no-Cowork / on-prem ingestion path
-- **Neo4j graph adapter** — publish the ontology (node labels, relationship types,
-  constraints) to a graph database, with import/deploy round-trip
-- **Live platform push** adapters (Databricks/Claude/Glean via credentials)
+- **Glean adapter** — publish governed definitions/entities as a search glossary
+- Generating metric-view `joins:` from relationship join-keys; a runtime resolver
+  behind the `ontology_query` MCP tool; Neo4j instance-data loading
 - `registry import` from existing Genie instructions / skill prompts / BI models
 - Feedback-loop ingestion and LLM-based golden evaluation
 
