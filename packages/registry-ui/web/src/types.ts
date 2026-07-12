@@ -21,6 +21,25 @@ export interface ContextObject {
   references: string[];
   target_platforms: string[];
   source_mappings: SourceMapping[];
+  binding?: Binding;
+}
+
+export interface NamedExpr {
+  name: string;
+  expr: string;
+  display_name?: string;
+}
+
+export interface DatabricksBinding {
+  source: string;
+  filter?: string;
+  dimensions?: NamedExpr[];
+  measures?: NamedExpr[];
+  joins?: unknown[];
+}
+
+export interface Binding {
+  databricks?: DatabricksBinding;
 }
 
 export interface Problem {

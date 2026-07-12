@@ -2,7 +2,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { contextObjectSchema } from "@smartbots/registry-core";
 import type { ContextObject, DatabricksBinding } from "@smartbots/registry-core";
 
-/** `catalog.schema` (or `catalog.schema.name`) → backtick-quoted parts. */
+/** `catalog.schema` (+ name) → backtick-quoted parts. */
 function quoteFqn(parts: string[]): string {
   return parts.map((p) => `\`${p.replace(/`/g, "")}\``).join(".");
 }
@@ -19,18 +19,24 @@ function titleCase(slug: string): string {
     .join(" ");
 }
 
-function bindingToYaml(b: DatabricksBinding): string {
-  const doc: Record<string, unknown> = { version: "0.1", source: b.source };
-  if (b.filter) doc.filter = b.filter;
-  if (b.dimensions.length) doc.dimensions = b.dimensions.map((d) => ({ name: d.name, expr: d.expr }));
-  doc.measures = b.measures.map((m) => ({ name: m.name, expr: m.expr }));
-  return stringifyYaml(doc);
+/**
+ * Serialize a binding to the Metric View YAML body, preserving the full spec
+ * (version, source, filter, comment, joins, and all dimension/measure attributes
+ * such as display_name, synonyms, and format) so a re-deploy is lossless.
+ */
+export function metricViewBodyYaml(b: DatabricksBinding): string {
+  const bb = b as Record<string, unknown>;
+  const doc: Record<string, unknown> = { version: bb.version ?? "0.1", source: bb.source };
+  for (const k of ["filter", "comment", "joins", "dimensions", "measures"]) {
+    if (bb[k] !== undefined) doc[k] = bb[k];
+  }
+  for (const k of Object.keys(bb)) if (!(k in doc)) doc[k] = bb[k];
+  return stringifyYaml(doc, { lineWidth: 0 });
 }
 
 /**
- * Build the DDL to (re)deploy a metric object as a Unity Catalog Metric View in
- * `into` (a `catalog.schema`). ALL workspace-specific DDL lives here so it can be
- * corrected against a real workspace without touching callers.
+ * DDL to (re)deploy a metric object as a Unity Catalog Metric View in `into`
+ * (a `catalog.schema`). All workspace-specific DDL lives here.
  */
 export function metricViewDDL(obj: ContextObject, into: string): string {
   const b = obj.binding?.databricks;
@@ -43,61 +49,50 @@ export function metricViewDDL(obj: ContextObject, into: string): string {
     `CREATE OR REPLACE VIEW ${target}\n` +
     `WITH METRICS\n` +
     `LANGUAGE YAML\n` +
-    `AS $$\n${bindingToYaml(b).trimEnd()}\n$$;`
+    `AS $$\n${metricViewBodyYaml(b).trimEnd()}\n$$;`
   );
 }
 
 /**
- * Extract a Databricks binding from a `SHOW CREATE TABLE` statement for a metric
- * view (the YAML lives between `$$ … $$`). Returns null when the DDL is not a
- * metric view (no YAML block).
+ * Extract the Metric View YAML doc from a `SHOW CREATE TABLE` statement (the YAML
+ * lives between `$$ … $$`). Returns the parsed doc, or null when not a metric view.
  */
-export function parseMetricViewDDL(showCreate: string): DatabricksBinding | null {
+export function parseMetricViewYaml(showCreate: string): Record<string, unknown> | null {
   const m = /\$\$([\s\S]*?)\$\$/.exec(showCreate);
   if (!m) return null;
-  let doc: Record<string, unknown>;
   try {
-    doc = (parseYaml(m[1]!) ?? {}) as Record<string, unknown>;
+    const doc = parseYaml(m[1]!);
+    return doc && typeof doc === "object" && !Array.isArray(doc) ? (doc as Record<string, unknown>) : null;
   } catch {
     return null;
   }
-  if (!doc.source && !doc.measures) return null;
-  const dims = Array.isArray(doc.dimensions) ? doc.dimensions : [];
-  const measures = Array.isArray(doc.measures) ? doc.measures : [];
-  return {
-    source: String(doc.source ?? ""),
-    filter: doc.filter ? String(doc.filter) : undefined,
-    dimensions: dims.map((d: { name?: unknown; expr?: unknown }) => ({
-      name: String(d.name ?? ""),
-      expr: String(d.expr ?? ""),
-    })),
-    measures: measures.map((mm: { name?: unknown; expr?: unknown }) => ({
-      name: String(mm.name ?? ""),
-      expr: String(mm.expr ?? ""),
-    })),
-  };
 }
 
-/** Build a draft registry metric object from an imported Metric View. */
+/**
+ * Build a draft registry metric object from an imported Metric View doc. Uses the
+ * view's own `comment` as the definition when present; otherwise a TODO stub.
+ */
 export function objectFromMetricView(args: {
   viewName: string;
   domain: string;
-  binding: DatabricksBinding;
+  doc: Record<string, unknown>;
   from: string;
 }): ContextObject {
   const slug = slugify(args.viewName);
   const today = new Date().toISOString().slice(0, 10);
+  const comment = typeof args.doc.comment === "string" ? args.doc.comment.trim() : "";
   return contextObjectSchema.parse({
     id: `metric.${slug}`,
     type: "metric",
     label: titleCase(slug),
-    definition: `Imported from the Databricks Metric View '${args.viewName}'. TODO: confirm the business definition.`,
+    definition:
+      comment || `Imported from the Databricks Metric View '${args.viewName}'. TODO: confirm the business definition.`,
     domain: args.domain,
     owner: "",
     version: "0.1.0",
     effective_date: today,
     status: "draft",
-    binding: { databricks: args.binding },
+    binding: { databricks: args.doc as DatabricksBinding },
     provenance: [{ source: `databricks:${args.from}`, ref: args.viewName }],
   });
 }

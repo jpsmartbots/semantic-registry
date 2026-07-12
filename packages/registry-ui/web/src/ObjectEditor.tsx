@@ -222,6 +222,29 @@ export function ObjectEditor(props: {
         </div>
       </div>
 
+      {obj.binding?.databricks && (
+        <div className="panel">
+          <h3>Databricks binding (read-only)</h3>
+          <div className="affected">Source: <code>{obj.binding.databricks.source}</code>{obj.binding.databricks.joins?.length ? ` · ${obj.binding.databricks.joins.length} join(s)` : ""}</div>
+          {(obj.binding.databricks.measures ?? []).length > 0 && (
+            <>
+              <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>Measures</div>
+              {(obj.binding.databricks.measures ?? []).map((m, i) => (
+                <div className="problem" key={`m${i}`} style={{ color: "var(--text)" }}>
+                  <strong>{m.display_name || m.name}</strong> <span style={{ color: "var(--muted)" }}>= {m.expr}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {(obj.binding.databricks.dimensions ?? []).length > 0 && (
+            <div className="affected" style={{ marginTop: 8 }}>
+              Dimensions: {(obj.binding.databricks.dimensions ?? []).map((d) => d.display_name || d.name).join(", ")}
+            </div>
+          )}
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>Edit the binding in YAML for now; UI editing is on the roadmap.</div>
+        </div>
+      )}
+
       {result && (result.problems.length > 0 || result.issues.length > 0 || result.affectedObjects.length > 0) && (
         <div className="panel">
           <h3>Validation & blast radius</h3>

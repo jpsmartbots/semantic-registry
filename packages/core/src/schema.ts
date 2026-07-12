@@ -62,23 +62,29 @@ export type ProvenanceEntry = z.infer<typeof provenanceEntry>;
  * a semantics-only object omits it and adapters emit description/instructions only.
  * Business stewards author the meaning; data engineers add the binding.
  */
+// Dimension/measure entries require name + expr but pass through everything else
+// the platform spec carries (comment, display_name, synonyms, format, …) so an
+// imported Metric View round-trips losslessly.
 const dimensionBinding = z
   .object({ name: z.string().min(1), expr: z.string().min(1) })
-  .strict();
+  .passthrough();
 
 const measureBinding = z
   .object({ name: z.string().min(1), expr: z.string().min(1) })
-  .strict();
+  .passthrough();
 export type MeasureBinding = z.infer<typeof measureBinding>;
 
 const databricksBinding = z
   .object({
+    version: z.union([z.string(), z.number()]).optional(),
     source: z.string().min(1),
     filter: z.string().optional(),
+    comment: z.string().optional(),
+    joins: z.array(z.record(z.string(), z.unknown())).optional(),
     dimensions: z.array(dimensionBinding).default([]),
     measures: z.array(measureBinding).default([]),
   })
-  .strict();
+  .passthrough();
 export type DatabricksBinding = z.infer<typeof databricksBinding>;
 
 const binding = z

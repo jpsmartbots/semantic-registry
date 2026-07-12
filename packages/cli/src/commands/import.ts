@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { objectRelPath, slugFromName, stringifyObject } from "@smartbots/registry-core";
-import { objectFromMetricView, parseMetricViewDDL } from "@smartbots/adapter-databricks";
+import { objectFromMetricView, parseMetricViewYaml } from "@smartbots/adapter-databricks";
 import { loadContext } from "../context.js";
 import { databricksClient } from "../databricks.js";
 import { CliError, EXIT } from "../errors.js";
@@ -46,17 +46,21 @@ export async function cmdImport(
       { catalog },
     );
     const ddl = res.rows[0]?.[0] ?? "";
-    const binding = parseMetricViewDDL(ddl);
-    if (!binding) {
+    const doc = parseMetricViewYaml(ddl);
+    if (!doc) {
       skipped.push(name);
       continue;
     }
-    const obj = objectFromMetricView({ viewName: name, domain, binding, from: opts.from });
-    const rel = objectRelPath(obj.domain, obj.type, slugFromName(obj.id));
-    const abs = join(ctx.root, rel);
-    mkdirSync(dirname(abs), { recursive: true });
-    writeFileSync(abs, stringifyObject(obj));
-    imported.push(rel);
+    try {
+      const obj = objectFromMetricView({ viewName: name, domain, doc, from: opts.from });
+      const rel = objectRelPath(obj.domain, obj.type, slugFromName(obj.id));
+      const abs = join(ctx.root, rel);
+      mkdirSync(dirname(abs), { recursive: true });
+      writeFileSync(abs, stringifyObject(obj));
+      imported.push(rel);
+    } catch (err) {
+      skipped.push(`${name} (${(err as Error).message})`);
+    }
   }
 
   if (opts.json) {

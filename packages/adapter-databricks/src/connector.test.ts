@@ -3,7 +3,7 @@ import { parse as parseYaml } from "yaml";
 import { contextObjectSchema } from "@smartbots/registry-core";
 import type { ContextObject } from "@smartbots/registry-core";
 import { DatabricksClient } from "./client.js";
-import { metricViewDDL, objectFromMetricView, parseMetricViewDDL } from "./metricview.js";
+import { metricViewDDL, objectFromMetricView, parseMetricViewYaml } from "./metricview.js";
 
 function metric(): ContextObject {
   return contextObjectSchema.parse({
@@ -26,61 +26,95 @@ function metric(): ContextObject {
   });
 }
 
+// A trimmed but realistically-shaped SHOW CREATE for a metric view (joins +
+// dimension/measure metadata), like Databricks' bakehouse_metrics.
+const REAL_SHOW_CREATE = `CREATE VIEW workspace.demo.bakehouse_metrics (total_revenue COMMENT 'x')
+COMMENT 'Bakehouse franchise sales metrics'
+WITH METRICS
+LANGUAGE YAML
+AS $$
+version: 1.1
+source: samples.bakehouse.sales_transactions
+joins:
+  - name: customers
+    source: samples.bakehouse.sales_customers
+    "on": source.customerID = customers.customerID
+comment: "Bakehouse franchise sales metrics"
+dimensions:
+  - name: product
+    expr: source.product
+    display_name: Product
+    synonyms: [item, bakery item]
+measures:
+  - name: total_revenue
+    expr: SUM(source.totalPrice)
+    display_name: Total Revenue
+    format:
+      type: currency
+      currency_code: USD
+  - name: transaction_count
+    expr: COUNT(source.transactionID)
+    display_name: Transaction Count
+$$`;
+
 describe("metricViewDDL", () => {
   it("wraps the binding YAML in CREATE OR REPLACE ... WITH METRICS", () => {
     const ddl = metricViewDDL(metric(), "sandbox.registry_demo");
     expect(ddl).toContain("CREATE OR REPLACE VIEW `sandbox`.`registry_demo`.`headcount`");
     expect(ddl).toContain("WITH METRICS");
-    const yaml = /\$\$([\s\S]*?)\$\$/.exec(ddl)![1]!;
-    const doc = parseYaml(yaml);
-    expect(doc.version).toBe("0.1");
+    const doc = parseYaml(/\$\$([\s\S]*?)\$\$/.exec(ddl)![1]!);
     expect(doc.source).toBe("workspace.hr.fct_headcount");
     expect(doc.measures[0].expr).toBe("COUNT(DISTINCT employee_id)");
   });
 
   it("refuses to deploy an object without measures", () => {
     const noBind = contextObjectSchema.parse({
-      id: "metric.x",
-      type: "metric",
-      label: "X",
-      definition: "d",
-      domain: "hr",
-      owner: "o",
-      version: "1.0.0",
-      effective_date: "2026-01-01",
+      id: "metric.x", type: "metric", label: "X", definition: "d",
+      domain: "hr", owner: "o", version: "1.0.0", effective_date: "2026-01-01",
     });
     expect(() => metricViewDDL(noBind, "s.s")).toThrow(/deployable/);
   });
 });
 
-describe("parseMetricViewDDL", () => {
-  it("round-trips a SHOW CREATE metric view back to a binding", () => {
-    const showCreate = metricViewDDL(metric(), "cat.sch");
-    const b = parseMetricViewDDL(showCreate)!;
-    expect(b.source).toBe("workspace.hr.fct_headcount");
-    expect(b.filter).toBe("is_active = true");
-    expect(b.dimensions[0]).toEqual({ name: "Department", expr: "department" });
-    expect(b.measures[0]).toEqual({ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" });
+describe("parseMetricViewYaml (lossless)", () => {
+  it("preserves joins and dimension/measure metadata", () => {
+    const doc = parseMetricViewYaml(REAL_SHOW_CREATE)!;
+    expect(doc.source).toBe("samples.bakehouse.sales_transactions");
+    expect((doc.joins as unknown[]).length).toBe(1);
+    expect((doc.measures as { name: string }[]).map((m) => m.name)).toEqual([
+      "total_revenue",
+      "transaction_count",
+    ]);
+    const rev = (doc.measures as { display_name?: string; format?: unknown }[])[0]!;
+    expect(rev.display_name).toBe("Total Revenue");
+    expect(rev.format).toBeDefined();
   });
 
-  it("returns null for a non-metric (plain) view", () => {
-    expect(parseMetricViewDDL("CREATE VIEW a.b.c AS SELECT 1")).toBeNull();
+  it("returns null for a plain (non-metric) view", () => {
+    expect(parseMetricViewYaml("CREATE VIEW a.b.c AS SELECT 1")).toBeNull();
   });
 });
 
 describe("objectFromMetricView", () => {
-  it("produces a valid draft metric object with provenance", () => {
-    const b = parseMetricViewDDL(metricViewDDL(metric(), "cat.sch"))!;
-    const obj = objectFromMetricView({ viewName: "headcount", domain: "hr", binding: b, from: "cat.sch" });
-    expect(obj.id).toBe("metric.headcount");
+  it("uses the view comment as the definition and preserves the full binding", () => {
+    const doc = parseMetricViewYaml(REAL_SHOW_CREATE)!;
+    const obj = objectFromMetricView({ viewName: "bakehouse_metrics", domain: "sales", doc, from: "workspace.demo" });
+    expect(obj.id).toBe("metric.bakehouse_metrics");
     expect(obj.status).toBe("draft");
-    expect(obj.provenance?.[0]?.source).toBe("databricks:cat.sch");
-    expect(obj.binding?.databricks?.measures[0]?.expr).toBe("COUNT(DISTINCT employee_id)");
+    expect(obj.definition).toBe("Bakehouse franchise sales metrics");
+    expect(obj.provenance?.[0]?.source).toBe("databricks:workspace.demo");
+    const b = obj.binding!.databricks!;
+    expect(b.measures.length).toBe(2);
+    expect(b.joins?.length).toBe(1);
+    // round-trips back out losslessly (display_name + format survive)
+    const doc2 = parseYaml(/\$\$([\s\S]*?)\$\$/.exec(metricViewDDL(obj, "sb.demo"))![1]!);
+    expect(doc2.measures[0].display_name).toBe("Total Revenue");
+    expect(doc2.joins[0].name).toBe("customers");
   });
 });
 
 describe("DatabricksClient", () => {
-  it("posts a statement, polls to SUCCEEDED, and returns rows", async () => {
+  it("posts a statement with catalog/schema context, polls, and returns rows", async () => {
     const calls: string[] = [];
     const fetchImpl = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       const u = String(url);
