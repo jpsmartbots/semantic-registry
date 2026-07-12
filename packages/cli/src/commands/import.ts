@@ -24,17 +24,27 @@ export async function cmdImport(
 
   const ctx = loadContext(opts);
   const client = databricksClient(ctx.loaded);
-  const domain = opts.domain || opts.from.split(".").pop() || "imported";
+
+  const [catalog, ...schemaParts] = opts.from.split(".");
+  const schema = schemaParts.join(".");
+  if (!catalog || !schema) {
+    throw new CliError("--from must be <catalog.schema>, e.g. main.hr", EXIT.config);
+  }
+  const domain = opts.domain || schema;
 
   // Workspace-specific SQL is isolated here so the probe step can adjust it.
-  const views = await client.execute(`SHOW VIEWS IN ${opts.from}`);
+  // The catalog/schema context avoids the cross-catalog SHOW restriction.
+  const views = await client.execute(`SHOW VIEWS IN \`${schema}\``, { catalog });
   const nameCol = views.columns.findIndex((c) => /view.?name|table.?name/i.test(c));
   const viewNames = views.rows.map((r) => r[nameCol >= 0 ? nameCol : r.length - 1] ?? "").filter(Boolean);
 
   const imported: string[] = [];
   const skipped: string[] = [];
   for (const name of viewNames) {
-    const res = await client.execute(`SHOW CREATE TABLE ${opts.from}.${name}`);
+    const res = await client.execute(
+      `SHOW CREATE TABLE \`${catalog}\`.\`${schema}\`.\`${name}\``,
+      { catalog },
+    );
     const ddl = res.rows[0]?.[0] ?? "";
     const binding = parseMetricViewDDL(ddl);
     if (!binding) {

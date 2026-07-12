@@ -88,6 +88,8 @@ describe("DatabricksClient", () => {
       if (init?.method === "POST") {
         const body = JSON.parse(String(init!.body));
         expect(body.warehouse_id).toBe("wh1");
+        expect(body.catalog).toBe("samples");
+        expect(body.schema).toBe("bakehouse");
         expect((init!.headers as Record<string, string>).authorization).toBe("Bearer tok");
         return new Response(JSON.stringify({ statement_id: "s1", status: { state: "RUNNING" } }), { status: 200 });
       }
@@ -103,7 +105,7 @@ describe("DatabricksClient", () => {
     }) as unknown as typeof fetch;
 
     const client = new DatabricksClient({ host: "example.databricks.com", warehouseId: "wh1", token: "tok", fetchImpl, pollMs: 1 });
-    const res = await client.execute("SELECT 1");
+    const res = await client.execute("SHOW VIEWS IN `bakehouse`", { catalog: "samples", schema: "bakehouse" });
     expect(res.columns).toEqual(["one"]);
     expect(res.rows).toEqual([["1"]]);
     expect(calls[0]).toBe("POST https://example.databricks.com/api/2.0/sql/statements");

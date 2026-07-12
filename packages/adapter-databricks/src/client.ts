@@ -58,20 +58,28 @@ export class DatabricksClient {
     return (await res.json()) as StatementResponse;
   }
 
-  /** Run a SQL statement and return its result set. Throws on statement failure. */
-  async execute(statement: string): Promise<QueryResult> {
+  /**
+   * Run a SQL statement and return its result set. Throws on statement failure.
+   * `ctx.catalog`/`ctx.schema` set the session namespace for the statement — needed
+   * because commands like `SHOW VIEWS IN <schema>` reject a cross-catalog reference.
+   */
+  async execute(statement: string, ctx?: { catalog?: string; schema?: string }): Promise<QueryResult> {
+    const payload: Record<string, unknown> = {
+      statement,
+      warehouse_id: this.warehouseId,
+      wait_timeout: "30s",
+      on_wait_timeout: "CONTINUE",
+      disposition: "INLINE",
+      format: "JSON_ARRAY",
+    };
+    if (ctx?.catalog) payload.catalog = ctx.catalog;
+    if (ctx?.schema) payload.schema = ctx.schema;
+
     let body = await this.json(
       await this.fetchImpl(`${this.base}/api/2.0/sql/statements`, {
         method: "POST",
         headers: this.headers(),
-        body: JSON.stringify({
-          statement,
-          warehouse_id: this.warehouseId,
-          wait_timeout: "30s",
-          on_wait_timeout: "CONTINUE",
-          disposition: "INLINE",
-          format: "JSON_ARRAY",
-        }),
+        body: JSON.stringify(payload),
       }),
     );
 
