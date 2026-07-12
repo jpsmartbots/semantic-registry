@@ -31,11 +31,12 @@ export interface NamedExpr {
 }
 
 export interface DatabricksBinding {
-  source: string;
+  source?: string;
   filter?: string;
   dimensions?: NamedExpr[];
-  measures?: NamedExpr[];
   joins?: unknown[];
+  view?: string;
+  measure?: NamedExpr;
 }
 
 export interface Binding {

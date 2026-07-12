@@ -28,7 +28,8 @@ export function buildDependencyGraph(objects: ContextObject[]): DependencyGraph 
     reverse.set(o.id, new Set());
   }
   for (const o of objects) {
-    const tokens = [...o.references, ...o.entities];
+    const viewRef = o.binding?.databricks?.view;
+    const tokens = [...o.references, ...o.entities, ...(viewRef ? [viewRef] : [])];
     for (const token of tokens) {
       const target = resolveRef(token, index);
       if (!target || target === o.id) continue;

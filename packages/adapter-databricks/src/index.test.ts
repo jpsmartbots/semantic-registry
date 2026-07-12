@@ -8,8 +8,8 @@ function obj(p: Partial<ContextObject> & { id: string; type: ContextObject["type
   return contextObjectSchema.parse({
     label: p.id,
     definition: "d",
-    domain: "hr",
-    owner: "HR Data Office",
+    domain: "sales",
+    owner: "Data Office",
     version: "1.0.0",
     effective_date: "2026-01-01",
     ...p,
@@ -17,67 +17,71 @@ function obj(p: Partial<ContextObject> & { id: string; type: ContextObject["type
 }
 
 const ctx: GenerateContext = {
-  config: registryConfigSchema.parse({ org: "Acme", domains: ["hr"] }),
+  config: registryConfigSchema.parse({ org: "Acme", domains: ["sales"] }),
   options: {},
 };
 
 describe("databricksAdapter", () => {
-  const boundMetric = obj({
-    id: "metric.headcount",
-    type: "metric",
-    label: "Headcount",
-    definition: "Count of active employees.",
-    counter_examples: ["Excludes contractors"],
-    synonyms: ["FTE count"],
+  const view = obj({
+    id: "view.bakehouse",
+    type: "metric_view",
+    label: "Bakehouse",
+    definition: "Bakehouse sales metrics",
     binding: {
       databricks: {
-        source: "workspace.hr.fct_headcount",
-        filter: "is_active = true",
-        dimensions: [{ name: "Department", expr: "department" }],
-        measures: [{ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" }],
+        source: "samples.bakehouse.sales_transactions",
+        dimensions: [{ name: "product", expr: "source.product" }],
       },
     },
   });
-  const term = obj({ id: "term.active_employee", type: "business_term", label: "Active Employee" });
-  const unboundMetric = obj({ id: "metric.attrition", type: "metric", label: "Attrition" });
+  const revenue = obj({
+    id: "metric.total_revenue",
+    type: "metric",
+    label: "Total Revenue",
+    binding: { databricks: { view: "view.bakehouse", measure: { name: "total_revenue", expr: "SUM(source.totalPrice)" } } },
+  });
+  const count = obj({
+    id: "metric.transaction_count",
+    type: "metric",
+    label: "Transaction Count",
+    binding: { databricks: { view: "view.bakehouse", measure: { name: "transaction_count", expr: "COUNT(source.transactionID)" } } },
+  });
+  const term = obj({ id: "term.revenue", type: "business_term", label: "Revenue" });
 
-  it("emits a deployable Metric View only for metrics with a binding", () => {
-    const paths = databricksAdapter.generate([boundMetric, term, unboundMetric], ctx).map((a) => a.path);
-    expect(paths).toContain("hr/metric_views/headcount.yaml");
-    expect(paths).toContain("hr/genie_instructions.md");
-    // no binding → no metric view for these
-    expect(paths).not.toContain("hr/metric_views/attrition.yaml");
-    expect(paths.some((p) => p.includes("active_employee"))).toBe(false);
+  it("emits one Metric View per metric_view, gathering member measures", () => {
+    const paths = databricksAdapter.generate([view, revenue, count, term], ctx).map((a) => a.path);
+    expect(paths).toContain("sales/metric_views/bakehouse.yaml");
+    expect(paths).toContain("sales/genie_instructions.md");
+    // a bare metric does not emit its own view file
+    expect(paths.some((p) => p.includes("total_revenue"))).toBe(false);
   });
 
-  it("renders a valid UC Metric View from the binding", () => {
+  it("assembles the view YAML with source, dimensions, and all member measures", () => {
     const mv = databricksAdapter
-      .generate([boundMetric], ctx)
-      .find((a) => a.path === "hr/metric_views/headcount.yaml")!;
+      .generate([view, revenue, count], ctx)
+      .find((a) => a.path === "sales/metric_views/bakehouse.yaml")!;
     const doc = parseYaml(mv.content);
-    expect(doc.version).toBe("0.1");
-    expect(doc.source).toBe("workspace.hr.fct_headcount");
-    expect(doc.filter).toBe("is_active = true");
-    expect(doc.measures[0]).toEqual({ name: "Headcount", expr: "COUNT(DISTINCT employee_id)" });
-    expect(doc.dimensions[0]).toEqual({ name: "Department", expr: "department" });
+    expect(doc.source).toBe("samples.bakehouse.sales_transactions");
+    expect(doc.dimensions[0].name).toBe("product");
+    expect(doc.measures.map((m: { name: string }) => m.name).sort()).toEqual([
+      "total_revenue",
+      "transaction_count",
+    ]);
   });
 
-  it("throws when a bound metric has no measures", () => {
-    const bad = obj({
-      id: "metric.bad",
-      type: "metric",
-      binding: { databricks: { source: "s.t", dimensions: [], measures: [] } },
-    });
-    expect(() => databricksAdapter.generate([bad], ctx)).toThrow(/measure/);
+  it("skips a metric_view with no members", () => {
+    const empty = obj({ id: "view.empty", type: "metric_view", binding: { databricks: { source: "a.b.c" } } });
+    const paths = databricksAdapter.generate([empty], ctx).map((a) => a.path);
+    expect(paths.some((p) => p.includes("metric_views/empty"))).toBe(false);
   });
 
-  it("flows definitions, scope rules, and binding hints into Genie instructions", () => {
+  it("lists the view and its member metrics in the Genie instructions", () => {
     const gi = databricksAdapter
-      .generate([boundMetric, term], ctx)
-      .find((a) => a.path === "hr/genie_instructions.md")!;
-    expect(gi.content).toContain("Acme — hr Genie Space instructions");
-    expect(gi.content).toContain("Excludes contractors");
-    expect(gi.content).toContain("workspace.hr.fct_headcount");
-    expect(gi.content).toContain("Query via the `headcount` Metric View.");
+      .generate([view, revenue, count], ctx)
+      .find((a) => a.path === "sales/genie_instructions.md")!;
+    expect(gi.content).toContain("Acme — sales Genie Space instructions");
+    expect(gi.content).toContain("samples.bakehouse.sales_transactions");
+    expect(gi.content).toContain("Total Revenue");
+    expect(gi.content).toContain("SUM(source.totalPrice)");
   });
 });

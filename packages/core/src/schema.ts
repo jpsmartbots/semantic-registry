@@ -7,6 +7,7 @@ import { z } from "zod";
 export const OBJECT_TYPES = [
   "business_term",
   "metric",
+  "metric_view",
   "entity",
   "business_rule",
   "source_mapping",
@@ -20,6 +21,7 @@ export type ObjectType = (typeof OBJECT_TYPES)[number];
 export const ID_PREFIX_BY_TYPE: Record<ObjectType, string> = {
   business_term: "term",
   metric: "metric",
+  metric_view: "view",
   entity: "entity",
   business_rule: "rule",
   source_mapping: "source",
@@ -74,15 +76,24 @@ const measureBinding = z
   .passthrough();
 export type MeasureBinding = z.infer<typeof measureBinding>;
 
+/**
+ * Databricks binding. Its shape depends on the object type (enforced in
+ * validate.ts, kept as one permissive schema here):
+ * - a `metric_view` sets the container fields (`source`, `joins`, `dimensions`, …);
+ * - a `metric` sets `view` (its parent metric_view id) + a single `measure`.
+ */
 const databricksBinding = z
   .object({
     version: z.union([z.string(), z.number()]).optional(),
-    source: z.string().min(1),
+    // metric_view container fields
+    source: z.string().min(1).optional(),
     filter: z.string().optional(),
     comment: z.string().optional(),
     joins: z.array(z.record(z.string(), z.unknown())).optional(),
     dimensions: z.array(dimensionBinding).default([]),
-    measures: z.array(measureBinding).default([]),
+    // metric (member) fields
+    view: z.string().regex(OBJECT_ID_RE).optional(),
+    measure: measureBinding.optional(),
   })
   .passthrough();
 export type DatabricksBinding = z.infer<typeof databricksBinding>;

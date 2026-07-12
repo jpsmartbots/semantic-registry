@@ -50,15 +50,15 @@ describe("CLI against the org-hr fixture", () => {
     expect((json() as { ok: boolean }).ok).toBe(true);
   });
 
-  it("lists five objects", () => {
+  it("lists the fixture objects", () => {
     cmdLs(opts());
-    expect((json() as unknown[]).length).toBe(5);
+    expect((json() as unknown[]).length).toBe(6);
   });
 
   it("plans everything as new on a fresh registry", () => {
     cmdPlan(opts());
     const result = json() as { added: unknown[]; changed: unknown[] };
-    expect(result.added.length).toBe(5);
+    expect(result.added.length).toBe(6);
     expect(result.changed.length).toBe(0);
   });
 

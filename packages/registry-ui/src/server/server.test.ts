@@ -45,7 +45,7 @@ describe("registry-ui server", () => {
   it("serves the registry snapshot", async () => {
     const data = await (await get("/api/registry")).json();
     expect(data.config.org).toBe("Acme Corp");
-    expect(data.objects.length).toBe(5);
+    expect(data.objects.length).toBe(6);
     expect(data.problemCounts.errors).toBe(0);
   });
 

@@ -84,6 +84,69 @@ export function validateRegistry(
       }
     }
 
+    const dbx = obj.binding?.databricks;
+    if (dbx) {
+      if (obj.type === "metric_view") {
+        if (!dbx.source) {
+          problems.push({
+            severity: "error",
+            code: "binding-source-required",
+            message: "metric_view databricks binding requires a 'source'",
+            objectId: obj.id,
+            file,
+          });
+        }
+        const members = objects.filter((o) => o.binding?.databricks?.view === obj.id);
+        if (members.length === 0) {
+          problems.push({
+            severity: "warning",
+            code: "empty-metric-view",
+            message: "metric_view has no member metrics referencing it",
+            objectId: obj.id,
+            file,
+          });
+        }
+      } else if (obj.type === "metric") {
+        if (!dbx.view) {
+          problems.push({
+            severity: "error",
+            code: "binding-view-required",
+            message: "metric databricks binding requires a 'view' (parent metric_view id)",
+            objectId: obj.id,
+            file,
+          });
+        } else {
+          const parent = index.get(dbx.view);
+          if (!parent) {
+            problems.push({
+              severity: "error",
+              code: "orphaned-ref",
+              message: `binding.view references unknown metric_view '${dbx.view}'`,
+              objectId: obj.id,
+              file,
+            });
+          } else if (parent.type !== "metric_view") {
+            problems.push({
+              severity: "error",
+              code: "binding-view-type",
+              message: `binding.view '${dbx.view}' is not a metric_view`,
+              objectId: obj.id,
+              file,
+            });
+          }
+        }
+        if (!dbx.measure?.expr) {
+          problems.push({
+            severity: "error",
+            code: "binding-measure-required",
+            message: "metric databricks binding requires a 'measure' with an expr",
+            objectId: obj.id,
+            file,
+          });
+        }
+      }
+    }
+
     if (manifest) {
       const prev = manifest.objects[obj.id];
       if (prev) {

@@ -6,6 +6,7 @@ import type { ObjectType } from "./schema.js";
 export const FOLDER_BY_TYPE: Record<ObjectType, string> = {
   business_term: "terms",
   metric: "metrics",
+  metric_view: "metric_views",
   entity: "entities",
   business_rule: "rules",
   source_mapping: "sources",

@@ -1,5 +1,5 @@
 import type { Adapter, Artifact, ContextObject, GenerateContext } from "@smartbots/registry-core";
-import { metricViewBodyYaml } from "./metricview.js";
+import { assembleView, metricViewBodyYaml } from "./metricview.js";
 
 function groupByDomain(objects: ContextObject[]): Map<string, ContextObject[]> {
   const map = new Map<string, ContextObject[]>();
@@ -15,29 +15,18 @@ function nameOf(o: ContextObject): string {
   return o.id.split(".")[1] ?? o.id;
 }
 
-/**
- * Render a deployable Unity Catalog Metric View from a metric object's Databricks
- * binding. Throws if the metric declares a binding but no measure expression —
- * a metric view is not queryable without a measure, and silently dropping it
- * would hide the mistake.
- */
-function renderMetricView(o: ContextObject): string {
-  const b = o.binding!.databricks!;
-  if (b.measures.length === 0) {
-    throw new Error(
-      `metric '${o.id}' has a databricks binding but no measures — a Metric View requires at least one.`,
-    );
-  }
-  return (
-    `# ${o.label} (${o.id}, v${o.version}) — generated from the semantic registry.\n` +
-    `# Do not edit here; edit the registry and re-publish.\n` +
-    metricViewBodyYaml(b)
-  );
+/** Member metrics of a metric_view: metrics whose binding.view points at it. */
+function membersOf(view: ContextObject, objects: ContextObject[]): ContextObject[] {
+  return objects.filter((o) => o.type === "metric" && o.binding?.databricks?.view === view.id);
 }
 
-/** True when a metric carries enough binding to compile to a deployable Metric View. */
-function isDeployableMetric(o: ContextObject): boolean {
-  return o.type === "metric" && !!o.binding?.databricks?.source;
+function renderMetricView(view: ContextObject, members: ContextObject[]): string {
+  const doc = assembleView(view, members);
+  return (
+    `# ${view.label} (${view.id}, v${view.version}) — generated from the semantic registry.\n` +
+    `# Do not edit here; edit the registry and re-publish.\n` +
+    metricViewBodyYaml(doc)
+  );
 }
 
 function renderGenieInstructions(domain: string, org: string, objects: ContextObject[]): string {
@@ -63,16 +52,15 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
       lines.push("");
       lines.push(`Synonyms: ${o.synonyms.join(", ")}`);
     }
-    const b = o.binding?.databricks;
-    if (b) {
+    if (o.type === "metric_view" && o.binding?.databricks?.source) {
+      const members = membersOf(o, objects).map((m) => m.label);
       lines.push("");
-      const measures = b.measures
-        .map((m) => `\`${String((m as { display_name?: unknown }).display_name ?? m.name)}\``)
-        .join(", ");
-      lines.push(`Backed by \`${b.source}\`${measures ? ` · measures: ${measures}` : ""}.`);
-      if (isDeployableMetric(o)) {
-        lines.push(`Query via the \`${nameOf(o)}\` Metric View.`);
-      }
+      lines.push(`Backed by \`${o.binding.databricks.source}\`. Metrics: ${members.join(", ") || "(none yet)"}.`);
+    }
+    if (o.type === "metric" && o.binding?.databricks?.measure) {
+      lines.push("");
+      const measure = o.binding.databricks.measure;
+      lines.push(`Measure: \`${measure.expr}\`${o.binding.databricks.view ? ` (in ${o.binding.databricks.view})` : ""}.`);
     }
     lines.push("");
   }
@@ -90,12 +78,13 @@ export const databricksAdapter: Adapter = {
         content: renderGenieInstructions(domain, ctx.config.org, domainObjects),
       });
       for (const o of domainObjects) {
-        if (isDeployableMetric(o)) {
-          artifacts.push({
-            path: `${domain}/metric_views/${nameOf(o)}.yaml`,
-            content: renderMetricView(o),
-          });
-        }
+        if (o.type !== "metric_view" || !o.binding?.databricks?.source) continue;
+        const members = membersOf(o, objects);
+        if (members.length === 0) continue;
+        artifacts.push({
+          path: `${domain}/metric_views/${nameOf(o)}.yaml`,
+          content: renderMetricView(o, members),
+        });
       }
     }
     return artifacts.sort((a, b) => a.path.localeCompare(b.path));
@@ -106,4 +95,4 @@ export default databricksAdapter;
 
 export { DatabricksClient } from "./client.js";
 export type { DatabricksClientOptions, QueryResult } from "./client.js";
-export { metricViewDDL, metricViewBodyYaml, parseMetricViewYaml, objectFromMetricView } from "./metricview.js";
+export { metricViewDDL, metricViewBodyYaml, assembleView, parseMetricViewYaml, objectsFromMetricView } from "./metricview.js";

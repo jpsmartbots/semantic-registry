@@ -1,6 +1,6 @@
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { contextObjectSchema } from "@smartbots/registry-core";
-import type { ContextObject, DatabricksBinding } from "@smartbots/registry-core";
+import type { ContextObject } from "@smartbots/registry-core";
 
 /** `catalog.schema` (+ name) → backtick-quoted parts. */
 function quoteFqn(parts: string[]): string {
@@ -20,36 +20,48 @@ function titleCase(slug: string): string {
 }
 
 /**
- * Serialize a binding to the Metric View YAML body, preserving the full spec
- * (version, source, filter, comment, joins, and all dimension/measure attributes
- * such as display_name, synonyms, and format) so a re-deploy is lossless.
+ * Assemble the full Metric View spec doc from a `metric_view` object and its
+ * member `metric` objects — the view supplies source/joins/dimensions, the
+ * members supply the measures (sorted by id for determinism). Preserves every
+ * pass-through attribute so a re-deploy is lossless.
  */
-export function metricViewBodyYaml(b: DatabricksBinding): string {
-  const bb = b as Record<string, unknown>;
-  const doc: Record<string, unknown> = { version: bb.version ?? "0.1", source: bb.source };
-  for (const k of ["filter", "comment", "joins", "dimensions", "measures"]) {
-    if (bb[k] !== undefined) doc[k] = bb[k];
+export function assembleView(view: ContextObject, members: ContextObject[]): Record<string, unknown> {
+  const b = (view.binding?.databricks ?? {}) as Record<string, unknown>;
+  const doc: Record<string, unknown> = { version: b.version ?? "0.1", source: b.source };
+  for (const k of ["filter", "comment", "joins", "dimensions"]) {
+    if (b[k] !== undefined) doc[k] = b[k];
   }
-  for (const k of Object.keys(bb)) if (!(k in doc)) doc[k] = bb[k];
+  for (const k of Object.keys(b)) {
+    if (k === "measure" || k === "view" || k in doc) continue;
+    doc[k] = b[k];
+  }
+  doc.measures = [...members]
+    .sort((a, z) => a.id.localeCompare(z.id))
+    .map((m) => m.binding?.databricks?.measure)
+    .filter(Boolean);
+  return doc;
+}
+
+export function metricViewBodyYaml(doc: Record<string, unknown>): string {
   return stringifyYaml(doc, { lineWidth: 0 });
 }
 
 /**
- * DDL to (re)deploy a metric object as a Unity Catalog Metric View in `into`
- * (a `catalog.schema`). All workspace-specific DDL lives here.
+ * DDL to (re)deploy a metric_view (+ its member metrics) as a Unity Catalog
+ * Metric View in `into` (a `catalog.schema`). All workspace-specific DDL is here.
  */
-export function metricViewDDL(obj: ContextObject, into: string): string {
-  const b = obj.binding?.databricks;
-  if (!b || b.measures.length === 0) {
-    throw new Error(`object '${obj.id}' has no deployable Databricks binding (need source + measures).`);
+export function metricViewDDL(view: ContextObject, members: ContextObject[], into: string): string {
+  const doc = assembleView(view, members);
+  if (!doc.source || (doc.measures as unknown[]).length === 0) {
+    throw new Error(`metric_view '${view.id}' is not deployable (need source + at least one member metric).`);
   }
-  const name = obj.id.split(".")[1] ?? obj.id;
+  const name = view.id.split(".")[1] ?? view.id;
   const target = quoteFqn([...into.split("."), name]);
   return (
     `CREATE OR REPLACE VIEW ${target}\n` +
     `WITH METRICS\n` +
     `LANGUAGE YAML\n` +
-    `AS $$\n${metricViewBodyYaml(b).trimEnd()}\n$$;`
+    `AS $$\n${metricViewBodyYaml(doc).trimEnd()}\n$$;`
   );
 }
 
@@ -69,30 +81,65 @@ export function parseMetricViewYaml(showCreate: string): Record<string, unknown>
 }
 
 /**
- * Build a draft registry metric object from an imported Metric View doc. Uses the
- * view's own `comment` as the definition when present; otherwise a TODO stub.
+ * Explode an imported Metric View doc into a `metric_view` container object plus
+ * one `metric` object per measure (each referencing the view). Uses the view's
+ * `comment` and each measure's `display_name`/`comment`/`synonyms` as governance
+ * seed material.
  */
-export function objectFromMetricView(args: {
+export function objectsFromMetricView(args: {
   viewName: string;
   domain: string;
   doc: Record<string, unknown>;
   from: string;
-}): ContextObject {
-  const slug = slugify(args.viewName);
+}): { view: ContextObject; metrics: ContextObject[] } {
+  const { doc, domain, viewName, from } = args;
+  const slug = slugify(viewName);
+  const viewId = `view.${slug}`;
   const today = new Date().toISOString().slice(0, 10);
-  const comment = typeof args.doc.comment === "string" ? args.doc.comment.trim() : "";
-  return contextObjectSchema.parse({
-    id: `metric.${slug}`,
-    type: "metric",
+  const provenance = [{ source: `databricks:${from}`, ref: viewName }];
+  const viewComment = typeof doc.comment === "string" ? doc.comment.trim() : "";
+
+  const containerBinding: Record<string, unknown> = { version: doc.version ?? "0.1", source: doc.source };
+  for (const k of ["filter", "comment", "joins", "dimensions"]) {
+    if (doc[k] !== undefined) containerBinding[k] = doc[k];
+  }
+
+  const view = contextObjectSchema.parse({
+    id: viewId,
+    type: "metric_view",
     label: titleCase(slug),
-    definition:
-      comment || `Imported from the Databricks Metric View '${args.viewName}'. TODO: confirm the business definition.`,
-    domain: args.domain,
+    definition: viewComment || `Imported Databricks Metric View '${viewName}'. TODO: confirm the business definition.`,
+    domain,
     owner: "",
     version: "0.1.0",
     effective_date: today,
     status: "draft",
-    binding: { databricks: args.doc as DatabricksBinding },
-    provenance: [{ source: `databricks:${args.from}`, ref: args.viewName }],
+    binding: { databricks: containerBinding },
+    provenance,
   });
+
+  const measures = Array.isArray(doc.measures) ? (doc.measures as Record<string, unknown>[]) : [];
+  const metrics = measures.map((m) => {
+    const mName = String(m.name ?? "measure");
+    const mSlug = slugify(mName);
+    const label = typeof m.display_name === "string" && m.display_name ? m.display_name : titleCase(mSlug);
+    const comment = typeof m.comment === "string" ? m.comment.trim() : "";
+    const synonyms = Array.isArray(m.synonyms) ? m.synonyms.map(String) : [];
+    return contextObjectSchema.parse({
+      id: `metric.${mSlug}`,
+      type: "metric",
+      label,
+      definition: comment || `${label} — imported measure. TODO: confirm the business definition.`,
+      domain,
+      owner: "",
+      version: "0.1.0",
+      effective_date: today,
+      status: "draft",
+      synonyms,
+      binding: { databricks: { view: viewId, measure: m } },
+      provenance,
+    });
+  });
+
+  return { view, metrics };
 }

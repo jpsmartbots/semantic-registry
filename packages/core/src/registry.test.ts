@@ -3,6 +3,7 @@ import { registryConfigSchema } from "./config.js";
 import { hashObject } from "./hash.js";
 import type { LoadedRegistry } from "./load.js";
 import { buildManifest } from "./manifest.js";
+import { buildDependencyGraph } from "./graph.js";
 import { hasChanges, plan } from "./plan.js";
 import { contextObjectSchema } from "./schema.js";
 import type { ContextObject } from "./schema.js";
@@ -68,6 +69,46 @@ describe("validateRegistry", () => {
     const bumped = obj({ id: "term.x", type: "business_term", definition: "v2", version: "1.1.0" });
     const problems = validateRegistry(loaded([bumped]), manifest);
     expect(problems.filter((p) => p.severity === "error")).toHaveLength(0);
+  });
+});
+
+describe("metric_view container model", () => {
+  const view = obj({
+    id: "view.bakehouse",
+    type: "metric_view",
+    binding: { databricks: { source: "samples.bakehouse.sales_transactions", dimensions: [] } },
+  });
+  const revenue = obj({
+    id: "metric.total_revenue",
+    type: "metric",
+    binding: { databricks: { view: "view.bakehouse", measure: { name: "total_revenue", expr: "SUM(x)" } } },
+  });
+
+  it("validates a view + member metric cleanly", () => {
+    const problems = validateRegistry(loaded([view, revenue], ["hr"]));
+    expect(problems.some((p) => p.severity === "error")).toBe(false);
+  });
+
+  it("errors when a metric's view does not exist", () => {
+    const orphan = obj({
+      id: "metric.x",
+      type: "metric",
+      binding: { databricks: { view: "view.missing", measure: { name: "x", expr: "SUM(y)" } } },
+    });
+    const problems = validateRegistry(loaded([orphan]));
+    expect(problems.some((p) => p.code === "orphaned-ref" && p.severity === "error")).toBe(true);
+  });
+
+  it("errors when a metric_view has no source", () => {
+    const bad = obj({ id: "view.bad", type: "metric_view", binding: { databricks: { measure: undefined } } });
+    const problems = validateRegistry(loaded([bad]));
+    expect(problems.some((p) => p.code === "binding-source-required")).toBe(true);
+  });
+
+  it("links metric -> view in the dependency graph", () => {
+    const g = buildDependencyGraph([view, revenue]);
+    expect([...g.forward.get("metric.total_revenue")!]).toContain("view.bakehouse");
+    expect([...g.reverse.get("view.bakehouse")!]).toContain("metric.total_revenue");
   });
 });
 

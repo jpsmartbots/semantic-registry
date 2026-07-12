@@ -1,4 +1,5 @@
 import { metricViewDDL } from "@smartbots/adapter-databricks";
+import type { ContextObject } from "@smartbots/registry-core";
 import { loadContext } from "../context.js";
 import { databricksClient } from "../databricks.js";
 import { CliError, EXIT } from "../errors.js";
@@ -9,16 +10,8 @@ interface DeployOpts {
   into?: string;
 }
 
-/** True when a metric carries enough binding to compile to a deployable Metric View. */
-function deployable(obj: { type: string; binding?: { databricks?: { source?: string; measures: unknown[] } } }): boolean {
-  const b = obj.binding?.databricks;
-  return obj.type === "metric" && !!b?.source && b.measures.length > 0;
-}
-
-/** Deploy metric objects as Unity Catalog Metric Views. Live push (or --dry-run). */
-export async function cmdDeploy(
-  opts: GlobalOpts & DeployOpts,
-): Promise<void> {
+/** Deploy metric_view objects (with their member metrics) as Unity Catalog Metric Views. */
+export async function cmdDeploy(opts: GlobalOpts & DeployOpts): Promise<void> {
   if (opts.target && opts.target !== "databricks") {
     throw new CliError(`deploy currently supports --target databricks only.`, EXIT.config);
   }
@@ -27,12 +20,16 @@ export async function cmdDeploy(
   }
 
   const ctx = loadContext(opts);
-  const metrics = ctx.loaded.objects.filter(deployable);
-  if (metrics.length === 0) {
-    throw new CliError("No deployable metrics (need a databricks binding with source + measures).", EXIT.config);
+  const membersOf = (view: ContextObject) =>
+    ctx.loaded.objects.filter((o) => o.type === "metric" && o.binding?.databricks?.view === view.id);
+  const views = ctx.loaded.objects.filter(
+    (o) => o.type === "metric_view" && !!o.binding?.databricks?.source && membersOf(o).length > 0,
+  );
+  if (views.length === 0) {
+    throw new CliError("No deployable metric_views (need source + at least one member metric).", EXIT.config);
   }
 
-  const plans = metrics.map((o) => ({ id: o.id, ddl: metricViewDDL(o, opts.into!) }));
+  const plans = views.map((v) => ({ id: v.id, ddl: metricViewDDL(v, membersOf(v), opts.into!) }));
 
   if (opts.dryRun) {
     if (opts.json) return printJson({ dryRun: true, into: opts.into, deploys: plans });
@@ -58,6 +55,5 @@ export async function cmdDeploy(
     }
   }
   if (opts.json) printJson({ deployed: true, into: opts.into, results });
-  const failed = results.filter((r) => !r.ok).length;
-  if (failed) process.exitCode = EXIT.connectivity;
+  if (results.some((r) => !r.ok)) process.exitCode = EXIT.connectivity;
 }

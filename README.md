@@ -155,6 +155,20 @@ source views by accident. Imported objects come in as `status: draft` with
 as anything else. File emission (`registry publish`) is unchanged — deploy is an
 additional, separate step.
 
+### One view → a container + per-measure metrics
+
+A Databricks Metric View bundles many measures, but the registry keeps **one
+governed meaning per object**. So import *explodes* a view into:
+
+- one `metric_view` object — the shared `source`, `joins`, and `dimensions`;
+- one `metric` object per measure — each with its own definition, owner, and
+  synonyms, referencing the view via `binding.databricks.view`.
+
+That way "Total Revenue" and "Unique Customers" are each individually owned,
+searchable, and referenceable. `deploy`/`publish` reassemble a `metric_view` plus
+its member metrics back into a single Metric View — lossless, including joins and
+per-measure `display_name`/`format`.
+
 ## Development
 
 ```bash

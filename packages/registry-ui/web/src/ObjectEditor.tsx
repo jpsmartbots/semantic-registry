@@ -225,21 +225,33 @@ export function ObjectEditor(props: {
       {obj.binding?.databricks && (
         <div className="panel">
           <h3>Databricks binding (read-only)</h3>
-          <div className="affected">Source: <code>{obj.binding.databricks.source}</code>{obj.binding.databricks.joins?.length ? ` · ${obj.binding.databricks.joins.length} join(s)` : ""}</div>
-          {(obj.binding.databricks.measures ?? []).length > 0 && (
+          {obj.type === "metric_view" ? (
             <>
-              <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>Measures</div>
-              {(obj.binding.databricks.measures ?? []).map((m, i) => (
-                <div className="problem" key={`m${i}`} style={{ color: "var(--text)" }}>
-                  <strong>{m.display_name || m.name}</strong> <span style={{ color: "var(--muted)" }}>= {m.expr}</span>
+              <div className="affected">
+                Source: <code>{obj.binding.databricks.source}</code>
+                {obj.binding.databricks.joins?.length ? ` · ${obj.binding.databricks.joins.length} join(s)` : ""}
+              </div>
+              {(obj.binding.databricks.dimensions ?? []).length > 0 && (
+                <div className="affected" style={{ marginTop: 8 }}>
+                  Dimensions: {(obj.binding.databricks.dimensions ?? []).map((d) => d.display_name || d.name).join(", ")}
                 </div>
-              ))}
+              )}
+              <div className="affected" style={{ marginTop: 8 }}>
+                Measures are defined as individual metric objects that reference this view.
+              </div>
             </>
-          )}
-          {(obj.binding.databricks.dimensions ?? []).length > 0 && (
-            <div className="affected" style={{ marginTop: 8 }}>
-              Dimensions: {(obj.binding.databricks.dimensions ?? []).map((d) => d.display_name || d.name).join(", ")}
-            </div>
+          ) : (
+            <>
+              {obj.binding.databricks.measure && (
+                <div className="problem" style={{ color: "var(--text)" }}>
+                  <strong>{obj.binding.databricks.measure.display_name || obj.binding.databricks.measure.name}</strong>{" "}
+                  <span style={{ color: "var(--muted)" }}>= {obj.binding.databricks.measure.expr}</span>
+                </div>
+              )}
+              {obj.binding.databricks.view && (
+                <div className="affected" style={{ marginTop: 8 }}>Part of view: <code>{obj.binding.databricks.view}</code></div>
+              )}
+            </>
           )}
           <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>Edit the binding in YAML for now; UI editing is on the roadmap.</div>
         </div>

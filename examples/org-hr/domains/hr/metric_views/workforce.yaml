@@ -1,0 +1,27 @@
+id: view.workforce
+type: metric_view
+label: Workforce
+definition: >-
+  The workforce Metric View over the HR headcount fact. Provides the shared
+  source, filter, and dimensions (department, location) that HR headcount
+  metrics are computed against.
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+entities:
+  - employee
+references:
+  - term.active_employee
+target_platforms:
+  - databricks
+binding:
+  databricks:
+    source: workspace.hr.fct_headcount
+    filter: "is_active = true OR on_approved_loa = true"
+    dimensions:
+      - name: Department
+        expr: department
+      - name: Location
+        expr: location

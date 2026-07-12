@@ -17,6 +17,15 @@ describe("paths", () => {
     expect(idFor("business_term", "active_employee")).toBe("term.active_employee");
     expect(objectRelPath("hr", "business_rule", "loa")).toBe("domains/hr/rules/loa.yaml");
   });
+
+  it("supports the metric_view type", () => {
+    expect(resolveType("view")).toBe("metric_view");
+    expect(resolveType("metric_view")).toBe("metric_view");
+    expect(idFor("metric_view", "bakehouse")).toBe("view.bakehouse");
+    expect(objectRelPath("sales", "metric_view", "bakehouse")).toBe(
+      "domains/sales/metric_views/bakehouse.yaml",
+    );
+  });
 });
 
 describe("stringifyObject", () => {
