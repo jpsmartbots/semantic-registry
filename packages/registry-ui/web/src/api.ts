@@ -1,4 +1,4 @@
-import type { ContextObject, RegistrySnapshot, Schema } from "./types";
+import type { ContextObject, GraphData, RegistrySnapshot, Schema } from "./types";
 
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok && res.status >= 500) throw new Error(`request failed: ${res.status}`);
@@ -20,5 +20,8 @@ export const api = {
     file: string;
   }> {
     return json(await fetch(`/api/objects/${encodeURIComponent(id)}`));
+  },
+  async graph(): Promise<GraphData> {
+    return json(await fetch("/api/graph"));
   },
 };

@@ -112,6 +112,48 @@ describe("metric_view container model", () => {
   });
 });
 
+describe("relationships (knowledge graph ontology)", () => {
+  const employee = obj({ id: "entity.employee", type: "entity" });
+  const department = obj({ id: "entity.department", type: "entity" });
+  const reportsTo = obj({
+    id: "rel.reports_to",
+    type: "relationship",
+    relation: { subject: "entity.employee", object: "entity.employee", cardinality: "many_to_one", directed: true },
+  });
+
+  it("validates a relationship between existing entities", () => {
+    const problems = validateRegistry(loaded([employee, reportsTo]));
+    expect(problems.some((p) => p.severity === "error")).toBe(false);
+  });
+
+  it("errors on a relationship endpoint that does not exist", () => {
+    const bad = obj({
+      id: "rel.x",
+      type: "relationship",
+      relation: { subject: "entity.employee", object: "entity.missing", cardinality: "one_to_one", directed: true },
+    });
+    const problems = validateRegistry(loaded([employee, bad]));
+    expect(problems.some((p) => p.code === "orphaned-ref" && p.severity === "error")).toBe(true);
+  });
+
+  it("warns when an endpoint is not an entity", () => {
+    const term = obj({ id: "term.x", type: "business_term" });
+    const rel = obj({
+      id: "rel.y",
+      type: "relationship",
+      relation: { subject: "entity.employee", object: "term.x", cardinality: "one_to_one", directed: true },
+    });
+    const problems = validateRegistry(loaded([employee, term, rel]));
+    expect(problems.some((p) => p.code === "relation-non-entity")).toBe(true);
+  });
+
+  it("links relationship -> its entities in the dependency graph", () => {
+    const g = buildDependencyGraph([employee, department, reportsTo]);
+    expect([...g.forward.get("rel.reports_to")!]).toContain("entity.employee");
+    expect([...g.reverse.get("entity.employee")!]).toContain("rel.reports_to");
+  });
+});
+
 describe("plan", () => {
   it("classifies added, changed, and blast radius", () => {
     const employeeV1 = obj({ id: "entity.employee", type: "entity", version: "1.0.0" });

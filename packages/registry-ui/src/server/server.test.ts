@@ -45,8 +45,17 @@ describe("registry-ui server", () => {
   it("serves the registry snapshot", async () => {
     const data = await (await get("/api/registry")).json();
     expect(data.config.org).toBe("Acme Corp");
-    expect(data.objects.length).toBe(6);
+    expect(data.objects.length).toBe(9);
     expect(data.problemCounts.errors).toBe(0);
+  });
+
+  it("serves the ontology graph (entity nodes + relationship edges)", async () => {
+    const g = await (await get("/api/graph")).json();
+    expect(g.nodes.map((n: { id: string }) => n.id)).toContain("entity.department");
+    const reportsTo = g.edges.find((e: { id: string }) => e.id === "rel.reports_to");
+    expect(reportsTo.subject).toBe("entity.employee");
+    expect(reportsTo.object).toBe("entity.employee");
+    expect(reportsTo.cardinality).toBe("many_to_one");
   });
 
   it("serves schema metadata", async () => {

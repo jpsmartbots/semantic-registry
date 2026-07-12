@@ -9,6 +9,7 @@ export const OBJECT_TYPES = [
   "metric",
   "metric_view",
   "entity",
+  "relationship",
   "business_rule",
   "source_mapping",
   "agent_contract",
@@ -23,11 +24,15 @@ export const ID_PREFIX_BY_TYPE: Record<ObjectType, string> = {
   metric: "metric",
   metric_view: "view",
   entity: "entity",
+  relationship: "rel",
   business_rule: "rule",
   source_mapping: "source",
   agent_contract: "agent",
   feedback_signal: "feedback",
 };
+
+export const CARDINALITIES = ["one_to_one", "one_to_many", "many_to_one", "many_to_many"] as const;
+export type Cardinality = (typeof CARDINALITIES)[number];
 
 export const OBJECT_STATUSES = ["draft", "approved", "deprecated"] as const;
 export type ObjectStatus = (typeof OBJECT_STATUSES)[number];
@@ -105,6 +110,21 @@ const binding = z
   .strict();
 export type Binding = z.infer<typeof binding>;
 
+/**
+ * The graph edge for a `relationship` object: which entities it connects, its
+ * cardinality and direction. Ontology only — no instance data.
+ */
+const relation = z
+  .object({
+    subject: z.string().regex(OBJECT_ID_RE),
+    object: z.string().regex(OBJECT_ID_RE),
+    cardinality: z.enum(CARDINALITIES),
+    directed: z.boolean().default(true),
+    inverse_label: z.string().optional(),
+  })
+  .strict();
+export type Relation = z.infer<typeof relation>;
+
 export const contextObjectSchema = z
   .object({
     id: z.string().regex(OBJECT_ID_RE, "id must be `prefix.snake_case_name`"),
@@ -129,6 +149,7 @@ export const contextObjectSchema = z
     counter_examples: z.array(z.string()).default([]),
     target_platforms: z.array(z.string()).default([]),
     source_mappings: z.array(sourceMapping).default([]),
+    relation: relation.optional(),
     binding: binding.optional(),
     provenance: z.array(provenanceEntry).optional(),
     published: z.record(z.string(), z.string()).optional(),

@@ -174,6 +174,30 @@ searchable, and referenceable. `deploy`/`publish` reassemble a `metric_view` plu
 its member metrics back into a single Metric View — lossless, including joins and
 per-measure `display_name`/`format`.
 
+## Knowledge graph (ontology)
+
+The registry owns the enterprise **ontology** — governed `entity` objects (nodes)
+plus first-class `relationship` objects (edges). Each relationship is versioned,
+owned, and carries the same definition + counter-examples discipline as any object:
+
+```yaml
+id: rel.reports_to
+type: relationship
+definition: The direct-manager reporting line per the HRMS.
+counter_examples:
+  - Not dotted-line / matrix reporting
+relation:
+  subject: entity.employee
+  object: entity.employee
+  cardinality: many_to_one
+```
+
+The registry holds the **schema/ontology only** — entity and relationship *types*
+and their cardinality/constraints. The instance data (the actual nodes and edges)
+lives in the graph platform. `registry ui` → the **Graph** tab renders the ontology
+(entities as nodes, relationships as edges); click any node or edge for its governed
+definition. Publishing the ontology to a graph database (Neo4j) is on the roadmap.
+
 ## Development
 
 ```bash
@@ -188,6 +212,8 @@ pnpm test        # unit + adapter + CLI integration tests
   (v0 does a local commit/push)
 - **Standalone LLM extractor** (`registry import transcript`) with a pluggable
   provider — the no-Cowork / on-prem ingestion path
+- **Neo4j graph adapter** — publish the ontology (node labels, relationship types,
+  constraints) to a graph database, with import/deploy round-trip
 - **Live platform push** adapters (Databricks/Claude/Glean via credentials)
 - `registry import` from existing Genie instructions / skill prompts / BI models
 - Feedback-loop ingestion and LLM-based golden evaluation

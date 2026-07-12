@@ -78,6 +78,24 @@ export function createRoutes(root: string): Router {
     res.json(plan(loaded, manifest));
   });
 
+  // Ontology graph: entity nodes + relationship edges (schema only, no instances).
+  r.get("/graph", (_req, res) => {
+    const loaded = loadRegistry(root);
+    const nodes = loaded.objects
+      .filter((o) => o.type === "entity")
+      .map((o) => ({ id: o.id, label: o.label, domain: o.domain }));
+    const edges = loaded.objects
+      .filter((o) => o.type === "relationship" && o.relation)
+      .map((o) => ({
+        id: o.id,
+        label: o.label,
+        subject: o.relation!.subject,
+        object: o.relation!.object,
+        cardinality: o.relation!.cardinality,
+      }));
+    res.json({ nodes, edges });
+  });
+
   r.get("/git/status", (_req, res) => {
     res.json(getGitInfo(root));
   });

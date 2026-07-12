@@ -1,0 +1,26 @@
+id: entity.department
+type: entity
+label: Department
+definition: >-
+  An organizational unit that employees belong to (Sales, Engineering, HR, …),
+  as recorded in the HRMS. A cost-centre-bearing unit, distinct from a project
+  team or a physical location.
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+synonyms:
+  - org unit
+  - team
+counter_examples:
+  - A project team is NOT a department
+  - A physical office/location is NOT a department
+entities: []
+references: []
+target_platforms:
+  - databricks
+  - claude
+source_mappings:
+  - platform: databricks
+    ref: workspace.hr.dim_department

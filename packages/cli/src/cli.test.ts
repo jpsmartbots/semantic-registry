@@ -52,13 +52,13 @@ describe("CLI against the org-hr fixture", () => {
 
   it("lists the fixture objects", () => {
     cmdLs(opts());
-    expect((json() as unknown[]).length).toBe(6);
+    expect((json() as unknown[]).length).toBe(9);
   });
 
   it("plans everything as new on a fresh registry", () => {
     cmdPlan(opts());
     const result = json() as { added: unknown[]; changed: unknown[] };
-    expect(result.added.length).toBe(6);
+    expect(result.added.length).toBe(9);
     expect(result.changed.length).toBe(0);
   });
 

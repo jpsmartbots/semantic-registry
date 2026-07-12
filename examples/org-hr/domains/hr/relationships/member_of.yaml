@@ -1,0 +1,20 @@
+id: rel.member_of
+type: relationship
+label: Member Of
+definition: >-
+  The department an employee belongs to, per the HRMS. Each employee is a member
+  of exactly one department at a time (their home cost centre).
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+counter_examples:
+  - Not project-team membership (an employee can be on many projects)
+  - Not a physical-location assignment
+relation:
+  subject: entity.employee
+  object: entity.department
+  cardinality: many_to_one
+  directed: true
+  inverse_label: has members

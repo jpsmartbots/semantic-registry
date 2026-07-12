@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { ObjectView } from "./ObjectView";
+import { GraphView } from "./GraphView";
 import type { RegistrySnapshot, Schema } from "./types";
 
 export function App() {
   const [schema, setSchema] = useState<Schema | null>(null);
   const [snapshot, setSnapshot] = useState<RegistrySnapshot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"list" | "graph">("list");
   const [domainFilter, setDomainFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
 
@@ -27,6 +29,10 @@ export function App() {
         <h1>Semantic Registry</h1>
         <span className="org">{snapshot.config.org}</span>
         <span className="pill">read-only</span>
+        <div className="tabs">
+          <button className={tab === "list" ? "tab active" : "tab"} onClick={() => setTab("list")}>List</button>
+          <button className={tab === "graph" ? "tab active" : "tab"} onClick={() => { setTab("graph"); setSelectedId(null); }}>Graph</button>
+        </div>
         <div className="spacer" />
         {snapshot.problemCounts.errors > 0 && <span className="pill err">{snapshot.problemCounts.errors} errors</span>}
         {snapshot.problemCounts.warnings > 0 && <span className="pill warn">{snapshot.problemCounts.warnings} warnings</span>}
@@ -34,6 +40,20 @@ export function App() {
         {snapshot.git.isRepo && <span className="pill">{snapshot.git.branch}</span>}
       </div>
 
+      {tab === "graph" ? (
+        <div className="body">
+          <div className="main">
+            {selectedId ? (
+              <>
+                <button className="tab" style={{ marginBottom: 14 }} onClick={() => setSelectedId(null)}>← Back to graph</button>
+                <ObjectView id={selectedId} problems={snapshot.problems} />
+              </>
+            ) : (
+              <GraphView onSelect={setSelectedId} />
+            )}
+          </div>
+        </div>
+      ) : (
       <div className="body">
         <div className="sidebar">
           <div className="filters">
@@ -69,6 +89,7 @@ export function App() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

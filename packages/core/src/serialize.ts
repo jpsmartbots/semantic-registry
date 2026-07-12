@@ -24,6 +24,7 @@ export function stringifyObject(obj: ContextObject): string {
     target_platforms: obj.target_platforms,
     source_mappings: obj.source_mappings,
   };
+  if (obj.relation) ordered.relation = obj.relation;
   if (obj.binding) ordered.binding = obj.binding;
   if (obj.provenance && obj.provenance.length) ordered.provenance = obj.provenance;
   if (obj.published) ordered.published = obj.published;

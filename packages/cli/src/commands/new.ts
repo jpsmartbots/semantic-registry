@@ -43,6 +43,14 @@ function template(id: string, type: ObjectType, label: string, domain: string): 
     `references: []`,
     `target_platforms: []`,
     `source_mappings: []`,
+    ...(type === "relationship"
+      ? [
+          `relation:`,
+          `  subject: entity.TODO   # the source entity id`,
+          `  object: entity.TODO    # the target entity id`,
+          `  cardinality: many_to_one   # one_to_one | one_to_many | many_to_one | many_to_many`,
+        ]
+      : []),
     ``,
   ].join("\n");
 }

@@ -92,6 +92,25 @@ export interface ValidateResult {
   affectedPlatforms: string[];
 }
 
+export interface GraphNode {
+  id: string;
+  label: string;
+  domain: string;
+}
+
+export interface GraphEdge {
+  id: string;
+  label: string;
+  subject: string;
+  object: string;
+  cardinality: string;
+}
+
+export interface GraphData {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
 export interface CommitResult {
   ok: boolean;
   committed: boolean;

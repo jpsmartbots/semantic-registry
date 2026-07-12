@@ -84,6 +84,42 @@ export function validateRegistry(
       }
     }
 
+    if (obj.type === "relationship") {
+      if (!obj.relation) {
+        problems.push({
+          severity: "error",
+          code: "relation-required",
+          message: "relationship requires a 'relation' block (subject, object, cardinality)",
+          objectId: obj.id,
+          file,
+        });
+      } else {
+        for (const [role, ref] of [
+          ["subject", obj.relation.subject],
+          ["object", obj.relation.object],
+        ] as const) {
+          const target = index.get(ref);
+          if (!target) {
+            problems.push({
+              severity: "error",
+              code: "orphaned-ref",
+              message: `relation.${role} references unknown object '${ref}'`,
+              objectId: obj.id,
+              file,
+            });
+          } else if (target.type !== "entity") {
+            problems.push({
+              severity: "warning",
+              code: "relation-non-entity",
+              message: `relation.${role} '${ref}' is a ${target.type}, not an entity`,
+              objectId: obj.id,
+              file,
+            });
+          }
+        }
+      }
+    }
+
     const dbx = obj.binding?.databricks;
     if (dbx) {
       if (obj.type === "metric_view") {

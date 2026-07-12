@@ -1,0 +1,23 @@
+id: rel.reports_to
+type: relationship
+label: Reports To
+definition: >-
+  The direct-manager reporting line between employees, per the HRMS as of the
+  effective date. Each employee reports to at most one manager, forming the
+  org tree.
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+counter_examples:
+  - Not dotted-line / matrix reporting relationships
+  - Not project-team or working-group membership
+references:
+  - entity.org_hierarchy
+relation:
+  subject: entity.employee
+  object: entity.employee
+  cardinality: many_to_one
+  directed: true
+  inverse_label: manages

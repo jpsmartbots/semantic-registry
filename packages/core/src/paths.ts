@@ -8,6 +8,7 @@ export const FOLDER_BY_TYPE: Record<ObjectType, string> = {
   metric: "metrics",
   metric_view: "metric_views",
   entity: "entities",
+  relationship: "relationships",
   business_rule: "rules",
   source_mapping: "sources",
   agent_contract: "agents",
