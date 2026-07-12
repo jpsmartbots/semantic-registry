@@ -83,7 +83,7 @@ export function createRoutes(root: string): Router {
     const loaded = loadRegistry(root);
     const nodes = loaded.objects
       .filter((o) => o.type === "entity")
-      .map((o) => ({ id: o.id, label: o.label, domain: o.domain }));
+      .map((o) => ({ id: o.id, label: o.label, domain: o.domain, status: o.status }));
     const edges = loaded.objects
       .filter((o) => o.type === "relationship" && o.relation)
       .map((o) => ({
@@ -92,6 +92,7 @@ export function createRoutes(root: string): Router {
         subject: o.relation!.subject,
         object: o.relation!.object,
         cardinality: o.relation!.cardinality,
+        status: o.status,
       }));
     res.json({ nodes, edges });
   });

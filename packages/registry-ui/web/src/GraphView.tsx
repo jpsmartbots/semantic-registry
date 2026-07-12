@@ -43,12 +43,13 @@ export function GraphView(props: { onSelect: (id: string) => void }) {
           const s = pos.get(e.subject);
           const o = pos.get(e.object);
           if (!s || !o) return null;
+          const dash = e.status === "draft" ? "5 4" : undefined;
           if (e.subject === e.object) {
             const lx = s.x, ly = s.y - 46;
             return (
               <g key={e.id} className="gv-edge" onClick={() => props.onSelect(e.id)}>
                 <path d={`M ${s.x - 14} ${s.y - 24} C ${s.x - 60} ${s.y - 90}, ${s.x + 60} ${s.y - 90}, ${s.x + 14} ${s.y - 24}`}
-                  fill="none" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#gv-arrow)" />
+                  fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray={dash} markerEnd="url(#gv-arrow)" />
                 <text x={lx} y={ly} textAnchor="middle" className="gv-elabel">{e.label}</text>
               </g>
             );
@@ -57,7 +58,7 @@ export function GraphView(props: { onSelect: (id: string) => void }) {
           const my = (s.y + o.y) / 2;
           return (
             <g key={e.id} className="gv-edge" onClick={() => props.onSelect(e.id)}>
-              <line x1={s.x} y1={s.y} x2={o.x} y2={o.y} stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#gv-arrow)" />
+              <line x1={s.x} y1={s.y} x2={o.x} y2={o.y} stroke="var(--muted)" strokeWidth="1.5" strokeDasharray={dash} markerEnd="url(#gv-arrow)" />
               <text x={mx} y={my - 6} textAnchor="middle" className="gv-elabel">{e.label}</text>
             </g>
           );
@@ -65,17 +66,20 @@ export function GraphView(props: { onSelect: (id: string) => void }) {
 
         {data.nodes.map((nd) => {
           const p = pos.get(nd.id)!;
+          const draft = nd.status === "draft";
           return (
-            <g key={nd.id} className="gv-node" onClick={() => props.onSelect(nd.id)}>
-              <circle cx={p.x} cy={p.y} r="26" />
+            <g key={nd.id} className={`gv-node ${draft ? "draft" : ""}`} onClick={() => props.onSelect(nd.id)}>
+              <circle cx={p.x} cy={p.y} r="26" strokeDasharray={draft ? "5 4" : undefined} />
               <text x={p.x} y={p.y + 44} textAnchor="middle" className="gv-nlabel">{nd.label}</text>
             </g>
           );
         })}
       </svg>
-      <div className="muted" style={{ padding: "0 20px 16px" }}>
-        {data.nodes.length} entit{data.nodes.length === 1 ? "y" : "ies"} · {data.edges.length} relationship
-        {data.edges.length === 1 ? "" : "s"}. Click a node or edge to view its governed definition.
+      <div className="muted" style={{ padding: "0 20px 16px", display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
+        <span>{data.nodes.length} entit{data.nodes.length === 1 ? "y" : "ies"} · {data.edges.length} relationship{data.edges.length === 1 ? "" : "s"}</span>
+        <span className="gv-key"><span className="gv-swatch solid" /> governed</span>
+        <span className="gv-key"><span className="gv-swatch dashed" /> draft (captured, awaiting ratification)</span>
+        <span>· click a node or edge to view its definition.</span>
       </div>
     </div>
   );

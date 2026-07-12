@@ -77,6 +77,20 @@ provenance:                       # WHERE the meaning came from — always recor
    - `status: draft`, `version: 0.1.0`;
    - `references`/`entities` links to related objects (existing or newly drafted);
    - `owner` **only if stated** — otherwise leave blank and raise a question.
+4b. **Draft the graph — relationships between the entities.** Conversations
+   describe not just *things* but how they *relate* ("franchises source from
+   suppliers", "employees report to managers", "a supplier supplies products").
+   For each such statement, draft a `relationship` object connecting the entities
+   you drafted:
+   - `type: relationship`, id `rel.<verb>` (e.g. `rel.supplies`, `rel.reports_to`);
+   - a `relation:` block with `subject` + `object` (the entity ids), `cardinality`
+     (`one_to_one|one_to_many|many_to_one|many_to_many`), `directed`, and an
+     optional `inverse_label`;
+   - `definition`, `counter_examples`, and `provenance` like any object.
+   **Infer cardinality/direction only if the transcript makes it clear; otherwise
+   pick the most likely value and add a clarifying question** ("Is a product
+   supplied by exactly one supplier, or many?"). Relationship endpoints must be
+   `entity` objects — draft the entities first.
 5. **Validate.** Run `registry validate` and fix schema/reference **errors**.
    A `owner-missing` **warning** on a draft is EXPECTED and fine — do not try to
    fix it by inventing an owner or deleting the field; add it to your questions
@@ -110,7 +124,12 @@ manager looks at the gap to see achievable vs potential revenue"*, draft:
 - `term.rcf` — "Constrained Revenue Forecast": achievable revenue given supply
   limits. counter_examples: "excludes demand that can't be met due to supply — that
   gap is URCF − RCF". references: `[term.urcf, entity.supply_constraint]`.
+- `rel.constrained_by` — a **relationship** capturing the graph edge the
+  conversation implies: `relation: { subject: entity.rcf_driver…, object:
+  entity.supply_constraint, cardinality: many_to_one }` (or, for a fuller
+  supply-chain transcript, `rel.supplies` supplier→product, `rel.sources_from`
+  franchise→supplier). Ask when cardinality/direction isn't stated.
 
 Then: `registry validate`, `registry plan`, summarize, list questions ("Who owns
-RCF/URCF? Is the constraint manufacturing or allocation?"), open a PR. Leave the
-approval to the steward.
+RCF/URCF? Is the constraint manufacturing or allocation? Is a product supplied by
+one supplier or many?"), open a PR. Leave the approval to the steward.

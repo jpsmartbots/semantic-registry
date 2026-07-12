@@ -96,6 +96,7 @@ export interface GraphNode {
   id: string;
   label: string;
   domain: string;
+  status: ObjectStatus;
 }
 
 export interface GraphEdge {
@@ -104,6 +105,7 @@ export interface GraphEdge {
   subject: string;
   object: string;
   cardinality: string;
+  status: ObjectStatus;
 }
 
 export interface GraphData {

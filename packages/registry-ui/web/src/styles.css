@@ -113,8 +113,14 @@ code { font-family: ui-monospace, monospace; background: var(--panel-2); padding
 .graphwrap { display: flex; flex-direction: column; height: 100%; }
 .graph { width: 100%; flex: 1; min-height: 0; }
 .gv-node circle { fill: var(--panel-2); stroke: var(--accent); stroke-width: 1.5; cursor: pointer; }
+.gv-node.draft circle { fill: var(--panel); stroke: var(--muted); }
 .gv-node:hover circle { fill: var(--panel); }
 .gv-nlabel { fill: var(--text); font-size: 14px; }
+.gv-node.draft .gv-nlabel { fill: var(--muted); }
 .gv-edge { cursor: pointer; }
 .gv-edge:hover line, .gv-edge:hover path { stroke: var(--accent); }
 .gv-elabel { fill: var(--muted); font-size: 12px; }
+.gv-key { display: inline-flex; align-items: center; gap: 6px; }
+.gv-swatch { width: 22px; height: 0; border-top: 2px solid var(--muted); display: inline-block; }
+.gv-swatch.dashed { border-top-style: dashed; }
+.gv-swatch.solid { border-top-color: var(--accent); }
