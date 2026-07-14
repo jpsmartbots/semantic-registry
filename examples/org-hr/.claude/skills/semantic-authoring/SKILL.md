@@ -26,8 +26,9 @@ the human decides.
 
 ## The CLI is your toolkit (run, don't reinvent)
 
-Use the `registry` command (via `pnpm exec registry <cmd>`) — do not hand-roll
-validation or publishing:
+Run the **`registry`** command directly (it is on your PATH). If a bare `registry`
+isn't found, this repo installed the framework as a dependency — use
+`pnpm exec registry <cmd>` instead. Do not hand-roll validation or publishing:
 
 - `registry ls` / `registry show <id>` — see what already exists (for dedup).
 - `registry new <type> <name> --domain <d>` — scaffold a file, or write YAML directly.
