@@ -49,6 +49,7 @@ owner: ""                         # accountable steward; use "" if not stated (d
 version: 0.1.0                    # start new drafts at 0.1.0
 effective_date: "2026-07-09"
 status: draft                     # ALWAYS draft for AI-authored objects
+kind: factual                     # entities & relationships: the KG layer (see 4c)
 synonyms: [active headcount]
 counter_examples:                 # REQUIRED thinking: what is EXCLUDED / the constraint
   - Contractors are excluded
@@ -91,6 +92,14 @@ provenance:                       # WHERE the meaning came from — always recor
    pick the most likely value and add a clarifying question** ("Is a product
    supplied by exactly one supplier, or many?"). Relationship endpoints must be
    `entity` objects — draft the entities first.
+4c. **Classify the KG layer (`kind`).** Tag every entity AND relationship with a
+   `kind` — the *nature* of the knowledge — from: **temporal** (events / dated
+   facts, "listed on 2024-07-12"), **factual** (static structural facts, "is a
+   subsidiary of"), **process** (workflow / sequence, "feeds into"), **authority**
+   (governance / control, "is auditor of", "is governing body of"), **decision**
+   (choices / approvals), **risk** (risk ratings / exposures, "ESG rating assigned
+   to"). Pick the best fit; if genuinely ambiguous, choose the most likely and note
+   it. Orgs may add custom kinds too (validation only warns).
 5. **Validate.** Run `registry validate` and fix schema/reference **errors**.
    A `owner-missing` **warning** on a draft is EXPECTED and fine — do not try to
    fix it by inventing an owner or deleting the field; add it to your questions

@@ -36,6 +36,9 @@ function template(id: string, type: ObjectType, label: string, domain: string): 
     `version: 0.1.0`,
     `effective_date: "${today}"`,
     `status: draft`,
+    ...(type === "entity" || type === "relationship"
+      ? [`kind: factual   # KG layer: temporal | factual | process | authority | decision | risk`]
+      : []),
     `synonyms: []`,
     `counter_examples:`,
     `  - TODO — what is explicitly EXCLUDED (the load-bearing distinction).`,

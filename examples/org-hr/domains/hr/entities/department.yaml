@@ -10,6 +10,7 @@ owner: HR Data Office
 version: 1.0.0
 effective_date: "2026-01-15"
 status: approved
+kind: factual
 synonyms:
   - org unit
   - team

@@ -2,7 +2,7 @@ import { hashObject } from "./hash.js";
 import type { LoadedRegistry } from "./load.js";
 import type { PublishedManifest } from "./manifest.js";
 import type { Problem } from "./problems.js";
-import { ID_PREFIX_BY_TYPE } from "./schema.js";
+import { ID_PREFIX_BY_TYPE, KG_LAYERS } from "./schema.js";
 import { compareSemver } from "./version.js";
 
 /**
@@ -82,6 +82,16 @@ export function validateRegistry(
           file,
         });
       }
+    }
+
+    if (obj.kind && !(KG_LAYERS as readonly string[]).includes(obj.kind)) {
+      problems.push({
+        severity: "warning",
+        code: "unknown-kind",
+        message: `kind '${obj.kind}' is not a standard KG layer (${KG_LAYERS.join(", ")})`,
+        objectId: obj.id,
+        file,
+      });
     }
 
     if (obj.type === "relationship") {

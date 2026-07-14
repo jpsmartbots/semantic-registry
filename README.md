@@ -193,11 +193,17 @@ relation:
   cardinality: many_to_one
 ```
 
-The registry holds the **schema/ontology only** — entity and relationship *types*
-and their cardinality/constraints. The instance data (the actual nodes and edges)
-lives in the graph platform. `registry ui` → the **Graph** tab renders the ontology
-(entities as nodes, relationships as edges); click any node or edge for its governed
-definition.
+Entities and relationships also carry a **KG layer** (`kind`) — the *nature* of the
+knowledge: `temporal · factual · process · authority · decision · risk` (an
+extensible default vocabulary; unknown values just warn). It's the sort of judgment
+a Claude skill assigns during capture, and it becomes governed context an agent can
+filter and reason over.
+
+The registry holds the **schema/ontology only** — entity and relationship *types*,
+their cardinality/constraints, and layer. The instance data (the actual nodes and
+edges) lives in the graph platform. `registry ui` → the **Graph** tab renders the
+ontology as a force-directed graph, colored by KG layer, with per-layer filter chips
+and click-to-inspect; draft nodes/edges show dashed.
 
 ### Consuming the graph
 

@@ -34,6 +34,13 @@ export const ID_PREFIX_BY_TYPE: Record<ObjectType, string> = {
 export const CARDINALITIES = ["one_to_one", "one_to_many", "many_to_one", "many_to_many"] as const;
 export type Cardinality = (typeof CARDINALITIES)[number];
 
+/**
+ * Knowledge-graph layers — the *kind* of an entity or relationship. A default,
+ * extensible vocabulary: orgs may add their own (validation warns, not errors).
+ */
+export const KG_LAYERS = ["temporal", "factual", "process", "authority", "decision", "risk"] as const;
+export type KgLayer = (typeof KG_LAYERS)[number];
+
 export const OBJECT_STATUSES = ["draft", "approved", "deprecated"] as const;
 export type ObjectStatus = (typeof OBJECT_STATUSES)[number];
 
@@ -142,6 +149,7 @@ export const contextObjectSchema = z
     version: z.string().regex(SEMVER_RE, "version must be semver (major.minor.patch)"),
     effective_date: z.string().min(1),
     status: z.enum(OBJECT_STATUSES).default("draft"),
+    kind: z.string().optional(),
     entities: z.array(z.string()).default([]),
     references: z.array(z.string().regex(OBJECT_ID_RE)).default([]),
     synonyms: z.array(z.string()).default([]),

@@ -110,17 +110,21 @@ code { font-family: ui-monospace, monospace; background: var(--panel-2); padding
 .tab { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 12px; font-size: 13px; }
 .tab.active { color: var(--text); border-color: var(--accent); }
 
-.graphwrap { display: flex; flex-direction: column; height: 100%; }
-.graph { width: 100%; flex: 1; min-height: 0; }
-.gv-node circle { fill: var(--panel-2); stroke: var(--accent); stroke-width: 1.5; cursor: pointer; }
-.gv-node.draft circle { fill: var(--panel); stroke: var(--muted); }
-.gv-node:hover circle { fill: var(--panel); }
-.gv-nlabel { fill: var(--text); font-size: 14px; }
-.gv-node.draft .gv-nlabel { fill: var(--muted); }
+.graphmain { padding: 0; display: flex; }
+.graphwrap { display: flex; flex-direction: column; height: 100%; width: 100%; }
+.graphbar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.graphbar .spacer { flex: 1; }
+.graphcanvas { flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; }
+.graphcanvas:active { cursor: grabbing; }
+.graphfoot { padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12px; }
+.chip .dot, .legrow .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 2px; }
+.gv-node { cursor: pointer; }
+.gv-badge { fill: #fff; font-size: 11px; font-weight: 500; pointer-events: none; }
+.gv-nlabel { fill: var(--text); font-size: 12px; pointer-events: none; }
 .gv-edge { cursor: pointer; }
-.gv-edge:hover line, .gv-edge:hover path { stroke: var(--accent); }
-.gv-elabel { fill: var(--muted); font-size: 12px; }
-.gv-key { display: inline-flex; align-items: center; gap: 6px; }
-.gv-swatch { width: 22px; height: 0; border-top: 2px solid var(--muted); display: inline-block; }
-.gv-swatch.dashed { border-top-style: dashed; }
-.gv-swatch.solid { border-top-color: var(--accent); }
+.gv-elabel { fill: var(--muted); font-size: 11px; pointer-events: none; }
+
+.inspector { width: 360px; border-left: 1px solid var(--border); background: var(--panel); overflow-y: auto; padding: 16px; }
+.legend { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; }
+.legend .ilabel { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 8px; }
+.legrow { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0; text-transform: capitalize; }

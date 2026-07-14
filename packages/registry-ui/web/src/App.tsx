@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api";
 import { ObjectView } from "./ObjectView";
 import { GraphView } from "./GraphView";
+import { LAYERS, LAYER_COLORS } from "./layers";
 import type { RegistrySnapshot, Schema } from "./types";
 
 export function App() {
@@ -42,14 +43,23 @@ export function App() {
 
       {tab === "graph" ? (
         <div className="body">
-          <div className="main">
+          <div className="main graphmain">
+            <GraphView onSelect={setSelectedId} selectedId={selectedId} />
+          </div>
+          <div className="inspector">
+            <div className="legend">
+              <div className="ilabel">KG layers</div>
+              {LAYERS.map((l) => (
+                <div className="legrow" key={l}><span className="dot" style={{ background: LAYER_COLORS[l] }} /> {l}</div>
+              ))}
+            </div>
             {selectedId ? (
               <>
-                <button className="tab" style={{ marginBottom: 14 }} onClick={() => setSelectedId(null)}>← Back to graph</button>
+                <button className="tab" style={{ marginBottom: 12 }} onClick={() => setSelectedId(null)}>× close</button>
                 <ObjectView id={selectedId} problems={snapshot.problems} />
               </>
             ) : (
-              <GraphView onSelect={setSelectedId} />
+              <div className="muted" style={{ padding: "12px 0" }}>Click a node or edge to inspect its governed definition.</div>
             )}
           </div>
         </div>

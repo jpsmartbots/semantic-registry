@@ -9,6 +9,7 @@ owner: HR Data Office
 version: 1.0.0
 effective_date: "2026-01-15"
 status: approved
+kind: factual
 counter_examples:
   - Not project-team membership (an employee can be on many projects)
   - Not a physical-location assignment

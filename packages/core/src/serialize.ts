@@ -17,6 +17,7 @@ export function stringifyObject(obj: ContextObject): string {
     version: obj.version,
     effective_date: obj.effective_date,
     status: obj.status,
+    ...(obj.kind ? { kind: obj.kind } : {}),
     synonyms: obj.synonyms,
     counter_examples: obj.counter_examples,
     entities: obj.entities,

@@ -152,6 +152,15 @@ describe("relationships (knowledge graph ontology)", () => {
     expect([...g.forward.get("rel.reports_to")!]).toContain("entity.employee");
     expect([...g.reverse.get("entity.employee")!]).toContain("rel.reports_to");
   });
+
+  it("accepts a standard KG layer and warns on an unknown one", () => {
+    const known = obj({ id: "entity.a", type: "entity", kind: "risk" });
+    expect(validateRegistry(loaded([known])).some((p) => p.code === "unknown-kind")).toBe(false);
+    const custom = obj({ id: "entity.b", type: "entity", kind: "regulatory" });
+    const problems = validateRegistry(loaded([custom]));
+    expect(problems.some((p) => p.code === "unknown-kind" && p.severity === "warning")).toBe(true);
+    expect(problems.some((p) => p.severity === "error")).toBe(false);
+  });
 });
 
 describe("plan", () => {
