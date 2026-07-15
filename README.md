@@ -212,22 +212,77 @@ cat dist/claude/hr.context.md          # your definitions + ontology, ready for 
 Paste `dist/databricks/hr/genie_instructions.md` into a Genie space, the glossary
 into Glean, and so on — one governed source, projected everywhere.
 
-### 5. (Optional) capture from a conversation, not a form
+### 5. Capture from a conversation with Claude (instead of a form)
 
-Drop a meeting transcript in `transcripts/` and, in **Claude Cowork / Code** opened
-in this folder, say: *"Draft context objects from `transcripts/…`, including the
-relationships between the entities, and tag each with its KG layer."* It produces
-governed **draft** objects (with provenance) for you to ratify — see
+Authoring by hand doesn't scale — most meaning is tribal knowledge in meetings.
+The bundled `semantic-authoring` skill lets **Claude** extract entities *and*
+relationships from a document/transcript, tag each with its KG layer, and write
+governed **draft** objects. (Deterministic core stays LLM-free; Claude is an
+optional accelerator.)
+
+1. Drop the source in `transcripts/` (a meeting transcript, notes, a spec):
+
+   ```bash
+   mkdir -p transcripts
+   cp ~/Downloads/2026-07-19-supply-chain.md transcripts/
+   ```
+
+2. Open **Claude Cowork / Code** *in this folder* (the skill auto-loads from
+   `.claude/skills/`), and prompt:
+
+   > Draft context objects from `transcripts/2026-07-19-supply-chain.md`. Draft any
+   > entities the conversation implies, then the **relationships** between them (with
+   > a `relation:` block — subject, object, cardinality). Tag every entity and
+   > relationship with a **kind** (KG layer: temporal / factual / process / authority
+   > / decision / risk). Everything `status: draft` with a `provenance` quote. Then
+   > run `registry validate`. Don't publish.
+
+3. Claude reads the document, writes the draft YAML (entities + relationships +
+   layers + provenance), and validates. Review the diff, then:
+
+   ```bash
+   registry ls            # the new draft objects
+   registry ui            # Graph tab → the captured graph, dashed = draft, by layer
+   ```
+
+If `registry` isn't found in Claude's shell, tell it to use the command directly
+(it's on your PATH); the skill drives the same CLI you use. Full detail:
 [Capturing meaning](#capturing-meaning-ingestion).
+
+### 6. Link a live platform — Databricks
+
+Connect with a **Personal Access Token** to import existing Metric Views and deploy
+back. The token stays in your environment (never in the repo).
+
+```bash
+# From Databricks: Settings → Developer → Access tokens (PAT with SQL warehouse + UC access);
+# and SQL Warehouses → your warehouse → Connection details → the warehouse id.
+export DATABRICKS_HOST=dbc-xxxx.cloud.databricks.com
+export DATABRICKS_TOKEN=dapi...
+
+# Save the (non-secret) connection to adapters.config.yaml; token is read from the env.
+# With the token set, connect runs a live SELECT 1 and prints "✓ connectivity ok".
+registry connect databricks --host "$DATABRICKS_HOST" --warehouse <warehouse-id>
+registry doctor            # config + adapters health
+
+# Import existing Metric Views as governed drafts (one metric_view + a metric per measure):
+registry import databricks --from main.hr
+
+# Edit/govern in the registry, then deploy back — safely, to a sandbox schema:
+registry deploy --target databricks --into sandbox.registry_demo --dry-run   # review the DDL
+registry deploy --target databricks --into sandbox.registry_demo             # apply
+```
+
+Neo4j is the same shape: `export NEO4J_HOST/NEO4J_USER/NEO4J_PASSWORD`, then
+`registry connect neo4j --host … --database neo4j`, `registry deploy --target neo4j`.
 
 ### Other useful commands
 
 ```bash
 registry plan                                # blast radius of pending changes
 registry rename-domain hr people             # move a whole domain (updates refs + config)
-registry connect databricks --host <h> --warehouse <id>   # save a platform connection
-registry import databricks --from main.hr    # import existing Metric Views as drafts
-registry deploy --target databricks --into sandbox.demo --dry-run   # preview live deploy
+registry show <id>                           # one object + its dependents
+registry --help                              # all commands + a quick-start footer
 ```
 
 ## Adapters: how meaning becomes platform artifacts
