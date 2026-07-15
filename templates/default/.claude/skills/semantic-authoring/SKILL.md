@@ -84,7 +84,9 @@ provenance:                       # WHERE the meaning came from — always recor
    suppliers", "employees report to managers", "a supplier supplies products").
    For each such statement, draft a `relationship` object connecting the entities
    you drafted:
-   - `type: relationship`, id `rel.<verb>` (e.g. `rel.supplies`, `rel.reports_to`);
+   - `type: relationship`, id `rel.<verb>` (e.g. `rel.supplies`, `rel.reports_to`),
+     and a **concise `label`** — the predicate only ("Supplies", "Reports To"), not a
+     full "Subject verb Object" sentence (the graph shows the two entities already);
    - a `relation:` block with `subject` + `object` (the entity ids), `cardinality`
      (`one_to_one|one_to_many|many_to_one|many_to_many`), `directed`, and an
      optional `inverse_label`;
