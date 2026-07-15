@@ -35,6 +35,7 @@ registry doctor
 | [`@smartbots/adapter-claude`](packages/adapter-claude) | Publishes to Claude context blocks + MCP tool specs |
 | [`@smartbots/adapter-databricks`](packages/adapter-databricks) | Publishes to Databricks Metric Views + Genie instructions |
 | [`@smartbots/adapter-neo4j`](packages/adapter-neo4j) | Publishes the ontology to a Neo4j graph schema (constraints) |
+| [`@smartbots/adapter-glean`](packages/adapter-glean) | Publishes a governed glossary + Glean indexing documents for search |
 | [`@smartbots/registry-ui`](packages/registry-ui) | Git-backed authoring UI for business stewards (`registry ui`) |
 | [`create-smartbots-registry`](packages/create-registry) | Scaffolds a new org registry |
 
@@ -219,9 +220,15 @@ same source, so everyone agrees on what an entity means and how it joins:
   *schema*: a uniqueness constraint per entity label + the canonical
   `(:Subject)-[:REL]->(:Object)` patterns. `registry import neo4j` reads an existing
   graph's labels/relationships back into draft objects. Instance data stays in Neo4j.
-- **Claude / MCP** — the Claude context block gains an Ontology section, and the
-  MCP spec gains an `ontology_query` tool so an agent can fetch an entity's
-  definition + its relationships for graph reasoning.
+- **Claude / MCP** — the Claude context block gains an Ontology section (entities,
+  and relationships grouped by KG layer), and the MCP spec gains an `ontology_query`
+  tool so an agent can fetch an entity's definition + its relationships for graph
+  reasoning.
+- **Glean** — the whole registry is published as a governed **glossary**
+  (`<domain>.glossary.md`) plus **Glean indexing documents** (`<domain>.glean.json` —
+  one document per object with governance `customProperties`), so enterprise search
+  and Glean Assistant ground answers in the owned definitions. (Live push to Glean's
+  Indexing API is on the roadmap.)
 
 ## Development
 
@@ -237,7 +244,7 @@ pnpm test        # unit + adapter + CLI integration tests
   (v0 does a local commit/push)
 - **Standalone LLM extractor** (`registry import transcript`) with a pluggable
   provider — the no-Cowork / on-prem ingestion path
-- **Glean adapter** — publish governed definitions/entities as a search glossary
+- **Live push to Glean** — POST the indexing documents to Glean's Indexing API
 - Generating metric-view `joins:` from relationship join-keys; a runtime resolver
   behind the `ontology_query` MCP tool; Neo4j instance-data loading
 - `registry import` from existing Genie instructions / skill prompts / BI models

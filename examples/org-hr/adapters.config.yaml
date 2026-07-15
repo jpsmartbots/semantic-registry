@@ -9,3 +9,6 @@ adapters:
     enabled: true
     options:
       database: neo4j
+  glean:
+    enabled: true
+    options: {}

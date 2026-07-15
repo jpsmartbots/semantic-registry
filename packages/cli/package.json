@@ -15,6 +15,7 @@
     "@smartbots/adapter-claude": "workspace:*",
     "@smartbots/adapter-databricks": "workspace:*",
     "@smartbots/adapter-neo4j": "workspace:*",
+    "@smartbots/adapter-glean": "workspace:*",
     "@smartbots/registry-core": "workspace:*",
     "@smartbots/registry-ui": "workspace:*",
     "commander": "^12.1.0",

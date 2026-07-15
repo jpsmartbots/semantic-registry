@@ -62,12 +62,16 @@ describe("claudeAdapter", () => {
       id: "rel.member_of",
       type: "relationship",
       label: "Member Of",
+      kind: "authority",
+      definition: "The department an employee belongs to.",
       relation: { subject: "entity.employee", object: "entity.department", cardinality: "many_to_one", directed: true },
     });
     const arts = claudeAdapter.generate([...objects, dept, memberOf], ctx);
     const block = arts.find((a) => a.path === "hr.context.md")!;
     expect(block.content).toContain("## Ontology (entities & relationships)");
     expect(block.content).toContain("Member Of → `entity.department` (many_to_one)");
+    expect(block.content).toContain("### Relationships (by KG layer)");
+    expect(block.content).toContain("**authority**");
 
     const spec = JSON.parse(arts.find((a) => a.path === "hr.mcp.json")!.content);
     const ontologyTool = spec.tools.find((t: { name: string }) => t.name === "hr_ontology_query");

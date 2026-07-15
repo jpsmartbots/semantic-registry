@@ -10,6 +10,7 @@ import type { Adapter, LoadedRegistry, PublishedManifest } from "@smartbots/regi
 import { claudeAdapter } from "@smartbots/adapter-claude";
 import { databricksAdapter } from "@smartbots/adapter-databricks";
 import { neo4jAdapter } from "@smartbots/adapter-neo4j";
+import { gleanAdapter } from "@smartbots/adapter-glean";
 import { CliError, EXIT } from "./errors.js";
 import type { GlobalOpts } from "./output.js";
 
@@ -18,6 +19,7 @@ export const ADAPTERS: Record<string, Adapter> = {
   claude: claudeAdapter,
   databricks: databricksAdapter,
   neo4j: neo4jAdapter,
+  glean: gleanAdapter,
 };
 
 export interface CliContext {

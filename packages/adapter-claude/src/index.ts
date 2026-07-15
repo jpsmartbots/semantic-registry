@@ -1,4 +1,11 @@
+import { KG_LAYERS } from "@smartbots/registry-core";
 import type { Adapter, Artifact, ContextObject, GenerateContext } from "@smartbots/registry-core";
+
+function firstSentence(text: string): string {
+  const s = text.replace(/\s+/g, " ").trim();
+  const m = /^(.*?[.?!])(\s|$)/.exec(s);
+  return (m ? m[1]! : s).slice(0, 160);
+}
 
 function groupByDomain(objects: ContextObject[]): Map<string, ContextObject[]> {
   const map = new Map<string, ContextObject[]>();
@@ -30,11 +37,36 @@ function renderOntology(objects: ContextObject[]): string {
   const rels = objects.filter((o) => o.type === "relationship" && o.relation);
   if (entities.length === 0 && rels.length === 0) return "";
   const lines = ["## Ontology (entities & relationships)", ""];
+
+  lines.push("### Entities");
   for (const e of entities) {
     const out = rels
       .filter((r) => r.relation!.subject === e.id)
       .map((r) => `${r.label} → \`${r.relation!.object}\` (${r.relation!.cardinality})`);
     lines.push(`- \`${e.id}\` — ${e.label}${out.length ? `; relationships: ${out.join(", ")}` : ""}`);
+  }
+
+  if (rels.length) {
+    lines.push("", "### Relationships (by KG layer)");
+    const order = [...KG_LAYERS, "__other__"];
+    const groups = new Map<string, ContextObject[]>();
+    for (const r of rels) {
+      const key = r.kind || "__other__";
+      (groups.get(key) ?? groups.set(key, []).get(key)!).push(r);
+    }
+    const keys = [...groups.keys()].sort((a, b) => {
+      const ia = order.indexOf(a) === -1 ? order.length : order.indexOf(a);
+      const ib = order.indexOf(b) === -1 ? order.length : order.indexOf(b);
+      return ia - ib || a.localeCompare(b);
+    });
+    for (const key of keys) {
+      const title = key === "__other__" ? "unclassified" : key;
+      lines.push("", `**${title}**`);
+      for (const r of groups.get(key)!.sort((a, b) => a.id.localeCompare(b.id))) {
+        const rel = r.relation!;
+        lines.push(`- ${r.label}: \`${rel.subject}\` → \`${rel.object}\` (${rel.cardinality}) — ${firstSentence(r.definition)}`);
+      }
+    }
   }
   return lines.join("\n") + "\n";
 }

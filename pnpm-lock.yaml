@@ -36,6 +36,12 @@ importers:
         specifier: ^2.6.1
         version: 2.9.0
 
+  packages/adapter-glean:
+    dependencies:
+      '@smartbots/registry-core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/adapter-neo4j:
     dependencies:
       '@smartbots/registry-core':
@@ -50,6 +56,9 @@ importers:
       '@smartbots/adapter-databricks':
         specifier: workspace:*
         version: link:../adapter-databricks
+      '@smartbots/adapter-glean':
+        specifier: workspace:*
+        version: link:../adapter-glean
       '@smartbots/adapter-neo4j':
         specifier: workspace:*
         version: link:../adapter-neo4j
