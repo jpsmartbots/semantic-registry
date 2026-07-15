@@ -210,8 +210,11 @@ and click-to-inspect; draft nodes/edges show dashed.
 One governed ontology is projected into each platform's native mechanism — the
 same source, so everyone agrees on what an entity means and how it joins:
 
-- **Databricks Genie** — relationships become a "how entities relate / join"
-  section in the generated Genie instructions (join guidance from one source).
+- **Databricks Genie** — relationships become a "how entities relate & join"
+  section in the generated Genie instructions, **grouped by KG layer**, each with
+  the predicate, cardinality, a one-line gloss, and a physical join hint
+  (`table.from_key = table.to_key` when the entities/relationship carry table + key
+  bindings, else `table ↔ table`).
 - **Neo4j** — `registry deploy --target neo4j` (or `publish`) emits the graph
   *schema*: a uniqueness constraint per entity label + the canonical
   `(:Subject)-[:REL]->(:Object)` patterns. `registry import neo4j` reads an existing

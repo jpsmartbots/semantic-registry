@@ -85,19 +85,37 @@ describe("databricksAdapter", () => {
     expect(gi.content).toContain("SUM(source.totalPrice)");
   });
 
-  it("renders relationships as join guidance in the Genie instructions", () => {
-    const emp = obj({ id: "entity.employee", type: "entity", label: "Employee" });
-    const dept = obj({ id: "entity.department", type: "entity", label: "Department" });
+  it("renders relationships grouped by KG layer, with join hints", () => {
+    const emp = obj({
+      id: "entity.employee",
+      type: "entity",
+      label: "Employee",
+      kind: "factual",
+      source_mappings: [{ platform: "databricks", ref: "workspace.hr.dim_employee" }],
+    });
+    const dept = obj({
+      id: "entity.department",
+      type: "entity",
+      label: "Department",
+      kind: "factual",
+      source_mappings: [{ platform: "databricks", ref: "workspace.hr.dim_department" }],
+    });
     const memberOf = obj({
       id: "rel.member_of",
       type: "relationship",
       label: "Member Of",
+      kind: "authority",
+      definition: "The department an employee belongs to.",
       relation: { subject: "entity.employee", object: "entity.department", cardinality: "many_to_one", directed: true },
+      binding: { databricks: { from_key: "department_id", to_key: "department_id" } },
     });
     const gi = databricksAdapter
       .generate([emp, dept, memberOf], ctx)
       .find((a) => a.path === "sales/genie_instructions.md")!;
-    expect(gi.content).toContain("Relationships (how entities relate / join)");
+    expect(gi.content).toContain("Relationships — how entities relate & join");
+    expect(gi.content).toContain("### Authority");
     expect(gi.content).toContain("`entity.employee` → `entity.department` (many_to_one)");
+    // physical join hint from the two entities' tables + the relationship's keys
+    expect(gi.content).toContain("join `workspace.hr.dim_employee`.department_id = `workspace.hr.dim_department`.department_id");
   });
 });

@@ -1,3 +1,4 @@
+import { KG_LAYERS } from "@smartbots/registry-core";
 import type { Adapter, Artifact, ContextObject, GenerateContext } from "@smartbots/registry-core";
 import { assembleView, metricViewBodyYaml } from "./metricview.js";
 
@@ -62,26 +63,74 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
       const measure = o.binding.databricks.measure;
       lines.push(`Measure: \`${measure.expr}\`${o.binding.databricks.view ? ` (in ${o.binding.databricks.view})` : ""}.`);
     }
-    if (o.type === "relationship" && o.relation) {
-      lines.push("");
-      const r = o.relation;
-      lines.push(`Relates \`${r.subject}\` → \`${r.object}\` (${r.cardinality}${r.inverse_label ? `, inverse: ${r.inverse_label}` : ""}).`);
-    }
     lines.push("");
   }
 
-  // Compact join map so Genie knows how the entities relate.
-  const rels = sorted.filter((o) => o.type === "relationship" && o.relation);
-  if (rels.length) {
-    lines.push("## Relationships (how entities relate / join)");
+  lines.push(...renderRelationshipSection(objects));
+  return lines.join("\n");
+}
+
+/** The physical table an entity is backed by (databricks binding.table or source mapping). */
+function tableFor(o?: ContextObject): string | undefined {
+  if (!o) return undefined;
+  const table = (o.binding?.databricks as { table?: unknown } | undefined)?.table;
+  if (table) return String(table);
+  return o.source_mappings.find((s) => s.platform === "databricks")?.ref;
+}
+
+function firstSentence(text: string): string {
+  const s = text.replace(/\s+/g, " ").trim();
+  const m = /^(.*?[.?!])(\s|$)/.exec(s);
+  return (m ? m[1]! : s).slice(0, 160);
+}
+
+/** A physical join hint: `t1.from_key = t2.to_key` when keys are bound, else `t1 ↔ t2`. */
+function joinHint(rel: ContextObject, byId: Map<string, ContextObject>): string | undefined {
+  const r = rel.relation!;
+  const st = tableFor(byId.get(r.subject));
+  const ot = tableFor(byId.get(r.object));
+  const b = rel.binding?.databricks as { from_key?: unknown; to_key?: unknown } | undefined;
+  if (st && ot && b?.from_key && b?.to_key) return `join \`${st}\`.${b.from_key} = \`${ot}\`.${b.to_key}`;
+  if (st && ot) return `relates \`${st}\` ↔ \`${ot}\``;
+  return undefined;
+}
+
+/** Relationships grouped by KG layer, with join guidance — how Genie should join tables. */
+function renderRelationshipSection(objects: ContextObject[]): string[] {
+  const rels = objects.filter((o) => o.type === "relationship" && o.relation);
+  if (rels.length === 0) return [];
+  const byId = new Map(objects.map((o) => [o.id, o]));
+  const order = [...KG_LAYERS, "__other__"];
+  const groups = new Map<string, ContextObject[]>();
+  for (const r of rels) {
+    const key = r.kind && (KG_LAYERS as readonly string[]).includes(r.kind) ? r.kind : r.kind ? r.kind : "__other__";
+    (groups.get(key) ?? groups.set(key, []).get(key)!).push(r);
+  }
+
+  const lines: string[] = [
+    "## Relationships — how entities relate & join",
+    "",
+    "Use these governed relationships to join tables correctly. The KG layer names the nature of each edge.",
+    "",
+  ];
+  const keys = [...groups.keys()].sort((a, b) => {
+    const ia = order.indexOf(a) === -1 ? order.length : order.indexOf(a);
+    const ib = order.indexOf(b) === -1 ? order.length : order.indexOf(b);
+    return ia - ib || a.localeCompare(b);
+  });
+  for (const key of keys) {
+    const title = key === "__other__" ? "Unclassified" : key.charAt(0).toUpperCase() + key.slice(1);
+    lines.push(`### ${title}`);
     lines.push("");
-    for (const o of rels) {
-      const r = o.relation!;
-      lines.push(`- **${o.label}**: \`${r.subject}\` → \`${r.object}\` (${r.cardinality})`);
+    for (const rel of groups.get(key)!.sort((a, b) => a.id.localeCompare(b.id))) {
+      const r = rel.relation!;
+      lines.push(`- **${rel.label}**: \`${r.subject}\` → \`${r.object}\` (${r.cardinality}) — ${firstSentence(rel.definition)}`);
+      const hint = joinHint(rel, byId);
+      if (hint) lines.push(`  - ${hint}`);
     }
     lines.push("");
   }
-  return lines.join("\n");
+  return lines;
 }
 
 /** Publishes context objects to Databricks Metric Views + Genie instructions. */
