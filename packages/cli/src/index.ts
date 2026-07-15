@@ -108,10 +108,11 @@ program
 
 program
   .command("connect")
-  .description("save a platform connection (host + warehouse) to adapters.config.yaml")
-  .argument("<platform>", "platform to connect (databricks)")
-  .option("--host <host>", "workspace host, e.g. dbc-xxxx.cloud.databricks.com")
-  .option("--warehouse <id>", "SQL warehouse id")
+  .description("save a platform connection (databricks | neo4j) to adapters.config.yaml")
+  .argument("<platform>", "platform to connect: databricks | neo4j")
+  .option("--host <host>", "workspace/db host, e.g. dbc-xxxx.cloud.databricks.com")
+  .option("--warehouse <id>", "Databricks SQL warehouse id")
+  .option("--database <db>", "Neo4j database name (default neo4j)")
   .action((platform: string, _o: unknown, cmd: Command) =>
     runAsync(() => cmdConnect(cmd.optsWithGlobals() as GlobalOpts & { host?: string; warehouse?: string }, platform)),
   );
@@ -119,16 +120,16 @@ program
 program
   .command("import")
   .description("import existing definitions from a platform as draft objects")
-  .argument("<platform>", "source platform (databricks)")
-  .option("--from <catalog.schema>", "Unity Catalog schema to import Metric Views from")
+  .argument("<platform>", "source platform: databricks | neo4j")
+  .option("--from <catalog.schema>", "Databricks Unity Catalog schema to import Metric Views from")
   .action((platform: string, _o: unknown, cmd: Command) =>
     runAsync(() => cmdImport(cmd.optsWithGlobals() as GlobalOpts & { from?: string }, platform)),
   );
 
 program
   .command("deploy")
-  .description("deploy metric objects as live Databricks Metric Views")
-  .option("--into <catalog.schema>", "target schema for the Metric Views")
+  .description("deploy to a live platform: --target databricks (Metric Views) | neo4j (graph schema)")
+  .option("--into <catalog.schema>", "Databricks target schema for the Metric Views")
   .action((_o: unknown, cmd: Command) =>
     runAsync(() => cmdDeploy(cmd.optsWithGlobals() as GlobalOpts & { into?: string })),
   );
@@ -144,7 +145,7 @@ program
 
 program
   .command("ui")
-  .description("launch the git-backed authoring UI for business stewards")
+  .description("launch the read-only registry viewer (browse objects + the ontology graph)")
   .option("--port <n>", "port to listen on", "4000")
   .option("--no-open", "do not open a browser window")
   .action(async (_opts, cmd: Command) => {
@@ -160,5 +161,29 @@ program
       }
     }
   });
+
+program.addHelpText(
+  "after",
+  `
+Quick start (run inside a registry — a folder with registry.config.yaml):
+  registry doctor                              check config + adapters
+  registry new term active_employee --domain hr   scaffold an object (then edit its YAML)
+  registry validate                            check schema, references, versions
+  registry plan                                see what would change + blast radius
+  registry publish                             generate platform artifacts into dist/
+  registry ui                                  browse the registry + ontology graph (read-only)
+
+Knowledge graph:
+  registry new entity supplier --domain supply_chain
+  registry new relationship supplies --domain supply_chain   (edit the relation: block)
+
+Platforms:
+  registry connect databricks --host <h> --warehouse <id>
+  registry import databricks --from <catalog.schema>         import existing Metric Views
+  registry deploy --target databricks --into <sandbox.schema> --dry-run
+
+Full tutorial: https://github.com/jpsmartbots/semantic-registry#getting-started
+`,
+);
 
 program.parse();

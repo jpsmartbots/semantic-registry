@@ -84,23 +84,150 @@ terminal (`registry new` / `import` / `rename-domain`, edit YAML, git).
 registry ui                # serves http://localhost:4000 over the current registry
 ```
 
-## Managing the registry from the terminal
+## Getting started
+
+A hands-on tour. **Scenario:** you're the HR data team. You'll define what
+*active employee* means, model a small org graph, publish it to your platforms,
+and browse it — all governed in git.
+
+### 0. Get the `registry` command
+
+The packages aren't on npm yet, so build this repo and link the CLI onto your PATH:
 
 ```bash
-registry new metric revenue --domain sales   # scaffold an object
-registry rename-domain jp_smartbots_ai sales # move a whole domain
-registry validate                            # schema, references, version discipline
-registry plan                                # blast radius of pending changes
+git clone https://github.com/jpsmartbots/semantic-registry.git
+cd semantic-registry
+pnpm install && pnpm build
+cd packages/cli && npm link && cd ../..     # now `registry` works anywhere
+registry --help                              # commands + a quick-start footer
 ```
 
-## Try it on the example
+### 1. See a working registry (2-minute tour)
+
+The repo ships a complete example at `examples/org-hr`. `cd` in so the CLI
+auto-discovers it (it walks up for `registry.config.yaml`, like git):
 
 ```bash
-pnpm install && pnpm build
-node packages/cli/dist/index.js validate --config examples/org-hr
-node packages/cli/dist/index.js plan     --config examples/org-hr
-node packages/cli/dist/index.js publish  --config examples/org-hr
-node packages/cli/dist/index.js test     --config examples/org-hr
+cd examples/org-hr
+
+registry doctor        # ✓ config, adapters, references
+registry ls            # the objects: terms, metrics, entities, relationships, a view
+registry show term.active_employee     # definition, counter-examples, who depends on it
+registry validate      # ✓ all objects valid
+registry plan          # everything is "new" on a fresh registry
+registry publish       # compile artifacts into dist/ (Claude, Databricks, Neo4j, Glean)
+registry ui            # open http://localhost:4000 — browse + the ontology Graph tab
+```
+
+Look at what `publish` generated — the same meaning, many platforms:
+
+```bash
+cat dist/databricks/hr/genie_instructions.md   # Genie join instructions (by KG layer)
+cat dist/claude/hr.context.md                  # Claude context block + ontology
+cat dist/glean/hr.glossary.md                  # governed glossary for search
+cat dist/neo4j/schema.cypher                   # graph schema constraints
+```
+
+### 2. Build your own from scratch
+
+Scaffold a private registry (its own git repo), or just add a domain to a folder
+with a `registry.config.yaml`:
+
+```bash
+cd ~
+registry --help                # (or scaffold: node <repo>/packages/create-registry/dist/index.js my-registry --org "Acme")
+mkdir acme-registry && cd acme-registry
+printf 'org: Acme\ndomains: [hr]\n' > registry.config.yaml
+printf 'adapters:\n  claude: { enabled: true, options: {} }\n' > adapters.config.yaml
+git init -q
+```
+
+Author a **term** — the governed definition of a business concept:
+
+```bash
+registry new term active_employee --domain hr
+#   → creates domains/hr/terms/active_employee.yaml with TODO placeholders
+```
+
+Open that file and fill it in — the definition and the **counter-examples**
+(what's *excluded*) are the load-bearing parts:
+
+```yaml
+id: term.active_employee
+type: business_term
+label: Active Employee
+definition: A full-time or part-time employee whose HRMS status is active. Approved LOA counts.
+domain: hr
+owner: HR Data Office
+version: 0.1.0
+effective_date: "2026-07-19"
+status: draft
+counter_examples:
+  - Contractors are excluded
+  - Terminated / suspended employees are not active
+```
+
+Check it and see it in the graph-of-dependencies:
+
+```bash
+registry validate      # ✓ 1 object valid  (a draft with no owner just warns)
+registry show term.active_employee
+```
+
+### 3. Model a knowledge graph
+
+Entities are nodes; relationships are edges. Add two entities and an edge:
+
+```bash
+registry new entity employee   --domain hr
+registry new entity department  --domain hr
+registry new relationship member_of --domain hr
+```
+
+Edit `domains/hr/relationships/member_of.yaml` — fill the `relation:` block and the
+KG layer (`kind`):
+
+```yaml
+type: relationship
+label: Member Of
+kind: factual        # temporal | factual | process | authority | decision | risk
+relation:
+  subject: entity.employee    # employee …
+  object: entity.department   # … is a member of a department
+  cardinality: many_to_one
+```
+
+```bash
+registry validate      # errors if an edge points at a missing entity
+registry ui            # Graph tab → nodes colored by KG layer, click to inspect
+```
+
+### 4. Publish it
+
+```bash
+registry publish                       # runs every enabled adapter → dist/
+cat dist/claude/hr.context.md          # your definitions + ontology, ready for an agent
+```
+
+Paste `dist/databricks/hr/genie_instructions.md` into a Genie space, the glossary
+into Glean, and so on — one governed source, projected everywhere.
+
+### 5. (Optional) capture from a conversation, not a form
+
+Drop a meeting transcript in `transcripts/` and, in **Claude Cowork / Code** opened
+in this folder, say: *"Draft context objects from `transcripts/…`, including the
+relationships between the entities, and tag each with its KG layer."* It produces
+governed **draft** objects (with provenance) for you to ratify — see
+[Capturing meaning](#capturing-meaning-ingestion).
+
+### Other useful commands
+
+```bash
+registry plan                                # blast radius of pending changes
+registry rename-domain hr people             # move a whole domain (updates refs + config)
+registry connect databricks --host <h> --warehouse <id>   # save a platform connection
+registry import databricks --from main.hr    # import existing Metric Views as drafts
+registry deploy --target databricks --into sandbox.demo --dry-run   # preview live deploy
 ```
 
 ## Adapters: how meaning becomes platform artifacts
