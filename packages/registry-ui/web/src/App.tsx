@@ -12,11 +12,19 @@ export function App() {
   const [tab, setTab] = useState<"list" | "graph">("list");
   const [domainFilter, setDomainFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">(
+    () => (localStorage.getItem("registry-theme") as "light" | "dark") || "light",
+  );
 
   useEffect(() => {
     api.schema().then(setSchema);
     api.registry().then(setSnapshot);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("registry-theme", theme);
+  }, [theme]);
 
   if (!schema || !snapshot) return <div className="empty">Loading…</div>;
 
@@ -39,6 +47,9 @@ export function App() {
         {snapshot.problemCounts.warnings > 0 && <span className="pill warn">{snapshot.problemCounts.warnings} warnings</span>}
         {snapshot.problemCounts.errors === 0 && <span className="pill ok">valid</span>}
         {snapshot.git.isRepo && <span className="pill">{snapshot.git.branch}</span>}
+        <button className="tab" onClick={() => setTheme(theme === "light" ? "dark" : "light")} title="Toggle theme">
+          {theme === "light" ? "☾" : "☀"}
+        </button>
       </div>
 
       {tab === "graph" ? (
