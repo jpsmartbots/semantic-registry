@@ -13,6 +13,47 @@ typed adapters.
 
 > Rent retrieval. Author meaning. Own governance.
 
+## The idea in one picture
+
+```mermaid
+flowchart LR
+    subgraph capture["1 · Capture meaning"]
+        M["Manual authoring<br/>registry new"]
+        T["Transcripts & workshops<br/>semantic-authoring skill"]
+        W["Warehouse structure & values<br/>registry profile → profiles/*.json<br/>semantic-discovery skill"]
+        I["Existing platform artifacts<br/>registry import"]
+    end
+
+    subgraph govern["2 · Govern in git (your private registry)"]
+        Y["Typed YAML objects<br/>terms · metrics · entities · relationships · rules<br/>value sets · counter-examples · provenance"]
+        KG["Knowledge graph<br/>entities + relationships, layered by kind<br/>registry ui"]
+        GOV["Governance<br/>draft → PR review → approved<br/>validate · plan blast radius · CODEOWNERS"]
+        Y --> KG
+        Y --> GOV
+    end
+
+    subgraph consume["3 · Publish everywhere (deterministic adapters)"]
+        D["Databricks<br/>Metric Views + Genie instructions"]
+        C["Claude / MCP<br/>context blocks + ontology tool"]
+        N["Neo4j<br/>graph schema"]
+        G["Glean<br/>glossary + search docs"]
+    end
+
+    M --> Y
+    T --> Y
+    W --> Y
+    I --> Y
+    GOV -- "registry publish" --> D
+    GOV -- "registry publish" --> C
+    GOV -- "registry publish" --> N
+    GOV -- "registry publish" --> G
+```
+
+Meaning is **captured** from wherever it lives (people, documents, the warehouse
+itself), **governed** as versioned YAML in a git repo you own, and **compiled**
+into every platform's native artifact — the same definition everywhere, with a
+review gate in the middle.
+
 ## Two repos
 
 - **This repo** is the open-source *framework* (engine + CLI + adapters +
