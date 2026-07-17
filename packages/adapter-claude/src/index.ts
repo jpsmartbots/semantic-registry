@@ -24,9 +24,11 @@ function bulletList(heading: string, items: string[]): string {
 
 function renderObject(o: ContextObject): string {
   const header = `### ${o.label}  \`${o.id}\`\n\n_v${o.version} · owner: ${o.owner} · status: ${o.status}_\n\n${o.definition}\n`;
+  const values = (o.values ?? []).map((v) => (v.aliases?.length ? `${v.value} (aka ${v.aliases.join(", ")})` : v.value));
   return (
     header +
     bulletList("Included / excluded", o.counter_examples) +
+    bulletList("Allowed values", values) +
     bulletList("Also known as", o.synonyms) +
     bulletList("Examples", o.examples)
   );

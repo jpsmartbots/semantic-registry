@@ -153,6 +153,17 @@ describe("relationships (knowledge graph ontology)", () => {
     expect([...g.reverse.get("entity.employee")!]).toContain("rel.reports_to");
   });
 
+  it("warns on a duplicate value in a value set", () => {
+    const dup = obj({
+      id: "term.region",
+      type: "business_term",
+      values: [{ value: "us-east-1", aliases: ["North Virginia"] }, { value: "us-east-1", aliases: [] }],
+    });
+    const problems = validateRegistry(loaded([dup]));
+    expect(problems.some((p) => p.code === "duplicate-value" && p.severity === "warning")).toBe(true);
+    expect(problems.some((p) => p.severity === "error")).toBe(false);
+  });
+
   it("accepts a standard KG layer and warns on an unknown one", () => {
     const known = obj({ id: "entity.a", type: "entity", kind: "risk" });
     expect(validateRegistry(loaded([known])).some((p) => p.code === "unknown-kind")).toBe(false);

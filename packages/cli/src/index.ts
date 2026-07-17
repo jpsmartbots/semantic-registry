@@ -14,6 +14,7 @@ import { cmdDoctor } from "./commands/doctor.js";
 import { cmdUi } from "./commands/ui.js";
 import { cmdConnect } from "./commands/connect.js";
 import { cmdImport } from "./commands/import.js";
+import { cmdProfile } from "./commands/profile.js";
 import { cmdDeploy } from "./commands/deploy.js";
 import { cmdRenameDomain } from "./commands/rename-domain.js";
 
@@ -127,6 +128,18 @@ program
   );
 
 program
+  .command("profile")
+  .description("scan a platform's tables/columns/values into a profile report (for capture)")
+  .argument("<platform>", "source platform: databricks")
+  .option("--from <catalog.schema>", "Unity Catalog scope to profile (optionally .table)")
+  .option("--all", "profile value sets for all columns, not just low-cardinality dimensions")
+  .option("--max-distinct <n>", "max distinct count to treat a column as a dimension (default 100)")
+  .option("--top <n>", "how many top values to capture per dimension (default 25)")
+  .action((platform: string, _o: unknown, cmd: Command) =>
+    runAsync(() => cmdProfile(cmd.optsWithGlobals() as GlobalOpts & { from?: string; all?: boolean; maxDistinct?: string; top?: string }, platform)),
+  );
+
+program
   .command("deploy")
   .description("deploy to a live platform: --target databricks (Metric Views) | neo4j (graph schema)")
   .option("--into <catalog.schema>", "Databricks target schema for the Metric Views")
@@ -179,6 +192,7 @@ Knowledge graph:
 
 Platforms:
   registry connect databricks --host <h> --warehouse <id>
+  registry profile databricks --from <catalog.schema>        scan tables/columns/values → profiles/
   registry import databricks --from <catalog.schema>         import existing Metric Views
   registry deploy --target databricks --into <sandbox.schema> --dry-run
 

@@ -1,5 +1,14 @@
 import type { ContextObject } from "@smartbots/registry-core";
 
+/** "Allowed values: a, b (aka …)" for an object with a controlled vocabulary. */
+export function valuesLine(o: ContextObject): string | undefined {
+  if (!o.values || !o.values.length) return undefined;
+  return (
+    "Allowed values: " +
+    o.values.map((v) => (v.aliases?.length ? `${v.value} (aka ${v.aliases.join(", ")})` : v.value)).join(", ")
+  );
+}
+
 /** Relationships whose subject is `id`, as readable strings. */
 function relationshipsOf(id: string, rels: ContextObject[]): string[] {
   return rels
@@ -22,6 +31,8 @@ export function renderGlossary(domain: string, org: string, objects: ContextObje
     lines.push(`_${o.type}${o.kind ? ` · ${o.kind}` : ""} · owner: ${o.owner || "unassigned"} · ${o.status}_`);
     lines.push("");
     lines.push(o.definition);
+    const vl = valuesLine(o);
+    if (vl) lines.push("", vl);
     if (o.synonyms.length) lines.push("", `Also known as: ${o.synonyms.join(", ")}`);
     if (o.counter_examples.length) {
       lines.push("", "Not:");
@@ -53,6 +64,8 @@ export interface GleanPayload {
 
 function bodyText(o: ContextObject, rels: ContextObject[]): string {
   const parts = [o.definition];
+  const vl = valuesLine(o);
+  if (vl) parts.push(vl + ".");
   if (o.synonyms.length) parts.push(`Also known as: ${o.synonyms.join(", ")}.`);
   if (o.counter_examples.length) parts.push(`Excludes: ${o.counter_examples.join("; ")}.`);
   const rl = relationshipsOf(o.id, rels);

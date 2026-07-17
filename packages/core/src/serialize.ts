@@ -20,6 +20,7 @@ export function stringifyObject(obj: ContextObject): string {
     ...(obj.kind ? { kind: obj.kind } : {}),
     synonyms: obj.synonyms,
     counter_examples: obj.counter_examples,
+    ...(obj.values && obj.values.length ? { values: obj.values } : {}),
     entities: obj.entities,
     references: obj.references,
     target_platforms: obj.target_platforms,

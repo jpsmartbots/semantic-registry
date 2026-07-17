@@ -94,6 +94,22 @@ export function validateRegistry(
       });
     }
 
+    if (obj.values && obj.values.length) {
+      const seen = new Set<string>();
+      for (const v of obj.values) {
+        if (seen.has(v.value)) {
+          problems.push({
+            severity: "warning",
+            code: "duplicate-value",
+            message: `value '${v.value}' appears more than once in the value set`,
+            objectId: obj.id,
+            file,
+          });
+        }
+        seen.add(v.value);
+      }
+    }
+
     if (obj.type === "relationship") {
       if (!obj.relation) {
         problems.push({

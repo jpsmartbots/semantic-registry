@@ -114,6 +114,37 @@ provenance:                       # WHERE the meaning came from — always recor
 8. **Open a PR** for review: create a branch (`git checkout -b capture/<topic>`),
    commit the drafts. **Do not push to `main`. Do not publish.**
 
+## Ingest from a Databricks profile
+
+`registry profile databricks --from <catalog.schema>` writes `profiles/<…>.json` —
+a deterministic scan of tables, columns, comments, and (for low-cardinality columns)
+their **distinct values**.
+
+> For a **guided, interactive, whole-schema** run — proposing in batches, asking
+> where uncertain, tracking coverage, and covering entities/relationships/terms/
+> rules across every table — use the **`semantic-discovery`** skill instead. The
+> mapping below is the one-shot reference it builds on.
+
+Turn a profile report into governed drafts:
+
+- **table → `entity`** — with `source_mappings: [{ platform: databricks, ref:
+  <catalog.schema.table> }]`. Skip staging/temp/`_bak` tables and pure fact tables
+  that aren't business entities.
+- **column → `business_term`** (an attribute) — write a definition from the column
+  name + its `comment` + sample values. Use the profile's `role`:
+  - `dimension` → add a **`values:`** set from the column's profiled values, and
+    **canonicalize aliases** (e.g. value `us-east-1` with `aliases: ["North
+    Virginia", "N. Virginia"]`; value `EMEA` with `aliases: ["Europe, Middle East &
+    Africa"]`). Only include values you're confident about.
+  - `measure` (numeric) → note it as a metric candidate in the definition.
+  - `key` → note it as a join key.
+- **foreign keys / shared keys → `relationship`** between the entity tables.
+- Classify every object's KG `kind`; everything `status: draft` with
+  `provenance: [{ source: "databricks:<catalog.schema.table>", ref: "profiled" }]`.
+
+**Ask, don't invent** a definition or a value's canonical meaning when the profile
+is ambiguous — put it in your clarifying questions. Then `registry validate`.
+
 ## Guardrails (do not violate)
 
 - Everything you author is `status: draft` with `provenance`. Never `approved`.

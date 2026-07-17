@@ -66,7 +66,18 @@ framework core stays LLM-free (the intelligence is external and optional):
    records **provenance** (source + quote), dedups against existing objects, runs
    `registry validate`/`plan`, and opens a PR — it never publishes. A steward then
    ratifies via PR review (and can browse everything in the read-only UI).
-3. **Standalone extractor** *(roadmap)* — `registry import transcript` with a
+3. **Profile the warehouse** — `registry profile databricks --from <catalog.schema>`
+   deterministically scans tables, columns, comments, and (safely) the **distinct
+   values** in low-cardinality columns into `profiles/<…>.json`, classifying each
+   column as a key / dimension / measure. Claude then reads that report and drafts
+   entities, terms (with **value sets** — controlled vocabularies + aliases), and
+   relationships. The scan is LLM-free/CI-safe; Claude does the interpretation.
+   For a **guided, resumable, whole-schema** session — run `claude` in the registry
+   and invoke the bundled [`semantic-discovery` skill](templates/default/.claude/skills/semantic-discovery/SKILL.md),
+   which walks the profile phase by phase (entities → the knowledge graph →
+   terms/value sets → business rules → consolidate), asking only where it's
+   uncertain and tracking coverage in a ledger so nothing is missed.
+4. **Standalone extractor** *(roadmap)* — `registry import transcript` with a
    pluggable model provider, for the no-Cowork / on-prem case. Shares the same
    procedure and output contract as the skill.
 
@@ -130,16 +141,22 @@ cat dist/neo4j/schema.cypher                   # graph schema constraints
 
 ### 2. Build your own from scratch
 
-Scaffold a private registry (its own git repo), or just add a domain to a folder
-with a `registry.config.yaml`:
+Scaffold a private registry with the **`create-smartbots-registry`** command — it
+creates the folder and lays down everything: `registry.config.yaml` +
+`adapters.config.yaml`, `domains/`, `tests/`, and `.claude/skills/` (the
+`semantic-authoring` + `semantic-discovery` skills). Don't hand-roll the folder
+with `mkdir` — you'd lose the skills and config the scaffolder provides.
 
 ```bash
 cd ~
-registry --help                # (or scaffold: node <repo>/packages/create-registry/dist/index.js my-registry --org "Acme")
-mkdir acme-registry && cd acme-registry
-printf 'org: Acme\ndomains: [hr]\n' > registry.config.yaml
-printf 'adapters:\n  claude: { enabled: true, options: {} }\n' > adapters.config.yaml
-git init -q
+create-smartbots-registry acme-registry --org "Acme"   # creates the whole tree
+cd acme-registry
+pnpm install        # installs the framework (pins @smartbots/*)
+git init -q         # your registry is its own private repo
+
+# The template starts with no domains — declare one before authoring in it:
+#   edit registry.config.yaml →  domains: [hr]
+registry doctor     # config + adapters health
 ```
 
 Author a **term** — the governed definition of a business concept:
@@ -267,6 +284,14 @@ registry doctor            # config + adapters health
 
 # Import existing Metric Views as governed drafts (one metric_view + a metric per measure):
 registry import databricks --from main.hr
+
+# Discover semantics from raw tables (no Metric Views needed): scan structure +
+# low-cardinality column VALUES into a deterministic report (LLM-free/CI-safe)...
+registry profile databricks --from main.hr           # → profiles/main.hr.json
+# ...then run `claude` in the registry and say "run semantic discovery" — the
+# bundled semantic-discovery skill walks the profile phase by phase (entities →
+# knowledge graph → terms/value sets → business rules), asking where it's unsure
+# and drafting governed YAML. Resumable via a coverage ledger; never publishes.
 
 # Edit/govern in the registry, then deploy back — safely, to a sandbox schema:
 registry deploy --target databricks --into sandbox.registry_demo --dry-run   # review the DDL

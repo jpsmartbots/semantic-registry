@@ -54,6 +54,17 @@ describe("gleanAdapter", () => {
     expect(gloss.content).toContain("Reports To → entity.employee (many_to_one)");
   });
 
+  it("renders a controlled-vocabulary value set with aliases", () => {
+    const region = obj({
+      id: "term.region",
+      type: "business_term",
+      label: "Region",
+      values: [{ value: "us-east-1", aliases: ["North Virginia"] }, { value: "eu-west-1", aliases: ["Ireland"] }],
+    });
+    const gloss = gleanAdapter.generate([region], ctx).find((a) => a.path === "hr.glossary.md")!;
+    expect(gloss.content).toContain("Allowed values: us-east-1 (aka North Virginia), eu-west-1 (aka Ireland)");
+  });
+
   it("documents payload has one doc per object with governance customProperties", () => {
     const spec = JSON.parse(gleanAdapter.generate(objects, ctx).find((a) => a.path === "hr.glean.json")!.content);
     expect(spec.datasource).toBe("semantic_registry_hr");

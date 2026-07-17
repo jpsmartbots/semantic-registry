@@ -1,0 +1,29 @@
+id: term.employment_type
+type: business_term
+label: Employment Type
+definition: >-
+  The nature of an employee's engagement, as recorded in the HRMS. Determines
+  benefits eligibility and whether the person counts toward active headcount.
+domain: hr
+owner: HR Data Office
+version: 1.0.0
+effective_date: "2026-01-15"
+status: approved
+kind: factual
+synonyms:
+  - worker type
+counter_examples:
+  - Contractor is NOT an employment type (contractors are not employees)
+values:
+  - value: full_time
+    label: Full-time
+    aliases: [FT, "full time", permanent]
+  - value: part_time
+    label: Part-time
+    aliases: [PT, "part time"]
+  - value: fixed_term
+    label: Fixed-term
+    aliases: [temp, temporary, contract-employee]
+source_mappings:
+  - platform: databricks
+    ref: workspace.hr.dim_employee

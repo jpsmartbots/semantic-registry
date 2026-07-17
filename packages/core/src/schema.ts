@@ -57,6 +57,20 @@ const sourceMapping = z.object({
 export type SourceMapping = z.infer<typeof sourceMapping>;
 
 /**
+ * A controlled-vocabulary value — a canonical allowed value plus the aliases seen
+ * in the data (e.g. `us-east-1` aliased as "North Virginia"). Captures the meaning
+ * that lives in a column's distinct values.
+ */
+const valueEntry = z
+  .object({
+    value: z.string().min(1),
+    label: z.string().optional(),
+    aliases: z.array(z.string()).default([]),
+  })
+  .passthrough();
+export type ValueEntry = z.infer<typeof valueEntry>;
+
+/**
  * Where a definition's meaning came from — the audit trail for tribal knowledge
  * captured from workshops, transcripts, or existing platform artifacts. A decided
  * fact's only ground is the decision, so we record where the decision was voiced.
@@ -155,6 +169,7 @@ export const contextObjectSchema = z
     synonyms: z.array(z.string()).default([]),
     examples: z.array(z.string()).default([]),
     counter_examples: z.array(z.string()).default([]),
+    values: z.array(valueEntry).optional(),
     target_platforms: z.array(z.string()).default([]),
     source_mappings: z.array(sourceMapping).default([]),
     relation: relation.optional(),

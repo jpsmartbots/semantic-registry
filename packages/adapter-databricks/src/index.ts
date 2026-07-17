@@ -53,6 +53,12 @@ function renderGenieInstructions(domain: string, org: string, objects: ContextOb
       lines.push("");
       lines.push(`Synonyms: ${o.synonyms.join(", ")}`);
     }
+    if (o.values && o.values.length) {
+      lines.push("");
+      lines.push(
+        `Allowed values: ${o.values.map((v) => (v.aliases?.length ? `${v.value} (aka ${v.aliases.join(", ")})` : v.value)).join(", ")}`,
+      );
+    }
     if (o.type === "metric_view" && o.binding?.databricks?.source) {
       const members = membersOf(o, objects).map((m) => m.label);
       lines.push("");
@@ -162,3 +168,5 @@ export default databricksAdapter;
 export { DatabricksClient } from "./client.js";
 export type { DatabricksClientOptions, QueryResult } from "./client.js";
 export { metricViewDDL, metricViewBodyYaml, assembleView, parseMetricViewYaml, objectsFromMetricView } from "./metricview.js";
+export { profileScope, classifyRole, statsQuery, parseTopK, isNumericType } from "./profile.js";
+export type { ProfileReport, TableProfile, ColumnProfile, ColumnRole, ProfileOptions } from "./profile.js";
