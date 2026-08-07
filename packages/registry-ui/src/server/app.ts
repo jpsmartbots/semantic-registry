@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import type { Express } from "express";
 import { createRoutes } from "./routes.js";
+import type { RouteOptions } from "./routes.js";
 
 /** Locate the built web assets (packaged at dist/web, next to dist/server). */
 function resolveWebDir(): string | null {
@@ -16,10 +17,10 @@ function resolveWebDir(): string | null {
 }
 
 /** Build the Express app for a registry rooted at `root` (no listen — testable). */
-export function createApp(root: string): Express {
+export function createApp(root: string, opts: RouteOptions = {}): Express {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
-  app.use("/api", createRoutes(root));
+  app.use("/api", createRoutes(root, opts));
 
   const webDir = resolveWebDir();
   if (webDir) {

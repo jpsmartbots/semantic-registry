@@ -158,12 +158,13 @@ program
 
 program
   .command("ui")
-  .description("launch the read-only registry viewer (browse objects + the ontology graph)")
+  .description("launch the git-backed authoring UI (browse + edit objects, ontology graph)")
   .option("--port <n>", "port to listen on", "4000")
   .option("--no-open", "do not open a browser window")
+  .option("--read-only", "serve the viewer without editing (legacy read-only mode)")
   .action(async (_opts, cmd: Command) => {
     try {
-      await cmdUi(cmd.optsWithGlobals() as GlobalOpts & { port?: string; open?: boolean });
+      await cmdUi(cmd.optsWithGlobals() as GlobalOpts & { port?: string; open?: boolean; readOnly?: boolean });
     } catch (err) {
       if (err instanceof CliError) {
         line(pc.red(`error: ${err.message}`));
@@ -184,7 +185,7 @@ Quick start (run inside a registry — a folder with registry.config.yaml):
   registry validate                            check schema, references, versions
   registry plan                                see what would change + blast radius
   registry publish                             generate platform artifacts into dist/
-  registry ui                                  browse the registry + ontology graph (read-only)
+  registry ui                                  authoring UI: browse + edit objects, ontology graph
 
 Knowledge graph:
   registry new entity supplier --domain supply_chain

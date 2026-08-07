@@ -8,6 +8,7 @@ export interface StartOptions {
   root: string;
   port?: number;
   open?: boolean;
+  readOnly?: boolean;
 }
 
 export interface StartedServer {
@@ -24,7 +25,7 @@ function openBrowser(url: string): void {
 /** Start the authoring server for a registry root. Resolves once listening. */
 export function startServer(opts: StartOptions): Promise<StartedServer> {
   const port = opts.port ?? 4000;
-  const app = createApp(opts.root);
+  const app = createApp(opts.root, { readOnly: opts.readOnly });
   return new Promise((resolve) => {
     const server = app.listen(port, () => {
       const url = `http://localhost:${port}`;

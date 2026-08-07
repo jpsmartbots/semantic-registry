@@ -5,6 +5,26 @@ export interface SourceMapping {
   ref: string;
 }
 
+export interface ValueEntry {
+  value: string;
+  label?: string;
+  aliases: string[];
+}
+
+export interface Relation {
+  subject: string;
+  object: string;
+  cardinality: string;
+  directed?: boolean;
+  inverse_label?: string;
+}
+
+export interface Provenance {
+  source: string;
+  ref?: string;
+  quote?: string;
+}
+
 export interface ContextObject {
   id: string;
   type: string;
@@ -15,12 +35,16 @@ export interface ContextObject {
   version: string;
   effective_date: string;
   status: ObjectStatus;
+  kind?: string;
   synonyms: string[];
   counter_examples: string[];
   entities: string[];
   references: string[];
   target_platforms: string[];
   source_mappings: SourceMapping[];
+  values?: ValueEntry[];
+  relation?: Relation;
+  provenance?: Provenance[];
   binding?: Binding;
 }
 
@@ -57,6 +81,29 @@ export interface Schema {
   folders: Record<string, string>;
   statuses: ObjectStatus[];
   platformSuggestions: string[];
+  readOnly: boolean;
+}
+
+export interface ChangeEntry {
+  file: string;
+}
+
+export interface ChangesResult {
+  isRepo: boolean;
+  branch: string | null;
+  hasRemote: boolean;
+  changes: string[];
+}
+
+export interface BranchesResult {
+  current: string | null;
+  branches: string[];
+}
+
+export interface SaveResult {
+  ok: boolean;
+  file: string;
+  problems: Problem[];
 }
 
 export interface GitInfo {
@@ -79,6 +126,7 @@ export interface ObjectSummary {
 export interface RegistrySnapshot {
   config: { org: string; domains: string[] };
   git: GitInfo;
+  readOnly: boolean;
   objects: ObjectSummary[];
   problemCounts: { errors: number; warnings: number };
   problems: Problem[];

@@ -106,7 +106,7 @@ framework core stays LLM-free (the intelligence is external and optional):
    this transcript". It extracts terms, hunts for counter-examples/constraints,
    records **provenance** (source + quote), dedups against existing objects, runs
    `registry validate`/`plan`, and opens a PR — it never publishes. A steward then
-   ratifies via PR review (and can browse everything in the read-only UI).
+   ratifies via PR review (and can browse or edit everything in the authoring UI).
 3. **Profile the warehouse** — `registry profile databricks --from <catalog.schema>`
    deterministically scans tables, columns, comments, and (safely) the **distinct
    values** in low-cardinality columns into `profiles/<…>.json`, classifying each
@@ -125,15 +125,27 @@ framework core stays LLM-free (the intelligence is external and optional):
 Every captured draft carries `status: draft` and `provenance`, and flows through
 the same validation and governance as a hand-authored object.
 
-## Read-only UI
+## Authoring UI
 
-`registry ui` launches a local, **read-only** viewer over the registry — browse
-objects, definitions, counter-examples, bindings (source/joins/dimensions/measures),
-dependencies, and validation status. It never writes: all changes happen on the
-terminal (`registry new` / `import` / `rename-domain`, edit YAML, git).
+`registry ui` launches a local, git-backed **authoring UI** over the registry —
+browse and **edit** objects in a tabbed inspector (Definition · Value set ·
+Relations · Metadata · Source), with smart search, bulk status actions, and a
+"+ New object" flow. Editing preserves governance: changes are written to your
+**working tree as drafts**, and a **"Propose changes"** action commits them to a
+**feature branch** (never `main`) and optionally pushes — so PR review + CI
+(`registry validate`, `CODEOWNERS`) stay the approval gate. Pass `--read-only`
+for the classic browse-only viewer.
+
+Need **more than one attempt at the context** — competing ontologies, a v2
+redesign, an experiment you might discard? Attempts are just **git branches**: the
+**attempt switcher** (top of the object list) creates/switches branches, Propose
+commits to the current attempt, and PR review merges the winner (or you discard the
+branch). Domains remain the permanent, CODEOWNERS-owned subject areas; separate
+repos give hard isolation for independent business units.
 
 ```bash
-registry ui                # serves http://localhost:4000 over the current registry
+registry ui                # authoring UI at http://localhost:4000
+registry ui --read-only    # browse-only (no editing)
 ```
 
 ## Getting started
