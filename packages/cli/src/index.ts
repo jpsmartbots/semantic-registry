@@ -12,6 +12,7 @@ import { cmdPlan } from "./commands/plan.js";
 import { cmdPublish } from "./commands/publish.js";
 import { cmdDoctor } from "./commands/doctor.js";
 import { cmdUi } from "./commands/ui.js";
+import { cmdServe } from "./commands/serve.js";
 import { cmdConnect } from "./commands/connect.js";
 import { cmdImport } from "./commands/import.js";
 import { cmdProfile } from "./commands/profile.js";
@@ -157,6 +158,15 @@ program
   );
 
 program
+  .command("serve")
+  .description("serve the registry to agents: semantic tools over MCP (--mcp) or REST")
+  .option("--port <n>", "HTTP port for the REST transport", "7000")
+  .option("--mcp", "run as an MCP server on stdio (for `claude mcp add ... -- registry serve --mcp`)")
+  .action((_o: unknown, cmd: Command) =>
+    runAsync(() => cmdServe(cmd.optsWithGlobals() as GlobalOpts & { port?: string; mcp?: boolean })),
+  );
+
+program
   .command("ui")
   .description("launch the git-backed authoring UI (browse + edit objects, ontology graph)")
   .option("--port <n>", "port to listen on", "4000")
@@ -190,6 +200,11 @@ Quick start (run inside a registry — a folder with registry.config.yaml):
 Knowledge graph:
   registry new entity supplier --domain supply_chain
   registry new relationship supplies --domain supply_chain   (edit the relation: block)
+
+Agents (consumption):
+  registry serve                               semantic tools for agents over REST (port 7000)
+  registry serve --mcp                         same tools as an MCP server on stdio
+  claude mcp add semantic-registry -- registry serve --mcp   attach to Claude Code
 
 Platforms:
   registry connect databricks --host <h> --warehouse <id>

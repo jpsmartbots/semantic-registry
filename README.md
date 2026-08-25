@@ -37,6 +37,7 @@ flowchart LR
         C["Claude / MCP<br/>context blocks + ontology tool"]
         N["Neo4j<br/>graph schema"]
         G["Glean<br/>glossary + search docs"]
+        A["Any agent — live<br/>registry serve · MCP + REST"]
     end
 
     M --> Y
@@ -47,6 +48,7 @@ flowchart LR
     GOV -- "registry publish" --> C
     GOV -- "registry publish" --> N
     GOV -- "registry publish" --> G
+    GOV -- "registry serve" --> A
 ```
 
 Meaning is **captured** from wherever it lives (people, documents, the warehouse
@@ -147,6 +149,64 @@ repos give hard isolation for independent business units.
 registry ui                # authoring UI at http://localhost:4000
 registry ui --read-only    # browse-only (no editing)
 ```
+
+## Serve to agents — `registry serve` (MCP + REST)
+
+Publishing bakes artifacts *into* platforms; **serving** lets **any agent** consume
+the registry **live, on demand** — at initialization and mid-conversation. The
+server is a **deterministic query engine over an in-memory index** of the registry
+snapshot: no LLM in the serving path, so an agent asking "what does
+`active_employee` mean?" gets the *one governed answer*, not a similarity guess.
+(Research consistently shows this is the highest-leverage accuracy lever for
+LLM-over-data: supplying an authored semantic layer improves answer accuracy by
+[+17–23 points](https://arxiv.org/abs/2604.25149) and up to
+[~3×](https://arxiv.org/html/2405.11706v1) versus raw schemas.)
+
+```bash
+registry serve                 # REST on http://localhost:7000
+registry serve --mcp           # the same tools as an MCP server on stdio
+
+# Attach to Claude Code / Claude Desktop (any MCP-capable agent works):
+claude mcp add semantic-registry -- registry serve --mcp
+```
+
+### The tools (same over MCP and REST)
+
+| Tool | Input | Returns |
+|---|---|---|
+| `bootstrap` | `domains?`, `agent_id?`, `hot_terms?` | the agent's **context pack**: scoped ontology (entities + relationship edges), the most-referenced governed terms in full (with value sets), and an index of everything else it can ask about |
+| `define` | `term` (id, label, or synonym) | the governed record: definition, **counter-examples**, synonyms, value set, owner/status/version, bindings, references. Ambiguity returns **candidates, never a guess** |
+| `resolve_value` | `field`, `value` | canonical value via the governed vocabulary (`"North Virginia"` → `us-east-1`), with `matched_via: value\|label\|alias` |
+| `neighborhood` | `entity`, `depth?`, `kinds?` | the knowledge-graph subgraph around an entity + the terms/metrics/rules attached to it |
+| `metric` | `metric` | governed definition + physical binding (measure expr, view, dimensions) |
+| `search` | `query`, `types?` | ranked lexical matches over labels/synonyms/ids/definitions (candidate generator for `define`) |
+| `manifest` | — | org, domains, object counts, snapshot version, tool list |
+
+REST mirrors the tools at `POST /api/tools/<name>` (JSON body), plus
+`GET /api/manifest`, `GET /healthz`, and `POST /api/reload` (hot-swap the snapshot
+after a publish/merge).
+
+### How a query finds the right context
+
+Retrieval here is **entity linking against a small, named, governed corpus** — not
+vector similarity over chunks. The agent's LLM decomposes the user's question into
+concept mentions (the only probabilistic step); each mention then resolves
+**deterministically**: exact id → label/synonym lexicon → fuzzy candidates
+(returned for disambiguation, never silently picked). Literals normalize through
+value-set aliases; graph closure pulls the surrounding meaning (the rule that
+defines "late", the entity it hangs off, the join path, the metric's expression);
+assembly ranks by centrality and status under the agent's budget.
+
+Every response carries a **versioned envelope** — `registry_version` (a snapshot
+fingerprint), org, and the resolved scope — so an agent can pin the exact meaning
+it was certified against. **Scoping**: pass `domains`, or an `agent_id` that
+resolves to an `agent_contract` object (scope = its domain + the domains of what it
+references). **Feedback loop**: every miss (unknown term, unresolvable value, empty
+search) is appended to `.smartbots/serve-feedback.jsonl` — the exact meanings your
+agents needed but the registry lacks, ready to feed the next discovery pass.
+
+Agents **read** meaning; they never write it. The only path into the registry
+remains authoring + PR review.
 
 ## Getting started
 
