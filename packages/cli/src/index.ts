@@ -162,8 +162,9 @@ program
   .description("serve the registry to agents: semantic tools over MCP (--mcp) or REST")
   .option("--port <n>", "HTTP port for the REST transport", "7000")
   .option("--mcp", "run as an MCP server on stdio (for `claude mcp add ... -- registry serve --mcp`)")
+  .option("--query", "also mount the optional read-only SQL execution tool (off by default)")
   .action((_o: unknown, cmd: Command) =>
-    runAsync(() => cmdServe(cmd.optsWithGlobals() as GlobalOpts & { port?: string; mcp?: boolean })),
+    runAsync(() => cmdServe(cmd.optsWithGlobals() as GlobalOpts & { port?: string; mcp?: boolean; query?: boolean })),
   );
 
 program
@@ -204,6 +205,7 @@ Knowledge graph:
 Agents (consumption):
   registry serve                               semantic tools for agents over REST (port 7000)
   registry serve --mcp                         same tools as an MCP server on stdio
+  registry serve --mcp --query                 + optional read-only SQL execution (meaning → number)
   claude mcp add semantic-registry -- registry serve --mcp   attach to Claude Code
 
 Platforms:

@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
+    "@smartbots/adapter-databricks": "workspace:*",
     "@smartbots/registry-core": "workspace:*",
     "express": "^4.21.2",
     "zod": "^3.24.1"

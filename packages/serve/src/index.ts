@@ -8,12 +8,17 @@ export * as tools from "./tools.js";
 export { createServeApp, createHolder } from "./rest.js";
 export type { SnapshotHolder } from "./rest.js";
 export { buildMcpServer, startMcpStdio } from "./mcp.js";
+export { runQuery, validateSql, DEFAULT_ROW_LIMIT, MAX_ROW_LIMIT } from "./query.js";
+export type { RunQueryInput, RunQueryOutput } from "./query.js";
 
 export interface ServeOptions {
   root: string;
   port?: number;
   /** Run as an MCP stdio server instead of HTTP (for `claude mcp add ... -- registry serve --mcp`). */
   mcp?: boolean;
+  /** Mount the optional read-only SQL execution tool. Off by default so the
+   * context plane stays separable from database actions. */
+  query?: boolean;
 }
 
 export interface StartedServe {
@@ -28,7 +33,7 @@ export interface StartedServe {
 export async function startServe(opts: ServeOptions): Promise<StartedServe> {
   if (opts.mcp) {
     const holder = createHolder(opts.root);
-    await startMcpStdio(holder);
+    await startMcpStdio(holder, { query: opts.query });
     return {
       mode: "mcp-stdio",
       objects: holder.current.objects.length,
@@ -36,7 +41,7 @@ export async function startServe(opts: ServeOptions): Promise<StartedServe> {
     };
   }
   const port = opts.port ?? 7000;
-  const { app, holder } = createServeApp(opts.root);
+  const { app, holder } = createServeApp(opts.root, { query: opts.query });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(port, () => resolve(s));
   });

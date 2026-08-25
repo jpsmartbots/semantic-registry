@@ -3,6 +3,13 @@ import type { Express, Request } from "express";
 import { buildSnapshot } from "./snapshot.js";
 import type { ServeSnapshot } from "./snapshot.js";
 import * as tools from "./tools.js";
+import { runQuery } from "./query.js";
+
+export interface ServeAppOptions {
+  /** Mount the optional read-only SQL execution tool (`--query`). Off by default
+   * so the context plane stays separable from database actions. */
+  query?: boolean;
+}
 
 /** Mutable holder so /reload can hot-swap the snapshot without restarting. */
 export interface SnapshotHolder {
@@ -32,7 +39,7 @@ function scopeOf(req: Request): tools.ScopeOpts {
  * REST transport for agents/frameworks that do not speak MCP. Same handlers,
  * same envelope: POST /api/tools/<name> with a JSON body of the tool's params.
  */
-export function createServeApp(root: string): { app: Express; holder: SnapshotHolder } {
+export function createServeApp(root: string, opts: ServeAppOptions = {}): { app: Express; holder: SnapshotHolder } {
   const holder = createHolder(root);
   const app = express();
   app.use(express.json({ limit: "1mb" }));
@@ -89,6 +96,17 @@ export function createServeApp(root: string): { app: Express; holder: SnapshotHo
               tools.search(snap, { ...scope, query: String(body.query), types: body.types as string[], limit: body.limit as number }),
             ),
           );
+        case "query":
+          if (!opts.query) {
+            return res.status(403).json({
+              error: "SQL execution is disabled on this server. Start it with `registry serve --query` to enable the read-only query tool.",
+            });
+          }
+          if (!body.sql) return res.status(400).json({ error: "sql is required" });
+          return runQuery(
+            { root },
+            { sql: String(body.sql), derived_from: body.derived_from as string[], limit: body.limit as number },
+          ).then((r) => res.status(r.ok ? 200 : 400).json(tools.envelope(snap, resolvedScope, r)));
         default:
           return res.status(404).json({ error: `unknown tool '${req.params.name}'` });
       }

@@ -11,6 +11,7 @@ import { bootstrap, define, metric, neighborhood, resolveValue, search } from ".
 import { createServeApp } from "./rest.js";
 import { createHolder } from "./rest.js";
 import { buildMcpServer } from "./mcp.js";
+import { runQuery, validateSql } from "./query.js";
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "../../../examples/org-hr");
 
@@ -160,5 +161,75 @@ describe("MCP server", () => {
     const holder = createHolder(root);
     const server = buildMcpServer(holder);
     expect(server).toBeTruthy();
+  });
+
+  it("builds with the optional query tool enabled", () => {
+    const holder = createHolder(root);
+    expect(buildMcpServer(holder, { query: true })).toBeTruthy();
+  });
+});
+
+describe("query (optional execution leg)", () => {
+  it("validateSql allows only single read-only SELECT/WITH statements", () => {
+    expect(validateSql("SELECT 1").ok).toBe(true);
+    expect(validateSql("WITH t AS (SELECT 1) SELECT * FROM t").ok).toBe(true);
+    expect(validateSql("DROP TABLE x").ok).toBe(false);
+    expect(validateSql("INSERT INTO x VALUES (1)").ok).toBe(false);
+    expect(validateSql("SELECT 1; SELECT 2").ok).toBe(false);
+    expect(validateSql("SELECT * FROM t WHERE note = 'update'").ok).toBe(false); // keyword guard is conservative
+    expect(validateSql("").ok).toBe(false);
+  });
+
+  it("applies the row cap when no LIMIT present, and respects an existing one", () => {
+    const wrapped = validateSql("SELECT * FROM t", 50);
+    expect(wrapped.sql).toContain("LIMIT 50");
+    expect(wrapped.sql).toContain("AS __q");
+    const kept = validateSql("SELECT * FROM t LIMIT 5");
+    expect(kept.sql).toBe("SELECT * FROM t LIMIT 5");
+  });
+
+  it("runQuery executes via an injected client and audit-logs the meaning trail", async () => {
+    const calls: string[] = [];
+    const client = {
+      execute: async (sql: string) => {
+        calls.push(sql);
+        return { columns: ["revenue"], rows: [["1234.5"]] };
+      },
+    };
+    const r = await runQuery({ root, client }, { sql: "SELECT SUM(x) AS revenue FROM t", derived_from: ["metric.revenue"] });
+    expect(r.ok).toBe(true);
+    expect(r.rows).toEqual([["1234.5"]]);
+    expect(calls[0]).toContain("LIMIT 100");
+    const log = readFileSync(join(root, ".smartbots", "serve-query-log.jsonl"), "utf8");
+    expect(log).toContain("metric.revenue");
+  });
+
+  it("REST refuses the query tool unless enabled, and validates when enabled", async () => {
+    const { app: offApp } = createServeApp(root);
+    const off = await new Promise<Server>((resolve) => {
+      const s = offApp.listen(0, () => resolve(s));
+    });
+    const offBase = `http://localhost:${(off.address() as AddressInfo).port}`;
+    const denied = await fetch(`${offBase}/api/tools/query`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sql: "SELECT 1" }),
+    });
+    expect(denied.status).toBe(403);
+    off.close();
+
+    const { app: onApp } = createServeApp(root, { query: true });
+    const on = await new Promise<Server>((resolve) => {
+      const s = onApp.listen(0, () => resolve(s));
+    });
+    const onBase = `http://localhost:${(on.address() as AddressInfo).port}`;
+    const badSql = await fetch(`${onBase}/api/tools/query`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sql: "DROP TABLE x" }),
+    });
+    expect(badSql.status).toBe(400);
+    expect((await badSql.json()).result.error).toContain("only SELECT");
+    on.close();
   });
 });

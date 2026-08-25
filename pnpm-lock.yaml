@@ -138,6 +138,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.0
         version: 1.30.0(zod@3.25.76)
+      '@smartbots/adapter-databricks':
+        specifier: workspace:*
+        version: link:../adapter-databricks
       '@smartbots/registry-core':
         specifier: workspace:*
         version: link:../core

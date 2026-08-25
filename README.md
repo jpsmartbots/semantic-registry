@@ -208,6 +208,35 @@ agents needed but the registry lacks, ready to feed the next discovery pass.
 Agents **read** meaning; they never write it. The only path into the registry
 remains authoring + PR review.
 
+### Optional: close the loop with `--query` (meaning → SQL → number)
+
+By default the server is a **pure context plane** — it explains meaning but never
+touches a database. Start it with `--query` to also mount a **read-only SQL
+execution tool** against the connected Databricks warehouse, so an agent can
+answer "what's the average transaction value?" end-to-end: resolve the metric →
+take its governed `binding` (view + measure expr) → construct SQL **from the
+binding, never from memory** → execute → answer with the number *and* the
+definition/version it was computed under.
+
+```bash
+registry serve --mcp --query      # context + execution
+registry serve --mcp              # context only (default) — the query tool doesn't exist
+```
+
+Guardrails: single `SELECT`/`WITH` statements only (write/DDL rejected), enforced
+row cap (default 100, max 1000), and every execution is audit-logged to
+`.smartbots/serve-query-log.jsonl` **with the registry object ids the SQL was
+derived from** — a trail of which meaning produced which number. The execution
+leg reads the same connection as the adapters (`registry connect databricks` +
+`DATABRICKS_TOKEN` in the server's environment). Keeping it a flag keeps the
+separation clean: run context-only servers for most agents, and a `--query`
+instance only where end-to-end answering is wanted.
+
+The bundled **`governed-query` skill** (in `.claude/skills/`) teaches Claude the
+discipline: resolve the concept first, SQL only from bindings, literals through
+`resolve_value`, always cite status/version — and if a concept isn't governed,
+say so instead of inventing it (the miss lands in the feedback log).
+
 ## Getting started
 
 A hands-on tour. **Scenario:** you're the HR data team. You'll define what

@@ -3,6 +3,12 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import type { SnapshotHolder } from "./rest.js";
 import * as tools from "./tools.js";
+import { runQuery } from "./query.js";
+
+export interface McpOptions {
+  /** Mount the optional read-only SQL execution tool (`--query`). */
+  query?: boolean;
+}
 
 const scopeShape = {
   agent_id: z.string().optional().describe("Agent contract id for scoping (e.g. 'agent.finance_genie')"),
@@ -17,7 +23,7 @@ function text(payload: unknown) {
  * MCP transport: the universal way for agents to consume the registry. Same
  * deterministic tools as REST, exposed as MCP tools over stdio.
  */
-export function buildMcpServer(holder: SnapshotHolder): McpServer {
+export function buildMcpServer(holder: SnapshotHolder, opts: McpOptions = {}): McpServer {
   const server = new McpServer({ name: "semantic-registry", version: "0.1.0" });
   const snap = () => holder.current;
   const wrap = (scope: tools.ScopeOpts, result: unknown) =>
@@ -101,6 +107,26 @@ export function buildMcpServer(holder: SnapshotHolder): McpServer {
     async (args) => wrap(args, tools.search(snap(), args)),
   );
 
+  if (opts.query) {
+    server.registerTool(
+      "query",
+      {
+        title: "Execute a read-only SQL query",
+        description:
+          "Execute a single read-only SELECT against the connected Databricks warehouse. ALWAYS derive the SQL from a governed binding (metric/define first) — never from memory — and pass the source object ids in derived_from for the audit trail. Row-capped; write/DDL statements are rejected.",
+        inputSchema: {
+          sql: z.string().describe("A single SELECT (or WITH ... SELECT) statement"),
+          derived_from: z.array(z.string()).optional().describe("Registry object ids the SQL was derived from (e.g. ['metric.avg_transaction_value'])"),
+          limit: z.number().optional().describe("Row cap (default 100, max 1000)"),
+        },
+      },
+      async (args) => {
+        const r = await runQuery({ root: holder.current.root }, args);
+        return wrap({}, r);
+      },
+    );
+  }
+
   server.registerTool(
     "manifest",
     {
@@ -115,11 +141,11 @@ export function buildMcpServer(holder: SnapshotHolder): McpServer {
 }
 
 /** Run the MCP server on stdio. IMPORTANT: stdout is protocol — log to stderr only. */
-export async function startMcpStdio(holder: SnapshotHolder): Promise<void> {
-  const server = buildMcpServer(holder);
+export async function startMcpStdio(holder: SnapshotHolder, opts: McpOptions = {}): Promise<void> {
+  const server = buildMcpServer(holder, opts);
   const transport = new StdioServerTransport();
   await server.connect(transport);
   process.stderr.write(
-    `semantic-registry MCP server on stdio · ${holder.current.org} · ${holder.current.objects.length} objects · ${holder.current.fingerprint}\n`,
+    `semantic-registry MCP server on stdio · ${holder.current.org} · ${holder.current.objects.length} objects · ${holder.current.fingerprint}${opts.query ? " · query enabled" : ""}\n`,
   );
 }
