@@ -1,24 +1,24 @@
 #!/bin/bash
-# One-time setup of the demo registry at ~/supplychain-demo.
-# Creates TWO git tags you can jump between with reset.sh:
+# One-time setup of the demo registry at ~/norvale-demo (LOCAL git only — no
+# remote, no GitHub repo, nothing to collide with across repeated demos).
+# Creates TWO git tags you jump between with reset.sh:
 #   demo-start : empty scaffold (for the live-capture acts)
-#   demo-full  : all 67 governed objects loaded (for the govern/serve acts)
+#   demo-full  : all governed objects loaded (for the govern/serve acts)
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")" && pwd)"
-DEMO="$HOME/supplychain-demo"
+DEMO="$HOME/norvale-demo"
 
 if [ -d "$DEMO" ]; then
-  echo "~/supplychain-demo already exists. Remove it first: rm -rf ~/supplychain-demo"
+  echo "~/norvale-demo already exists. Remove it first: rm -rf ~/norvale-demo"
   exit 1
 fi
 
 echo "==> Scaffolding registry"
-(cd "$HOME" && create-smartbots-registry supplychain-demo --org "NovaCare" >/dev/null)
+(cd "$HOME" && create-smartbots-registry norvale-demo --org "Norvale Components" >/dev/null)
 cd "$DEMO"
 
-# declare the domain + databricks connection (host/warehouse are not secrets)
 python3 - "$DEMO" <<'EOF'
-import sys, re
+import sys
 root = sys.argv[1]
 p = f"{root}/registry.config.yaml"
 s = open(p).read()
@@ -35,14 +35,14 @@ cp "$KIT/transcripts/supply-chain.txt" transcripts/
 git init -q && git add -A && git commit -qm "demo scaffold (empty registry)" && git branch -M main
 git tag demo-start
 
-echo "==> Loading governed content (67 objects)"
+echo "==> Loading governed content"
 cp -r "$KIT/registry-content/supply_chain" domains/
-git add -A && git commit -qm "governed supply-chain semantics (67 objects)"
+git add -A && git commit -qm "governed supply-chain semantics (Norvale Components)"
 git tag demo-full
 
 registry validate || true
 echo ""
-echo "Ready: ~/supplychain-demo (on demo-full)."
+echo "Ready: ~/norvale-demo (on demo-full, local git only)."
 echo "  Jump states:   demo/reset.sh start | full"
-echo "  Register MCP (from inside ~/supplychain-demo):"
-echo "    claude mcp add sc-demo --env DATABRICKS_TOKEN=<PAT> -- registry serve --mcp --query --config \"\$HOME/supplychain-demo\""
+echo "  Register MCP:  claude mcp add --scope user sc-demo --env DATABRICKS_TOKEN=<PAT> -- \\"
+echo "                   registry serve --mcp --query --config \"\$HOME/norvale-demo\""

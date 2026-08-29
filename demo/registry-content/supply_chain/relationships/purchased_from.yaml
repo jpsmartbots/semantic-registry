@@ -1,32 +1,27 @@
 id: rel.purchased_from
 type: relationship
 label: Purchased From
-definition: >-
-  A purchase order is placed on an external supplier for a raw material or component.
-  This edge is how an open buy commitment resolves to the supplier whose delay or
-  constraint would propagate into a production constraint.
+definition: A PO is placed on one supplier.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: process
-synonyms: []
-counter_examples:
-  - Not the supplies edge — rel.supplies states which materials a supplier is capable of providing; this edge records a specific committed buy.
-  - Not a production order — production orders are internal and have no supplier on this edge.
-  - INFERRED EDGE — the workshop named purchase orders and named suppliers as the source of externally sourced material, but did not explicitly state this relationship or its cardinality. Confirm before approving.
-entities: [purchase_order, supplier]
-references: [entity.purchase_order, entity.supplier, entity.material, rel.supplies, term.inbound_supply]
-target_platforms: []
-source_mappings: []
+references:
+- entity.purchase_order
+- entity.supplier
 relation:
   subject: entity.purchase_order
   object: entity.supplier
   cardinality: many_to_one
   directed: true
-  inverse_label: Received Purchase Order
+synonyms: []
+counter_examples: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "And supplier. Some raw materials and components are externally sourced, so supplier constraints can affect production."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

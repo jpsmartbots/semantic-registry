@@ -1,36 +1,23 @@
 id: rule.allocation_change_requires_approval
 type: business_rule
-label: Allocation and Production Changes Require Human Approval
-definition: >-
-  A planner recommends an allocation; significant shortages go through an escalation
-  process. Actually changing allocations or production commitments must go through
-  approval — routine decisions may sit with the planner or planning manager, larger
-  allocation decisions involve supply-chain leadership and the commercial team, and
-  anything with quality implications involves Quality. An AI agent may recommend and
-  quantify options; it must not independently reallocate constrained inventory or change
-  production commitments.
+label: Allocation And Production Changes Require Human Approval
+definition: Agents and analysts may PROPOSE allocation or production changes with reasoning, but a named planner or the S&OP forum must approve before anything is committed.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
-synonyms: []
+kind: authority
 counter_examples:
-  - Recommending options is permitted — "we project a 4,000-unit shortage in week 36, there are 3,000 transferable units in another DC" is useful and allowed.
-  - Executing the reallocation is not permitted without approval.
-  - The planner alone does not decide significant allocations — strategic customers, contractual obligations, patient impact and regional priorities feed an escalation.
-  - Customer prioritisation is not the planner's discretion; it follows commercial and allocation policies.
-entities: [customer, sku, production_order, supply_exception]
-references: [entity.customer, entity.production_order, entity.supply_exception, term.supply_constrained]
-target_platforms: []
+- '''The model recommended it'' is not an approval.'
+references:
+- term.allocation_policy
+- term.mitigation_option
+synonyms: []
+target_platforms:
+- databricks
+- claude
 source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "The planner recommends an allocation, but for significant shortages there is usually an escalation process. Strategic customers, contractual obligations, patient impact, and regional priorities can influence allocation. I wouldn't want an AI agent independently reallocating constrained inventory without approval."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "But actually changing allocations or production commitments should go through approval."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Routine decisions might stay with the planner or planning manager. Larger allocation decisions could involve supply-chain leadership and the commercial team. If there are quality implications, Quality has to be involved."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

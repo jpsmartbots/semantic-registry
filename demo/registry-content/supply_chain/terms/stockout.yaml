@@ -1,29 +1,26 @@
 id: term.stockout
 type: business_term
 label: Stockout
-definition: >-
-  A condition in which customer demand for a SKU at a specific location cannot be
-  fulfilled from available inventory within the committed service window. A stockout is
-  about the ability to fulfil demand, not about the physical inventory number.
+definition: Zero available inventory for a part at a DC while open committed demand exists.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
-kind: temporal
-synonyms: [out of stock]
+kind: risk
+synonyms:
+- out of stock
+- zero on availability
 counter_examples:
-  - Does not mean physical inventory is zero — 5,000 units in the warehouse that are quality-blocked still count as a stockout from a customer-service perspective.
-  - Zero physical inventory is not automatically a stockout; it is a stockout only where it prevents fulfilling demand within the committed service window.
-  - Not defined at product level — a stockout is defined for a SKU at a specific location.
-entities: [sku, distribution_center, customer]
-references: [term.available_inventory, term.planning_grain, metric.service_level]
-target_platforms: []
+- Zero on-hand with no open demand is not a stockout event.
+- Available can be zero while on-hand is positive — held or expired stock.
+references:
+- term.available_inventory
+- term.committed_demand
+target_platforms:
+- databricks
+- claude
 source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "For our team, a stockout means that customer demand for a SKU at a specific location cannot be fulfilled from available inventory within the committed service window. It doesn't necessarily mean physical inventory is zero."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "we could have 5,000 units sitting in the warehouse, but if they're quality-blocked, then from a customer-service perspective we're effectively stocked out."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

@@ -1,0 +1,28 @@
+id: term.qualified_source
+type: business_term
+label: Qualified Source
+definition: A manufacturing site that has completed qualification (PPAP for automotive) for a specific part. Only qualified sources may build the part; shifting production requires re-qualification.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: authority
+synonyms:
+- approved source
+- PPAP source
+counter_examples:
+- Having capacity is not qualification.
+- Qualification is per part-site pair, not per site.
+references:
+- entity.manufacturing_site
+- entity.part
+- rel.qualified_at
+- rule.qualified_source_required
+target_platforms:
+- databricks
+- claude
+source_mappings: []
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

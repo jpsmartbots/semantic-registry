@@ -1,32 +1,27 @@
 id: term.mitigation_option
 type: business_term
 label: Mitigation Option
-definition: >-
-  An action a planner can evaluate to close a projected shortage after a supply
-  exception is raised. The named options are: expedite production, transfer inventory
-  from another distribution center, expedite inbound material, prioritise certain
-  customer orders, and use an alternate approved manufacturing source. Every option
-  carries a constraint that must be tested before it is viable.
+definition: 'A candidate action against a supply exception: expedite, alternate qualified source, partial allocation, inventory transfer (subject to date-code acceptance), or demand reshaping.'
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: decision
-synonyms: [mitigation, mitigation action]
+synonyms:
+- mitigation
+- play
 counter_examples:
-  - Not unconstrained — a transfer is blocked if the destination market does not accept that SKU configuration, and an alternate manufacturing site is blocked unless it is approved.
-  - Not a decision an assistant may execute — evaluating and recommending options is in scope; changing allocations or production commitments requires approval.
-  - Releasing quality-held stock is not a mitigation option available to Supply Chain — only Quality can release a hold, and business need is not an override.
-  - Prioritising customer orders is not a free choice — it follows commercial and allocation policies.
-entities: [supply_exception, sku, distribution_center, manufacturing_site]
-references: [entity.supply_exception, entity.production_order, entity.purchase_order, term.inbound_supply, term.allocation_policy, term.approved_source, rule.transfer_requires_market_eligibility, rule.alternate_manufacturing_source_must_be_approved, rule.allocation_change_requires_approval, rule.quality_release_authority]
-target_platforms: []
+- Transfers must still respect segment date-code limits and qualification.
+- An agent proposes mitigations; humans approve them.
+references:
+- entity.supply_exception
+- term.allocation_policy
+- rule.allocation_change_requires_approval
+target_platforms:
+- databricks
+- claude
 source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Expedite production, transfer inventory from another distribution center, expedite inbound material, prioritize certain customer orders, or use an alternate approved manufacturing source."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "But every option has constraints."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

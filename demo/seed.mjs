@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Seed the demo schema (workspace.supply_chain_demo) into Databricks by running
+ * Seed the demo schema (workspace.norvale_scm) into Databricks by running
  * demo/setup.sql statement-by-statement, then verify the playbook's designed
  * numbers. Idempotent — rerun any time to reset the data.
  *
@@ -31,7 +31,7 @@ const statements = sql
   .map((s) => s.replace(/^--.*$/gm, "").trim())
   .filter(Boolean);
 
-console.log(`Seeding ${statements.length} statements into workspace.supply_chain_demo …`);
+console.log(`Seeding ${statements.length} statements into workspace.norvale_scm …`);
 for (const [i, stmt] of statements.entries()) {
   const label = stmt.split(/\s+/).slice(0, 4).join(" ");
   process.stdout.write(`  [${i + 1}/${statements.length}] ${label} … `);
@@ -42,25 +42,25 @@ for (const [i, stmt] of statements.entries()) {
 console.log("\nVerifying the playbook's designed numbers:");
 const checks = [
   [
-    "naive on-hand for NC-500-10 @ DAL (expect 8400)",
-    `SELECT SUM(quantity_units) FROM workspace.supply_chain_demo.inventory_lots
-     WHERE sku_id='S-500-10' AND dc_id='DC-DAL'`,
+    "naive on-hand for PM-840 @ DAL (expect 8400)",
+    `SELECT SUM(quantity_units) FROM workspace.norvale_scm.inventory_lots
+     WHERE part_id='PT-840' AND dc_id='DC-DAL'`,
   ],
   [
-    "governed available (released & unexpired) (expect 4900)",
-    `SELECT SUM(quantity_units) FROM workspace.supply_chain_demo.inventory_lots
-     WHERE sku_id='S-500-10' AND dc_id='DC-DAL'
-       AND quality_status='released' AND expiry_date > current_date()`,
+    "governed shippable (released & date-code valid) (expect 4900)",
+    `SELECT SUM(quantity_units) FROM workspace.norvale_scm.inventory_lots
+     WHERE part_id='PT-840' AND dc_id='DC-DAL'
+       AND quality_status='released' AND date_code_expiry > current_date()`,
   ],
   [
-    "short-dated within 30 days (expect 900)",
-    `SELECT SUM(quantity_units) FROM workspace.supply_chain_demo.inventory_lots
-     WHERE sku_id='S-500-10' AND dc_id='DC-DAL' AND quality_status='released'
-       AND expiry_date BETWEEN current_date() AND date_add(current_date(), 30)`,
+    "date-code restricted within 30 days (expect 900)",
+    `SELECT SUM(quantity_units) FROM workspace.norvale_scm.inventory_lots
+     WHERE part_id='PT-840' AND dc_id='DC-DAL' AND quality_status='released'
+       AND date_code_expiry BETWEEN current_date() AND date_add(current_date(), 30)`,
   ],
   [
     "open revenue exposure total (expect 3700000)",
-    `SELECT SUM(revenue_exposure_usd) FROM workspace.supply_chain_demo.supply_exceptions
+    `SELECT SUM(revenue_exposure_usd) FROM workspace.norvale_scm.supply_exceptions
      WHERE exception_status='open'`,
   ],
 ];
@@ -68,4 +68,4 @@ for (const [label, q] of checks) {
   const r = await client.execute(q);
   console.log(`  ${label}: ${r.rows[0]?.[0]}`);
 }
-console.log("\nDone. Schema: workspace.supply_chain_demo");
+console.log("\nDone. Schema: workspace.norvale_scm");

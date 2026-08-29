@@ -1,0 +1,32 @@
+id: agent.monday_supply_review
+type: agent_contract
+label: Monday Supply Review
+definition: 'The weekly supply risk briefing an agent may generate for the S&OP forum. It may report: open supply exceptions by canonical cause with revenue exposure, constrained parts versus committed demand, and available-inventory positions for flagged parts. It must use governed definitions, state exposure (never ''lost revenue''), flag draft-status meanings, mark automotive line-down risk, and cite the registry version its numbers were computed under. It may propose mitigations but must route them for human approval.'
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: decision
+synonyms:
+- weekly supply review
+- supply risk briefing
+- monday briefing
+counter_examples:
+- May not change allocations or release holds.
+- May not invent metrics not in the registry.
+references:
+- term.revenue_exposure
+- term.supply_constrained
+- term.available_inventory
+- term.mitigation_option
+- rule.revenue_exposure_is_not_lost_revenue
+- rule.allocation_change_requires_approval
+- metric.days_of_supply
+target_platforms:
+- databricks
+- claude
+source_mappings: []
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

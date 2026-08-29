@@ -1,0 +1,28 @@
+id: term.date_code_age_limit
+type: business_term
+label: Date-Code Age Limit
+definition: The oldest date code a customer segment accepts at receipt (automotive 365 days, aerospace 540, distribution 730, industrial 1095). Stock older than the buyer's limit is not available for that buyer.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: authority
+synonyms:
+- max date code age
+- date code restriction
+counter_examples:
+- Not one global number — it is per segment, and specific customers can contract stricter limits.
+references:
+- entity.customer_segment
+- rule.date_code_acceptance_by_segment
+- term.available_inventory
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.customer_segments.max_date_code_age_days
+target_platforms:
+- databricks
+- claude
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

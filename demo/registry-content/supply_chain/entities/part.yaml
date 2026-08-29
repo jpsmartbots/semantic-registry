@@ -1,0 +1,25 @@
+id: entity.part
+type: entity
+label: Part Number
+definition: A sellable part number — the unit supply planning works at. Carries package type, lifecycle status, and a date-code life that determines how long lots remain shippable.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: factual
+synonyms:
+- part
+- P/N
+- SKU
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.parts
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

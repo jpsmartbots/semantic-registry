@@ -1,25 +1,22 @@
 id: entity.material
 type: entity
 label: Material
-definition: >-
-  A raw material or component consumed in manufacturing a SKU. Some materials are
-  externally sourced from suppliers, which means a supplier constraint or a material
-  shortage propagates into a production constraint on the finished SKU.
+definition: A raw material or purchased component (copper alloy, resin, plating chemistry) consumed in production.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: factual
-synonyms: [raw material, component]
-counter_examples:
-  - Not a SKU — a material is an input to manufacturing, not a sellable finished good.
-  - Not every material is externally sourced; only some raw materials and components are.
-entities: [supplier, sku, manufacturing_site]
-references: [entity.supplier, entity.sku, entity.manufacturing_site, term.supply_constrained]
-target_platforms: []
+synonyms:
+- raw material
+- component
 source_mappings: []
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "And supplier. Some raw materials and components are externally sourced, so supplier constraints can affect production."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

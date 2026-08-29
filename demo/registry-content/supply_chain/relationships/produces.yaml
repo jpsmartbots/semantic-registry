@@ -1,30 +1,27 @@
 id: rel.produces
 type: relationship
 label: Produces
-definition: >-
-  A production order manufactures a quantity of a SKU. Confirmed production orders on this
-  edge count toward available supply; expediting one is a standard mitigation option.
+definition: A production order builds one part number.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: process
-synonyms: []
-counter_examples:
-  - Only confirmed production orders count toward available supply.
-  - Expediting is a recommendation; committing the change requires approval.
-entities: [production_order, sku]
-references: [entity.production_order, entity.sku, term.available_supply, rule.allocation_change_requires_approval]
-target_platforms: []
-source_mappings: []
+references:
+- entity.production_order
+- entity.part
 relation:
   subject: entity.production_order
-  object: entity.sku
+  object: entity.part
   cardinality: many_to_one
   directed: true
-  inverse_label: Produced By
+synonyms: []
+counter_examples: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Available supply includes current usable inventory, confirmed production orders, and confirmed inbound supply."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

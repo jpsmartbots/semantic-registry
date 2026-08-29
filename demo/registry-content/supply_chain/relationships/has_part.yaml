@@ -1,0 +1,27 @@
+id: rel.has_part
+type: relationship
+label: Has Part
+definition: A product family contains its part numbers.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: factual
+references:
+- entity.product
+- entity.part
+relation:
+  subject: entity.product
+  object: entity.part
+  cardinality: one_to_many
+  directed: true
+synonyms: []
+counter_examples: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

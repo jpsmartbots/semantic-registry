@@ -1,25 +1,28 @@
 id: term.revenue_exposure
 type: business_term
 label: Revenue Exposure
-definition: >-
-  The estimated revenue associated with demand that may not be fulfilled because of a
-  shortage. It is one of the factors used to prioritise supply exceptions.
+definition: The revenue attached to demand that is at risk if a supply exception goes unmitigated. Exposure quantifies risk; it is not a loss until the demand is actually missed or cancelled.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: risk
-synonyms: [revenue at risk]
+synonyms:
+- revenue at risk
+- exposure
 counter_examples:
-  - NOT lost revenue — a shortage does not automatically mean the sale is lost; the order might be delayed, partially fulfilled, substituted, or recovered later.
-  - Should never be labelled actual lost revenue unless the business is known to be genuinely lost.
-  - Calling revenue exposure lost revenue is a named cause of distrust in an AI answer.
-entities: [sku, customer, supply_exception]
-references: [entity.supply_exception, rule.revenue_exposure_is_not_lost_revenue, rule.exception_prioritization]
-target_platforms: []
-source_mappings: []
+- MUST NOT be reported as lost revenue — see the reporting rule.
+- Not the order book value — only the at-risk portion.
+references:
+- entity.supply_exception
+- rule.revenue_exposure_is_not_lost_revenue
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.supply_exceptions.revenue_exposure_usd
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Estimated revenue associated with demand that may not be fulfilled because of the shortage. But that's not exactly the same as lost revenue. A shortage doesn't automatically mean the sale is lost. The order might be delayed, partially fulfilled, substituted, or recovered later."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

@@ -1,26 +1,28 @@
 id: metric.days_of_supply
 type: metric
 label: Days of Supply
-definition: >-
-  A measure of inventory coverage: how long available inventory can support expected
-  demand. Conceptually simple, but not answerable without a stated calculation standard —
-  which demand horizon is used, and whether demand means forecast, historical consumption,
-  or a blend.
+definition: Available inventory for a part divided by average daily consensus demand — how long current sellable stock lasts at the planned demand rate.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
-synonyms: [DOS, inventory coverage, coverage]
+kind: temporal
+synonyms:
+- DOS
+- coverage
+- inventory coverage
 counter_examples:
-  - "\"What's DOS?\" without a specified calculation standard is ambiguous and should be answered with a clarifying question, not a number."
-  - Not computed on on-hand inventory — coverage is against available inventory.
-  - Not a single standard — different demand horizons and demand bases give different answers.
-entities: [sku, distribution_center]
-references: [term.available_inventory, term.demand_forecast, term.planning_horizon]
-target_platforms: []
-source_mappings: []
+- Computed on AVAILABLE inventory, not on-hand — held and expired stock provides zero coverage.
+references:
+- term.available_inventory
+- term.consensus_demand_plan
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.inventory_lots + workspace.norvale_scm.demand_forecast
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "We often express it as days of supply. Conceptually, it tells us how long our available inventory can support expected demand. But calculation matters. You need to know which demand horizon you're using and whether you use forecast, historical consumption, or some blended demand. So if someone just asks, \"What's DOS?\" without specifying the calculation standard, that can be ambiguous."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

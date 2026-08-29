@@ -1,30 +1,27 @@
 id: rel.raised_at
 type: relationship
 label: Raised At
-definition: >-
-  A supply exception is raised at a specific distribution center. Location is part of what
-  the exception identifies, because a shortage is a SKU-location condition, not a product
-  condition.
+definition: An exception is raised against one DC.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: process
-synonyms: []
-counter_examples:
-  - A shortage at one location does not imply a shortage at another.
-entities: [supply_exception, distribution_center]
-references: [entity.supply_exception, entity.distribution_center, term.planning_grain]
-target_platforms: []
-source_mappings: []
+references:
+- entity.supply_exception
+- entity.distribution_center
 relation:
   subject: entity.supply_exception
   object: entity.distribution_center
   cardinality: many_to_one
   directed: true
-  inverse_label: Has Exceptions
+synonyms: []
+counter_examples: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "The exception identifies the SKU, location, time period, shortage quantity, and usually the likely driver."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

@@ -1,32 +1,27 @@
 id: term.allocation_policy
 type: business_term
 label: Allocation Policy
-definition: >-
-  The commercial and governance rules that determine how constrained inventory is
-  distributed across customers when supply cannot cover all demand. Strategic customers,
-  contractual obligations, patient impact, and regional priorities influence the
-  outcome. A planner recommends an allocation; the policy — and, for significant
-  shortages, an escalation and approval process — decides it.
+definition: 'How scarce supply is split across customers when constrained: line-down automotive and aerospace commitments first, then contracted OTIF customers, then distribution. Changing an allocation requires human approval.'
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
-kind: authority
-synonyms: [allocation policies, customer prioritisation policy]
+kind: decision
+synonyms:
+- customer prioritisation
+- allocation rules
 counter_examples:
-  - Not a planner's discretion — customer priority follows commercial and allocation policies, not the planner's judgement.
-  - Not a purely commercial call where quality is implicated — Quality must be involved when there are quality implications.
-  - Not something an AI agent may apply autonomously to change allocations; recommending options is in scope, executing reallocation is not.
-  - Routine decisions may stay with the planner or planning manager — the escalation path depends on impact, so policy does not mean every decision escalates.
-entities: [customer, sku, supply_exception]
-references: [rule.allocation_change_requires_approval, entity.customer, entity.supply_exception, term.mitigation_option, rule.exception_prioritization]
-target_platforms: []
+- Not first-come-first-served.
+- An agent may propose an allocation but never change one.
+references:
+- entity.customer_segment
+- rule.allocation_change_requires_approval
+- term.supply_constrained
+target_platforms:
+- databricks
+- claude
 source_mappings: []
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "The planner recommends an allocation, but for significant shortages there is usually an escalation process. Strategic customers, contractual obligations, patient impact, and regional priorities can influence allocation."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "And customer prioritization follows commercial and allocation policies."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

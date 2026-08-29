@@ -1,0 +1,23 @@
+id: entity.customer_segment
+type: entity
+label: Customer Segment
+definition: A class of customers (automotive, aerospace, industrial, distribution) carrying its own acceptance policies — most importantly the maximum date-code age it accepts at receipt.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: authority
+synonyms:
+- segment
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.customer_segments
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

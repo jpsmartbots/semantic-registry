@@ -1,28 +1,27 @@
 id: term.on_hand_inventory
 type: business_term
 label: On-Hand Inventory
-definition: >-
-  The quantity systems show as physically present at a location. On-hand inventory is a
-  physical fact, not a planning quantity: showing a quantity as on hand does not mean
-  the business can sell or distribute it.
+definition: The physical quantity of a part in a DC — every lot regardless of quality disposition or date-code age. Useful for warehouse operations, misleading for commitments.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: factual
-synonyms: [physical inventory, on hand]
+synonyms:
+- physical inventory
+- on hand
 counter_examples:
-  - Not available inventory — on-hand includes quarantined, blocked, expired and otherwise restricted stock.
-  - Treating on-hand inventory as available inventory is a named cause of distrust in an AI answer.
-entities: [sku, distribution_center, inventory_lot]
-references: [term.available_inventory, entity.inventory_lot, rule.available_inventory_excludes_restricted_stock]
-target_platforms: []
-source_mappings: []
+- 'Not a number to promise against: use available inventory for commitments.'
+references:
+- entity.inventory_lot
+- term.available_inventory
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.inventory_lots (SUM quantity_units)
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Our systems may show a certain quantity as on-hand inventory, but that doesn't automatically mean we can sell or distribute all of it."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "If it treats on-hand inventory as available inventory."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

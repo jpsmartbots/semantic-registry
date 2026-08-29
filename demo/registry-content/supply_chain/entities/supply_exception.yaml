@@ -1,27 +1,24 @@
 id: entity.supply_exception
 type: entity
 label: Supply Exception
-definition: >-
-  The record a planner creates or reviews when a future shortage is detected. It
-  identifies the SKU, the location, the time period, the shortage quantity, and
-  usually the likely driver, and is the object against which mitigation options are
-  evaluated and prioritised.
+definition: An exception raised when projected supply for a part falls below projected demand, carrying a canonical cause, severity, and revenue exposure.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: process
-synonyms: [exception, shortage exception]
-counter_examples:
-  - Not raised simply because inventory is below target inventory — being below a planning policy target is not by itself a shortage.
-  - Not every exception warrants planner attention — exceptions are prioritised by business impact so planners are not chasing every small variance.
-  - The exception records a projected shortage; it is not a record of lost revenue.
-entities: [sku, distribution_center]
-references: [entity.sku, entity.distribution_center, term.supply_constrained, term.revenue_exposure, rule.exception_prioritization]
-target_platforms: []
-source_mappings: []
+synonyms:
+- exception
+- shortage exception
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.supply_exceptions
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "The planner creates or reviews a supply exception. The exception identifies the SKU, location, time period, shortage quantity, and usually the likely driver. Then the planner evaluates mitigation options."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

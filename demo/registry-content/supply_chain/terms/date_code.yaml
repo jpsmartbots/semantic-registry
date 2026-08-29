@@ -1,0 +1,28 @@
+id: term.date_code
+type: business_term
+label: Date Code
+definition: The manufacture date marked on a lot. Solderability and customer acceptance degrade with date-code age, so each part carries a date-code life and each customer segment an acceptance limit.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: factual
+synonyms:
+- DC (marking)
+- manufacture date code
+counter_examples:
+- Not an expiry in the consumable sense — restricted lots can sometimes be re-screened or sold into segments with looser limits.
+references:
+- entity.inventory_lot
+- entity.part
+- term.date_code_age_limit
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.inventory_lots.date_code / date_code_expiry
+target_platforms:
+- databricks
+- claude
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

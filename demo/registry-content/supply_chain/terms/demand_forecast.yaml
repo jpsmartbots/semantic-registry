@@ -1,27 +1,27 @@
 id: term.demand_forecast
 type: business_term
 label: Demand Forecast
-definition: >-
-  The business's expectation of what customers are likely to need. In supply-planning
-  usage, when somebody says "demand forecast" they usually mean the latest approved
-  consensus demand plan — not the raw statistical forecast the planning system
-  generated.
+definition: Umbrella term for forward demand estimates. In planning conversations, an unqualified 'forecast' resolves to the consensus demand plan.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: temporal
-synonyms: [demand, forecast]
+synonyms:
+- demand
+- forecast
 counter_examples:
-  - Not the statistical forecast — the raw system-generated forecast is an input, not the demand forecast planners act on.
-  - Not customer orders — orders are committed demand, forecast is expected future demand; the two are looked at together but are different concepts.
-  - Not an unapproved planner adjustment — adjustments become part of the plan only once approved.
-entities: [sku, customer]
-references: [term.statistical_forecast, term.consensus_demand_plan, term.committed_demand, entity.customer_order]
-target_platforms: []
-source_mappings: []
+- Ambiguous on its own — state statistical or consensus when it matters.
+references:
+- term.statistical_forecast
+- term.consensus_demand_plan
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.demand_forecast
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "For most supply-planning decisions, when somebody says demand forecast, they usually mean the latest approved consensus demand plan, not the raw statistical forecast."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

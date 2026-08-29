@@ -1,32 +1,37 @@
 id: term.available_inventory
 type: business_term
 label: Available Inventory
-definition: >-
-  The inventory that can actually be sold or distributed, and therefore the inventory
-  used for planning. Available inventory excludes stock that is quarantined, blocked for
-  quality reasons, expired, or otherwise restricted — and stock that has not expired but
-  lacks sufficient remaining shelf life for the intended customer or market.
+definition: The inventory that can actually be shipped to a customer, and therefore the number planning and sales must use. Available inventory counts only lots whose quality status is released and whose date code is still valid — it excludes quarantined, quality-hold, blocked, and date-code-expired stock. For a specific customer, it further excludes lots older than that segment's maximum date-code age.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: factual
-synonyms: [usable inventory]
+synonyms:
+- shippable inventory
+- sellable inventory
+- usable inventory
 counter_examples:
-  - Excludes quarantined stock.
-  - Excludes stock blocked for quality reasons — it stays excluded until Quality releases it.
-  - Excludes expired stock.
-  - Excludes stock with insufficient remaining shelf life for the customer or market in question — the same stock can be available for one market and unavailable for another.
-  - Not on-hand inventory.
-entities: [sku, distribution_center, inventory_lot, quality_status]
-references: [term.on_hand_inventory, term.remaining_shelf_life, term.quality_hold, entity.inventory_lot, entity.quality_status, rule.available_inventory_excludes_restricted_stock]
-target_platforms: []
-source_mappings: []
+- 'Not on-hand inventory: the dashboard SUM of all lots is NOT available inventory.'
+- Excludes quarantined lots and lots on quality hold — they stay excluded until Quality releases them.
+- Excludes date-code-expired lots, even though they are physically in the DC.
+- A lot can be available for an industrial customer yet unavailable for an automotive customer whose max date-code age is stricter.
+references:
+- entity.inventory_lot
+- entity.quality_status
+- entity.distribution_center
+- rule.available_inventory_excludes_restricted_stock
+- rule.date_code_acceptance_by_segment
+- term.on_hand_inventory
+- term.quality_hold
+- term.date_code
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.inventory_lots (quantity_units where quality_status='released' and date_code_expiry > current_date)
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "For planning purposes we care about available inventory. Available inventory excludes stock that is quarantined, blocked for quality reasons, expired, or otherwise restricted."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "We also sometimes have inventory that technically hasn't expired yet but doesn't have enough remaining shelf life for a particular customer. That stock might be usable for one market and unusable for another."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

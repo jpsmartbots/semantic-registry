@@ -1,0 +1,24 @@
+id: rule.date_code_acceptance_by_segment
+type: business_rule
+label: Date-Code Acceptance By Segment
+definition: A lot is available FOR A GIVEN CUSTOMER only if its date-code age at ship is within the customer segment's max_date_code_age_days (and any stricter contracted limit). The same lot can be available for industrial and unavailable for automotive.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: decision
+counter_examples:
+- Never promise automotive orders against lots that only satisfy distribution limits.
+references:
+- term.date_code_age_limit
+- entity.customer_segment
+- term.available_inventory
+synonyms: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

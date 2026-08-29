@@ -1,29 +1,20 @@
 id: entity.production_order
 type: entity
 label: Production Order
-definition: >-
-  An order to manufacture a quantity of a SKU at a manufacturing site. Confirmed
-  production orders count toward available supply. Expediting a production order is
-  one of the standard mitigation options when a future shortage is detected.
+definition: A work order to build a quantity of a part at a manufacturing site.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: process
 synonyms: []
-counter_examples:
-  - Only confirmed production orders count toward available supply — unconfirmed or planned orders do not.
-  - Not a purchase order — a production order manufactures internally; a purchase order buys externally.
-  - Committing or changing a production order is an approval-gated action, not something an assistant should execute.
-entities: [sku, manufacturing_site]
-references: [entity.sku, entity.manufacturing_site, term.available_supply, rule.allocation_change_requires_approval]
-target_platforms: []
 source_mappings: []
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Available supply includes current usable inventory, confirmed production orders, and confirmed inbound supply."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "an additional production order could be expedited by four days"
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

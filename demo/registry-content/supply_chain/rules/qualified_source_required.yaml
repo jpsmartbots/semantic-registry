@@ -1,0 +1,23 @@
+id: rule.qualified_source_required
+type: business_rule
+label: Production Requires A Qualified Source
+definition: A part may only be produced at manufacturing sites qualified for it (PPAP for automotive parts). Mitigations that move production to an unqualified site are invalid until qualification completes.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: authority
+counter_examples:
+- Capacity availability at another site is not qualification.
+references:
+- term.qualified_source
+- rel.qualified_at
+synonyms: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

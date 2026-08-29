@@ -1,29 +1,20 @@
 id: entity.shipment
 type: entity
 label: Shipment
-definition: >-
-  A physical movement of goods — to a customer against an order, or between
-  locations as an inventory transfer. Shipments are one of the day-to-day objects
-  planners work with, and logistics delay on a shipment is one of the recognised
-  causes of a supply constraint.
+definition: A physical shipment fulfilling all or part of a customer order.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: process
 synonyms: []
-counter_examples:
-  - Not a customer order — the order is the requirement, the shipment is the movement that fulfils it.
-  - A shipment in transit is not available inventory at its destination until it is received and released.
-entities: [customer_order, distribution_center, sku]
-references: [entity.customer_order, entity.distribution_center, entity.sku]
-target_platforms: []
 source_mappings: []
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Product, SKU, manufacturing site, distribution center, market, customer, purchase order, production order, inventory lot, demand forecast, and shipment."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "It could be manufacturing capacity, material shortage, quality hold, supplier delay, logistics delay, or unexpected demand."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

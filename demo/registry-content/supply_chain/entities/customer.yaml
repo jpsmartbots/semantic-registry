@@ -1,29 +1,22 @@
 id: entity.customer
 type: entity
 label: Customer
-definition: >-
-  The party that places orders for SKUs and to whom a committed delivery window is
-  owed. Customers are not equal for allocation purposes: strategic status,
-  contractual obligations, patient impact, and regional priorities influence how
-  constrained inventory is allocated between them.
+definition: An OEM, Tier-1, or distributor that places orders with Norvale.
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: factual
 synonyms: []
-counter_examples:
-  - Not a market — a market is the territory; a customer is a party within it.
-  - Customer priority is not set by the planner — it follows commercial and allocation policies.
-entities: [customer_order, market]
-references: [entity.customer_order, entity.market, rule.allocation_change_requires_approval]
-target_platforms: []
-source_mappings: []
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.customer_orders
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Strategic customers, contractual obligations, patient impact, and regional priorities can influence allocation."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "And customer prioritization follows commercial and allocation policies."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

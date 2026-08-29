@@ -1,0 +1,27 @@
+id: rel.eligible_for_segment
+type: relationship
+label: Eligible For Segment
+definition: A part is only sellable into segments it is qualified and eligible for.
+domain: supply_chain
+owner: ''
+version: 0.1.0
+effective_date: '2026-08-20'
+status: draft
+kind: authority
+references:
+- entity.part
+- entity.customer_segment
+relation:
+  subject: entity.part
+  object: entity.customer_segment
+  cardinality: many_to_many
+  directed: true
+synonyms: []
+counter_examples: []
+target_platforms:
+- databricks
+- claude
+source_mappings: []
+provenance:
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt

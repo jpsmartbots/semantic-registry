@@ -1,37 +1,24 @@
 id: entity.quality_status
 type: entity
 label: Quality Status
-definition: >-
-  The quality disposition assigned to an inventory lot, which determines whether that
-  lot may count toward available inventory. Only Quality assigns and releases this
-  status; Supply Chain consumes it as a constraint.
+definition: 'The quality disposition of an inventory lot: released, quarantine, quality_hold, blocked, or date_code_expired. Only Quality may change it.'
 domain: supply_chain
-owner: ""
+owner: ''
 version: 0.1.0
-effective_date: "2026-08-25"
+effective_date: '2026-08-20'
 status: draft
 kind: authority
-synonyms: [quality disposition, inventory status]
-values:
-  - value: released
-    aliases: [available, unrestricted]
-  - value: quarantined
-    aliases: [on hold, quarantine]
-  - value: blocked
-    aliases: [quality blocked]
-  - value: expired
-counter_examples:
-  - Not a planning attribute — planners cannot set or override it.
-  - Not the same as physical existence — a blocked lot still physically exists and still shows on on-hand inventory.
-  - The listed values are the typical statuses described in the workshop, not a confirmed system-of-record code list.
-entities: [inventory_lot]
-references: [entity.inventory_lot, term.quality_hold, rule.quality_release_authority]
-target_platforms: []
-source_mappings: []
+synonyms:
+- disposition
+- lot status
+source_mappings:
+- platform: databricks
+  ref: workspace.norvale_scm.inventory_lots
+counter_examples: []
+references: []
+target_platforms:
+- databricks
+- claude
 provenance:
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Typical statuses might be released, quarantined, blocked, or expired."
-  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
-    ref: transcripts/supply-chain.txt
-    quote: "Supply Chain cannot simply override a quality hold because we need the inventory. That's an important governance rule."
+- source: Supply-chain planning workshop with Sarah Chen (Planning Director) and Mike Rossi (Supply Planning Analyst)
+  ref: transcripts/supply-chain.txt
