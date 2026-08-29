@@ -1,0 +1,32 @@
+id: entity.purchase_order
+type: entity
+label: Purchase Order
+definition: >-
+  An order placed on an external supplier to buy raw materials or components. It is one
+  of the objects planners work with every day, and it is the mechanism by which
+  externally sourced material arrives — so an open purchase order is the origin of
+  confirmed inbound supply, and expediting inbound material is a standard mitigation
+  option when a shortage is projected.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: process
+synonyms: [PO]
+counter_examples:
+  - Not a production order — a purchase order buys externally; a production order manufactures internally.
+  - Not a customer order — a purchase order is demand the business places on a supplier, not demand a customer places on the business.
+  - An unconfirmed purchase order does not count toward available supply.
+  - Expediting a purchase order is a recommendation; committing the change goes through the same approval path as other supply commitments.
+entities: [supplier, material]
+references: [entity.supplier, entity.material, entity.production_order, term.inbound_supply, term.available_supply, term.mitigation_option]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Product, SKU, manufacturing site, distribution center, market, customer, purchase order, production order, inventory lot, demand forecast, and shipment."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "And supplier. Some raw materials and components are externally sourced, so supplier constraints can affect production."

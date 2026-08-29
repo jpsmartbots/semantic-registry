@@ -1,0 +1,29 @@
+id: term.planning_horizon
+type: business_term
+label: Planning Horizon
+definition: >-
+  The forward time window over which projected supply and projected demand are compared.
+  A SKU is judged supply constrained only with respect to a stated planning horizon, and
+  proximity within that horizon drives urgency — a shortage tomorrow is more urgent than
+  the same shortage eight weeks out because there is less time to mitigate it.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: temporal
+synonyms: [horizon]
+counter_examples:
+  - Not a fixed universal window — the workshop did not state its length, and a claim about supply without a stated horizon is not answerable.
+  - Not the same as the committed service window used to judge a stockout.
+entities: [sku]
+references: [term.supply_constrained, rule.inventory_sufficiency_claim_qualifiers, rule.exception_prioritization]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "We typically say a SKU is supply constrained when projected available supply is below projected demand during the planning horizon."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "A shortage tomorrow is obviously more urgent than the same shortage eight weeks out because we have less time to mitigate it."

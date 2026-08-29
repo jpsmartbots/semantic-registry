@@ -1,0 +1,31 @@
+id: rel.has_sku
+type: relationship
+label: Has SKU
+definition: >-
+  A product is represented by one or more SKUs. Different pack sizes, markets, regulatory
+  configurations, or packaging produce different SKUs for the same product. This is the
+  edge executives implicitly traverse when they aggregate SKU performance to product.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: []
+counter_examples:
+  - Aggregating across this edge does not make a product-level answer valid for a SKU-location question.
+  - A SKU belongs to one product; it is not shared between products.
+entities: [product, sku]
+references: [entity.product, entity.sku]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.product
+  object: entity.sku
+  cardinality: one_to_many
+  directed: true
+  inverse_label: Belongs To Product
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Yes. A product can have multiple SKUs. Different pack sizes, markets, regulatory configurations, or packaging can result in different SKUs."

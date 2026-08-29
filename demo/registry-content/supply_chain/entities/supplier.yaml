@@ -1,0 +1,30 @@
+id: entity.supplier
+type: entity
+label: Supplier
+definition: >-
+  An external party that supplies raw materials or components used to manufacture
+  finished goods. Suppliers matter to supply planning because externally sourced
+  materials mean a supplier's constraint or delay becomes a production constraint —
+  supplier delay is one of the recognised causes of a supply constraint.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: [vendor]
+counter_examples:
+  - Not a manufacturing site — a supplier is external and supplies inputs; a manufacturing site is where the SKU is produced.
+  - Not a customer.
+  - Not every input has a supplier — only externally sourced raw materials and components.
+entities: [material, manufacturing_site]
+references: [entity.material, entity.manufacturing_site, term.supply_constrained]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "And supplier. Some raw materials and components are externally sourced, so supplier constraints can affect production."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "It could be manufacturing capacity, material shortage, quality hold, supplier delay, logistics delay, or unexpected demand."

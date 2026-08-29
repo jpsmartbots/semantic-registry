@@ -1,0 +1,31 @@
+id: entity.inventory_lot
+type: entity
+label: Inventory Lot
+definition: >-
+  A physically identifiable batch of a SKU held at a location, carrying its own
+  quality status and expiry/remaining shelf life. The lot is the level at which
+  stock becomes available or unavailable for planning: a lot that physically exists
+  is excluded from available inventory while it is quarantined, blocked, expired, or
+  too short-dated for the intended market.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: [lot, batch]
+counter_examples:
+  - The existence of a lot does not mean it is sellable — quality status and remaining shelf life decide that.
+  - A lot that has not expired is not automatically usable; it may lack sufficient remaining shelf life for a particular customer or market.
+  - Supply Chain cannot reclassify a lot's quality status to make it available.
+entities: [sku, distribution_center, quality_status]
+references: [entity.sku, entity.distribution_center, entity.quality_status, term.available_inventory, term.remaining_shelf_life, term.quality_hold]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "An inventory lot can be placed under a quality hold. When that happens, the quantity still exists physically, but we exclude it from available inventory until Quality releases it. So there's a relationship between an inventory lot and a quality status."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "We also sometimes have inventory that technically hasn't expired yet but doesn't have enough remaining shelf life for a particular customer."

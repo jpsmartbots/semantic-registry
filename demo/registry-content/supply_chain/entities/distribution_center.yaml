@@ -1,0 +1,30 @@
+id: entity.distribution_center
+type: entity
+label: Distribution Center
+definition: >-
+  A stocking and shipping location that holds inventory to serve customer demand.
+  The distribution center is the "location" half of the SKU-location planning
+  position, and is the unit between which inventory transfers are considered when
+  mitigating a shortage.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: [DC, warehouse]
+counter_examples:
+  - Not a market — a DC is a physical stocking location; a market is a commercial/regulatory territory.
+  - Not a manufacturing site.
+  - Inventory physically present in a DC is not automatically available inventory (it may be quality-blocked, expired, or short-dated).
+entities: [sku, inventory_lot]
+references: [entity.sku, entity.inventory_lot, term.available_inventory]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "SKU 123 at our Dallas distribution center is effectively a different planning position from SKU 123 at another distribution center."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Expedite production, transfer inventory from another distribution center, expedite inbound material, prioritize certain customer orders, or use an alternate approved manufacturing source."

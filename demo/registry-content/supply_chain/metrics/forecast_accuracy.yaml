@@ -1,0 +1,26 @@
+id: metric.forecast_accuracy
+type: metric
+label: Forecast Accuracy
+definition: >-
+  A measure of how closely demand forecast matched actual demand. Different groups
+  calculate it differently, and the grain is decisive: accuracy calculated at total
+  product-family level will naturally look better than accuracy at SKU-location level, so
+  an accuracy figure is meaningless without its grain and formula.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: [FA]
+counter_examples:
+  - Not comparable across groups — different groups use different calculations.
+  - Not comparable across grains — a product-family number is not a SKU-location number, and the aggregate flatters itself.
+  - Not a single ratified formula — the workshop stated only that formulas differ.
+entities: [sku, product, distribution_center]
+references: [term.demand_forecast, term.planning_grain]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Different groups can calculate forecast accuracy differently. At our level, the grain also matters. Accuracy calculated at total product-family level will naturally look better than accuracy at SKU-location level."

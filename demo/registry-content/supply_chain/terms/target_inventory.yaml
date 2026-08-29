@@ -1,0 +1,30 @@
+id: term.target_inventory
+type: business_term
+label: Target Inventory
+definition: >-
+  The desired inventory position for a SKU-location, derived from service-level
+  objectives, demand variability, lead time, and inventory policy. Target inventory is a
+  planning policy, not a shortage threshold — falling below it means being below policy,
+  not being in shortage.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: decision
+synonyms: [inventory target, target stock]
+counter_examples:
+  - Not safety stock — safety stock is one component of target inventory. A 10,000-unit target may contain 3,000 units of safety stock.
+  - Falling below target is not a shortage — inventory at 7,000 against a 10,000 target is below target but not necessarily short.
+  - Not a supply constraint trigger.
+entities: [sku, distribution_center]
+references: [term.safety_stock, term.supply_constrained, metric.service_level]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "It's the desired inventory position based on service-level objectives, demand variability, lead time, and inventory policy. One component is safety stock."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Say a product has a target inventory of 10,000 units. Maybe 3,000 of that is safety stock. If inventory falls to 7,000, we're below target, but we aren't necessarily in shortage."

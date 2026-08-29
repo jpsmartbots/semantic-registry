@@ -1,0 +1,30 @@
+id: rule.quality_release_authority
+type: business_rule
+label: Quality Holds Are Released Only by Quality
+definition: >-
+  Only Quality may place, change, or release the quality status of an inventory lot.
+  Supply Chain cannot override a quality hold, regardless of how badly the inventory is
+  needed to meet demand. Held stock stays out of available inventory until Quality
+  releases it. Where a mitigation option has quality implications, Quality has to be
+  involved in the decision.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: []
+counter_examples:
+  - Business need is not an override — needing the inventory does not permit releasing it.
+  - A planner, planning manager, or supply-chain leader cannot release a hold.
+  - An AI agent must never treat held stock as available, nor propose releasing it as a mitigation.
+entities: [inventory_lot, quality_status]
+references: [entity.inventory_lot, entity.quality_status, term.quality_hold, term.available_inventory]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Quality. Supply Chain cannot simply override a quality hold because we need the inventory. That's an important governance rule."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "If there are quality implications, Quality has to be involved."

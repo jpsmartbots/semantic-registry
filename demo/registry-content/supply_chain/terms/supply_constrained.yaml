@@ -1,0 +1,42 @@
+id: term.supply_constrained
+type: business_term
+label: Supply Constrained
+definition: >-
+  The condition of a SKU whose projected available supply is below projected demand
+  during the planning horizon. Planners also record the cause: manufacturing capacity,
+  material shortage, quality hold, supplier delay, logistics delay, or unexpected demand.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: risk
+synonyms: [supply constraint, constrained]
+values:
+  - value: manufacturing_capacity
+    aliases: [manufacturing capacity]
+  - value: material_shortage
+    aliases: [material shortage]
+  - value: quality_hold
+    aliases: [quality hold]
+  - value: supplier_delay
+    aliases: [supplier delay]
+  - value: logistics_delay
+    aliases: [logistics delay]
+  - value: unexpected_demand
+    aliases: [unexpected demand]
+counter_examples:
+  - Inventory dipping below target inventory is NOT a supply constraint — target inventory is a planning policy, a true supply constraint means there is a risk of not satisfying demand.
+  - Being below safety stock is not by itself a supply constraint.
+  - The listed values are the causes named in the workshop, not a confirmed system code list.
+entities: [sku, distribution_center, supplier, material]
+references: [term.available_supply, term.demand_forecast, term.target_inventory, term.planning_horizon, entity.supply_exception]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "We typically say a SKU is supply constrained when projected available supply is below projected demand during the planning horizon. But planners also look at the cause. It could be manufacturing capacity, material shortage, quality hold, supplier delay, logistics delay, or unexpected demand."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "We wouldn't necessarily label something supply constrained just because inventory dips below our target inventory. Target inventory is a planning policy. A true supply constraint means there is a risk of not satisfying demand."

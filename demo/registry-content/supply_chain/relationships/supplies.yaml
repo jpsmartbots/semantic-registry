@@ -1,0 +1,31 @@
+id: rel.supplies
+type: relationship
+label: Supplies
+definition: >-
+  A supplier provides an externally sourced raw material or component. This edge is how a
+  supplier delay or supplier constraint propagates into a production constraint on the
+  finished SKU.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: []
+counter_examples:
+  - Not every material is on this edge — only externally sourced raw materials and components.
+  - A supplier does not supply finished SKUs on this edge.
+entities: [supplier, material]
+references: [entity.supplier, entity.material, term.supply_constrained]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.supplier
+  object: entity.material
+  cardinality: many_to_many
+  directed: true
+  inverse_label: Supplied By
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "And supplier. Some raw materials and components are externally sourced, so supplier constraints can affect production."

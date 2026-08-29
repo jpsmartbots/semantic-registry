@@ -1,0 +1,31 @@
+id: rel.stored_at
+type: relationship
+label: Stored At
+definition: >-
+  An inventory lot is physically held at a distribution center. Together with rel.lot_of
+  this edge produces the SKU-location planning position, and it is the edge an inventory
+  transfer changes.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: []
+counter_examples:
+  - Being stored at a DC does not make the lot available there — quality status and shelf life still apply.
+  - Stock stored at one DC is not usable for another location's demand until transferred, and only if market eligibility permits.
+entities: [inventory_lot, distribution_center]
+references: [entity.inventory_lot, entity.distribution_center, term.planning_grain, rule.transfer_requires_market_eligibility]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.inventory_lot
+  object: entity.distribution_center
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Holds Lots
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "we could have 5,000 units sitting in the warehouse, but if they're quality-blocked, then from a customer-service perspective we're effectively stocked out."

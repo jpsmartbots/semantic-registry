@@ -1,0 +1,24 @@
+id: metric.otif
+type: metric
+label: OTIF
+definition: >-
+  On Time In Full — a delivery-performance measure some teams use for something similar to
+  service level. The workshop flagged it as a distinct metric whose calculation rules can
+  differ from the planning team's service level; the OTIF rule itself was not stated.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: [on time in full]
+counter_examples:
+  - Must not be treated as interchangeable with service level, even where the two look similar.
+  - Not defined here — this draft records that OTIF exists and differs, not how it is calculated.
+entities: [customer, sku]
+references: [metric.service_level]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Some teams may call something similar OTIF — On Time In Full. But OTIF and service level shouldn't automatically be treated as identical. They can have different calculation rules."

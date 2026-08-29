@@ -1,0 +1,30 @@
+id: rel.fulfilled_by
+type: relationship
+label: Fulfilled By
+definition: >-
+  A customer order is fulfilled by one or more shipments. Whether those shipments land
+  inside the committed delivery window is what service level measures.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: process
+synonyms: []
+counter_examples:
+  - A shipped order is not necessarily a served order — service level depends on the committed delivery window.
+  - Partial fulfilment does not mean the remainder is lost revenue.
+entities: [customer_order, shipment]
+references: [entity.customer_order, entity.shipment, metric.service_level, rule.revenue_exposure_is_not_lost_revenue]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.customer_order
+  object: entity.shipment
+  cardinality: one_to_many
+  directed: true
+  inverse_label: Fulfils Order
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "The order might be delayed, partially fulfilled, substituted, or recovered later."

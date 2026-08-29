@@ -1,0 +1,25 @@
+id: term.supply_plan
+type: business_term
+label: Supply Plan
+definition: >-
+  The plan the supply planning team generates by comparing the consensus demand plan
+  against available supply, in order to determine whether demand can be satisfied at
+  the required location and time.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: process
+synonyms: []
+counter_examples:
+  - Not the demand plan — the supply plan is the response to demand, not a statement of demand.
+  - A supply plan that is not location- and time-specific does not answer the question it exists to answer.
+entities: [sku, distribution_center]
+references: [term.consensus_demand_plan, term.available_supply, term.planning_grain]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "The supply planning team compares that demand against available supply. Available supply includes current usable inventory, confirmed production orders, and confirmed inbound supply. We then generate a supply plan. The goal is to determine whether we can satisfy demand at the required location and time."

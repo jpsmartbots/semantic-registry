@@ -1,0 +1,25 @@
+id: term.committed_demand
+type: business_term
+label: Committed Demand
+definition: >-
+  Demand represented by actual customer orders — confirmed requirements a customer has
+  placed, as opposed to expected future demand. Committed demand is looked at alongside
+  the forecast but is a separate concept from it.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: temporal
+synonyms: [order demand, confirmed demand]
+counter_examples:
+  - Not forecast demand — forecast is what customers are likely to need, committed demand is what they have actually ordered.
+  - Must not be summed with forecast without an explicit netting rule.
+entities: [customer_order, customer]
+references: [entity.customer_order, term.demand_forecast]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Orders are committed demand. Forecast is expected future demand."

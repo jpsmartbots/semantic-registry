@@ -1,0 +1,27 @@
+id: rule.exception_prioritization
+type: business_rule
+label: Supply Exceptions Are Prioritised by Business Impact
+definition: >-
+  Supply exceptions are prioritised by business impact rather than worked exhaustively,
+  so planners are not chasing every small variance. The typical factors are shortage
+  quantity, revenue exposure, customer priority, expected duration, and proximity to the
+  shortage date — a shortage tomorrow outranks the same shortage eight weeks out because
+  there is less time to mitigate it.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: []
+counter_examples:
+  - Variance size alone does not justify attention — small variances are deliberately not chased.
+  - Shortage quantity alone is not priority — an equal quantity nearer in time ranks higher.
+  - Being below target inventory is not an exception at all, so it does not enter prioritisation.
+entities: [supply_exception, sku, customer]
+references: [entity.supply_exception, term.revenue_exposure, term.target_inventory, term.planning_horizon]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "We don't want planners chasing every small variance. We prioritize exceptions based on business impact. Typical factors are shortage quantity, revenue exposure, customer priority, expected duration, and proximity to the shortage date. A shortage tomorrow is obviously more urgent than the same shortage eight weeks out because we have less time to mitigate it."

@@ -1,0 +1,27 @@
+id: term.consensus_demand_plan
+type: business_term
+label: Consensus Demand Plan
+definition: >-
+  The statistical forecast after planners have applied adjustments — for promotions,
+  market intelligence, tenders, new product launches, or expected customer changes —
+  and those adjustments have been approved. The latest approved consensus demand plan
+  is what supply planning compares against available supply.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: temporal
+synonyms: [consensus demand, consensus forecast, approved demand plan]
+counter_examples:
+  - Not the statistical forecast — the consensus plan includes approved planner adjustments.
+  - Adjustments that have been proposed but not approved are not part of the consensus demand plan.
+  - Not customer orders.
+entities: [sku]
+references: [term.statistical_forecast, term.demand_forecast, term.supply_plan]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Then planners make adjustments based on things like promotions, market intelligence, tenders, new product launches, or expected customer changes. Once those adjustments are approved, we call that the consensus demand plan."

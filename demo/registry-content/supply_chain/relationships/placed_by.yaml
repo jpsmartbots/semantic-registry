@@ -1,0 +1,29 @@
+id: rel.placed_by
+type: relationship
+label: Placed By
+definition: >-
+  A customer order is placed by a customer. This edge carries the customer priority that
+  influences how constrained inventory is allocated between competing orders.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: []
+counter_examples:
+  - The edge does not authorise prioritisation — customer prioritisation follows commercial and allocation policies, not the planner's discretion.
+entities: [customer_order, customer]
+references: [entity.customer_order, entity.customer, rule.allocation_change_requires_approval]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.customer_order
+  object: entity.customer
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Places Orders
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "An actual customer order is a confirmed requirement from a customer."

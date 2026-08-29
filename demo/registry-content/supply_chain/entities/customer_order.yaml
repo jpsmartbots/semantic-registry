@@ -1,0 +1,30 @@
+id: entity.customer_order
+type: entity
+label: Customer Order
+definition: >-
+  A confirmed requirement from a customer for a quantity of a SKU. A customer order
+  is committed demand — it is what a customer has actually asked for, as distinct
+  from the forecast, which is what the business expects customers to need. Orders
+  and forecast are looked at together but are different concepts.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: temporal
+synonyms: [order, committed demand]
+counter_examples:
+  - Not forecast — forecast is expected future demand, an order is a confirmed requirement.
+  - Customer orders are not part of the demand forecast and must not be added to it as if they were.
+  - Not a shipment — the order is the requirement, the shipment is the fulfilment.
+entities: [customer, sku, shipment]
+references: [entity.customer, entity.sku, entity.shipment, term.committed_demand, term.demand_forecast]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "And we shouldn't confuse that with actual customer orders. Orders are committed demand. Forecast is expected future demand."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "An actual customer order is a confirmed requirement from a customer. Forecast is our expectation of what customers are likely to need."

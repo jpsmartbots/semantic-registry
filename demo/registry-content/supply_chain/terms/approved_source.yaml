@@ -1,0 +1,25 @@
+id: term.approved_source
+type: business_term
+label: Approved Source
+definition: >-
+  The qualified and approved relationship that permits a manufacturing site to produce a
+  particular SKU. A SKU can have one or more approved manufacturing sites; production may
+  only be planned at a site that holds an approved source relationship for that SKU.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: authority
+synonyms: [approved manufacturing source, qualified source]
+counter_examples:
+  - Technical capability is not approval — a site able to make a SKU is not an approved source until qualified and approved.
+  - For regulated products, moving production is not a planning decision — "can't we just manufacture it somewhere else?" is often answered no.
+entities: [sku, manufacturing_site]
+references: [entity.sku, entity.manufacturing_site, rule.alternate_manufacturing_source_must_be_approved]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "A SKU can have one or more approved manufacturing sites. But not every site can manufacture every SKU. There are approved source relationships. For regulated products, switching production from one site to another isn't simply a planning decision. The alternate site needs to be qualified and approved."

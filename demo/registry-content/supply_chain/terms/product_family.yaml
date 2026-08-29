@@ -1,0 +1,31 @@
+id: term.product_family
+type: business_term
+label: Product Family
+definition: >-
+  A grouping of products above the product level, used as an aggregation for executive
+  reporting alongside country, region, and month. It is a reporting rollup, not a
+  planning position — and the level at which a metric is calculated materially changes
+  its value.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: [family]
+counter_examples:
+  - Not a planning grain — operational supply planning happens at SKU-location-week, not product family.
+  - Forecast accuracy at product-family level is not comparable to forecast accuracy at SKU-location level; the family number will naturally look better.
+  - A healthy family-level number does not mean the SKU-locations inside it are healthy — investigating an actual supply issue requires drilling to SKU, location, and time period.
+  - Not a market, country, or region — those are separate aggregation axes.
+entities: [product, sku]
+references: [entity.product, term.planning_grain, metric.forecast_accuracy, entity.sku]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Accuracy calculated at total product-family level will naturally look better than accuracy at SKU-location level."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Executive reporting may aggregate to product family, country, region, or month."

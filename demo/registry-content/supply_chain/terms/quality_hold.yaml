@@ -1,0 +1,26 @@
+id: term.quality_hold
+type: business_term
+label: Quality Hold
+definition: >-
+  A restriction placed on an inventory lot by Quality. While the hold is in force the
+  quantity still exists physically but is excluded from available inventory, until
+  Quality releases it.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: authority
+synonyms: [quality block, hold]
+counter_examples:
+  - Does not remove the stock physically — on-hand inventory is unchanged by a quality hold.
+  - Supply Chain cannot override a quality hold, however badly the inventory is needed.
+  - Not an expiry — expired stock is excluded for a different reason.
+entities: [inventory_lot, quality_status]
+references: [entity.inventory_lot, entity.quality_status, term.available_inventory, rule.quality_release_authority]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "An inventory lot can be placed under a quality hold. When that happens, the quantity still exists physically, but we exclude it from available inventory until Quality releases it."

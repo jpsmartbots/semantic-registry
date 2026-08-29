@@ -1,0 +1,30 @@
+id: rule.available_inventory_excludes_restricted_stock
+type: business_rule
+label: Available Inventory Excludes Restricted Stock
+definition: >-
+  For any planning or customer-service statement, inventory means available inventory,
+  not on-hand inventory. Stock that is quarantined, blocked for quality reasons, expired,
+  or otherwise restricted must be excluded — as must stock lacking sufficient remaining
+  shelf life for the intended customer or market. On-hand and available must never be
+  used interchangeably.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: []
+counter_examples:
+  - A system on-hand figure is not an availability answer.
+  - Physically present stock that is quality-blocked counts as unavailable — a warehouse holding 5,000 blocked units is effectively stocked out.
+  - Unexpired stock is not automatically available; it can still be too short-dated for the destination.
+entities: [inventory_lot, distribution_center, sku]
+references: [term.available_inventory, term.on_hand_inventory, term.remaining_shelf_life, term.stockout]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Available inventory excludes stock that is quarantined, blocked for quality reasons, expired, or otherwise restricted."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "If it treats on-hand inventory as available inventory."

@@ -1,0 +1,27 @@
+id: entity.manufacturing_site
+type: entity
+label: Manufacturing Site
+definition: >-
+  A plant that manufactures finished goods. A manufacturing site may produce a SKU
+  only where an approved source relationship exists between that site and that SKU.
+  For regulated products, adding or switching a site is a qualification and approval
+  matter, not a planning decision.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: [plant, site]
+counter_examples:
+  - Manufacturing sites are not interchangeable — not every site can manufacture every SKU.
+  - Not a distribution center — a manufacturing site produces goods; a DC stores and distributes them.
+  - A site that is technically capable but not qualified and approved for a SKU is not an available source.
+entities: [sku]
+references: [entity.sku, term.approved_source, rule.alternate_manufacturing_source_must_be_approved]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "A SKU can have one or more approved manufacturing sites. But not every site can manufacture every SKU. There are approved source relationships. For regulated products, switching production from one site to another isn't simply a planning decision. The alternate site needs to be qualified and approved."

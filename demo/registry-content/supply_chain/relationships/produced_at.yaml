@@ -1,0 +1,29 @@
+id: rel.produced_at
+type: relationship
+label: Produced At
+definition: >-
+  A production order is executed at a manufacturing site. The site on this edge must hold
+  an approved source relationship for the SKU being produced.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: process
+synonyms: []
+counter_examples:
+  - Cannot be redirected to any site with capacity — only to an approved source for that SKU.
+entities: [production_order, manufacturing_site]
+references: [entity.production_order, entity.manufacturing_site, rel.approved_to_manufacture, rule.alternate_manufacturing_source_must_be_approved]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.production_order
+  object: entity.manufacturing_site
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Runs Production Orders
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "For regulated products, switching production from one site to another isn't simply a planning decision. The alternate site needs to be qualified and approved."

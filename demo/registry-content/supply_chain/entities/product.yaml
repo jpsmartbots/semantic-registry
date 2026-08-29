@@ -1,0 +1,28 @@
+id: entity.product
+type: entity
+label: Product
+definition: >-
+  A commercial product concept that customers and executives recognise by name.
+  A product is the aggregation level above SKU: one product can be represented by
+  many SKUs that differ by pack size, market, regulatory configuration, or
+  packaging. Executive reporting on "product performance" aggregates across a
+  product's SKUs.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: []
+counter_examples:
+  - Not a SKU — a product is not directly plannable; operational supply planning happens at SKU-location, not product.
+  - Not a product family — product family is a higher aggregation used for executive reporting.
+  - A statement about a product ("Product X has sufficient inventory") is not answerable without naming the SKU and location.
+entities: [sku]
+references: [entity.sku]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "A product can have multiple SKUs. Different pack sizes, markets, regulatory configurations, or packaging can result in different SKUs. So when executives talk about product performance they may aggregate across SKUs, while operational planners generally work at the SKU-location level."

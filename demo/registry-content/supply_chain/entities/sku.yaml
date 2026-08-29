@@ -1,0 +1,29 @@
+id: entity.sku
+type: entity
+label: SKU
+definition: >-
+  The planning-level representation of a sellable product. The SKU is the unit at
+  which supply planning is performed, but a SKU alone is not a planning position:
+  most planning decisions are made on the combination of SKU and location, because
+  the same SKU at two different distribution centers is a different planning
+  position.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: factual
+synonyms: [stock keeping unit]
+counter_examples:
+  - A SKU on its own is not a planning position — SKU 123 at Dallas DC and SKU 123 at another DC are distinct positions.
+  - Not the same as a product — one product can have many SKUs.
+  - A SKU is not manufacturable at any site; only at its approved manufacturing sites.
+  - A SKU is not sellable in every market; market eligibility restricts where its configuration is accepted.
+entities: [product, manufacturing_site, market]
+references: [entity.product, entity.manufacturing_site, entity.market, term.planning_grain]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "A SKU is the planning-level representation of a sellable product. But SKU by itself isn't always enough. Most planning decisions are based on a combination of SKU and location. SKU 123 at our Dallas distribution center is effectively a different planning position from SKU 123 at another distribution center."

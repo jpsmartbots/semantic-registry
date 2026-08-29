@@ -1,0 +1,31 @@
+id: rel.has_quality_status
+type: relationship
+label: Has Quality Status
+definition: >-
+  An inventory lot carries a quality status assigned by Quality. This edge decides whether
+  the lot counts toward available inventory: while the status is quarantined, blocked, or
+  expired the quantity exists physically but is excluded from planning.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: authority
+synonyms: []
+counter_examples:
+  - Not set or changed by Supply Chain — only Quality assigns and releases it.
+  - Does not change the physical quantity on hand.
+entities: [inventory_lot, quality_status]
+references: [entity.inventory_lot, entity.quality_status, term.quality_hold, rule.quality_release_authority]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.inventory_lot
+  object: entity.quality_status
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Applies To Lots
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "So there's a relationship between an inventory lot and a quality status. Typical statuses might be released, quarantined, blocked, or expired."

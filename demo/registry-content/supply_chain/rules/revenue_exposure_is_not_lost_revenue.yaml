@@ -1,0 +1,29 @@
+id: rule.revenue_exposure_is_not_lost_revenue
+type: business_rule
+label: Revenue Exposure Must Not Be Reported as Lost Revenue
+definition: >-
+  Revenue exposure — estimated revenue associated with demand that may not be fulfilled —
+  must never be labelled or reported as actual lost revenue unless the business is known
+  to be genuinely lost. A shortage does not automatically lose the sale: the order may be
+  delayed, partially fulfilled, substituted, or recovered later.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: []
+counter_examples:
+  - A shortage quantity multiplied by price is exposure, not lost revenue.
+  - Delayed, partially fulfilled, substituted, or later-recovered orders are not lost business.
+  - Calling revenue exposure lost revenue is a named cause of distrust in an AI answer.
+entities: [sku, customer, supply_exception]
+references: [term.revenue_exposure, entity.supply_exception]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "So I would never label revenue exposure as actual lost revenue unless we know the business was genuinely lost."
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "If it calls revenue exposure lost revenue."

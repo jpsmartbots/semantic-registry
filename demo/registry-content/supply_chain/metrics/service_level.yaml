@@ -1,0 +1,26 @@
+id: metric.service_level
+type: metric
+label: Service Level
+definition: >-
+  The share of customer demand fulfilled within the committed delivery window. This is
+  the measure supply-chain leadership cares about most, and the objective that target
+  inventory is set against. The workshop gave the concept, not a ratified calculation —
+  the exact numerator, denominator and window must be confirmed before publishing.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: [customer service level, fill rate within window]
+counter_examples:
+  - Not automatically identical to OTIF — OTIF and service level can have different calculation rules and should not be treated as the same metric.
+  - Not a statement about inventory levels — it measures fulfilment against the committed window.
+  - Not comparable across teams without the calculation rule stated.
+entities: [customer, sku, distribution_center]
+references: [metric.otif, term.stockout, term.target_inventory]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "For our planning team, one common measure is the percentage of customer demand fulfilled within the committed delivery window. Some teams may call something similar OTIF — On Time In Full. But OTIF and service level shouldn't automatically be treated as identical. They can have different calculation rules."

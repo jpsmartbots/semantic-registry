@@ -1,0 +1,28 @@
+id: rule.inventory_sufficiency_claim_qualifiers
+type: business_rule
+label: Inventory Sufficiency Claims Require Five Qualifiers
+definition: >-
+  No statement of the form "Product X has sufficient inventory" may be made without
+  establishing all five qualifiers: (1) which location, (2) what time horizon, (3) whether
+  the figure is physical on-hand inventory or available inventory, (4) what the expected
+  demand is, and (5) whether any quality restrictions or shelf-life constraints apply.
+  Without those, the claim is misleading and should be replaced by a clarifying question.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+synonyms: []
+counter_examples:
+  - A product-level sufficiency claim with no location is not answerable.
+  - A sufficiency claim with no time horizon is not answerable.
+  - An on-hand figure presented as sufficiency is misleading.
+  - A sufficiency claim that ignores quality holds or shelf-life restrictions is misleading even when arithmetically correct.
+entities: [product, sku, distribution_center, inventory_lot]
+references: [term.available_inventory, term.on_hand_inventory, term.planning_horizon, term.demand_forecast, term.remaining_shelf_life, term.planning_grain]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "First, which location? Second, what time horizon? Third, are we talking physical on-hand inventory or available inventory? Fourth, what's the expected demand? And fifth, are there any quality restrictions or shelf-life constraints? Without those, saying \"we have enough inventory\" can be misleading."

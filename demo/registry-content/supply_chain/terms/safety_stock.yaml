@@ -1,0 +1,24 @@
+id: term.safety_stock
+type: business_term
+label: Safety Stock
+definition: >-
+  Inventory held specifically to protect against uncertainty. Safety stock is one
+  component of target inventory, not the whole of it.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: decision
+synonyms: [buffer stock]
+counter_examples:
+  - Not total target inventory — the two should not be confused.
+  - Not the shortage threshold.
+entities: [sku, distribution_center]
+references: [term.target_inventory]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Safety stock is inventory held specifically to protect against uncertainty. It shouldn't be confused with total target inventory."

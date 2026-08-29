@@ -1,0 +1,29 @@
+id: rel.orders_sku
+type: relationship
+label: Orders SKU
+definition: >-
+  A customer order requests quantities of one or more SKUs. This is the edge that turns
+  committed demand into a requirement against a SKU-location position.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: temporal
+synonyms: []
+counter_examples:
+  - Ordered quantity is committed demand, not forecast — the two must not be summed without an explicit netting rule.
+entities: [customer_order, sku]
+references: [entity.customer_order, entity.sku, term.committed_demand]
+target_platforms: []
+source_mappings: []
+relation:
+  subject: entity.customer_order
+  object: entity.sku
+  cardinality: many_to_many
+  directed: true
+  inverse_label: Ordered On
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "Orders are committed demand. Forecast is expected future demand."

@@ -1,0 +1,26 @@
+id: term.remaining_shelf_life
+type: business_term
+label: Remaining Shelf Life
+definition: >-
+  The shelf life left on an inventory lot at a point in time, judged against what a
+  particular customer or market requires. Remaining shelf life is a market-relative
+  usability test: stock that is not expired can still be unusable because it is too
+  short-dated for the intended destination.
+domain: supply_chain
+owner: ""
+version: 0.1.0
+effective_date: "2026-08-25"
+status: draft
+kind: temporal
+synonyms: [shelf life, remaining dating]
+counter_examples:
+  - Not the same as "not expired" — stock that technically hasn't expired can still fail the requirement.
+  - Not an absolute property of the lot — the same stock can be usable for one market and unusable for another.
+entities: [inventory_lot, market, customer]
+references: [entity.inventory_lot, entity.market, term.available_inventory, rule.transfer_requires_market_eligibility]
+target_platforms: []
+source_mappings: []
+provenance:
+  - source: Supply-chain semantic discovery workshop with Sarah (Supply Chain Planning Director) and Mike (Supply Chain Analyst)
+    ref: transcripts/supply-chain.txt
+    quote: "We also sometimes have inventory that technically hasn't expired yet but doesn't have enough remaining shelf life for a particular customer. That stock might be usable for one market and unusable for another."
