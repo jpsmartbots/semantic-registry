@@ -82,7 +82,7 @@ Four prompts, in order:
 1. *What does available inventory mean?*
 2. *A planner logged the cause as "resin allocation" — what's the canonical value?*  → `material_shortage`
 3. ⭐ *How many PM-840 can we ship to the automotive customer from Dallas?*  → **4,900** (follow-up if needed: *and what would a naive on-hand SUM say?* → 8,400)
-4. *Generate this week's Monday Supply Review.*  → exceptions by cause, **$3.7M exposure** (never "lost revenue"), constrained parts, draft-status flags.
+4. *Generate this week's Monday Supply Review as a PowerPoint.*  → the weekly-supply-review skill builds a 6-slide .pptx on the Desktop: **$3.7M exposure** by cause (never "lost revenue"), constrained parts, the twin-number inventory-truth slide, mitigations PENDING APPROVAL, registry version on the title.
 
 Then the receipt:
 ```bash

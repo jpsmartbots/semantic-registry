@@ -32,6 +32,14 @@ EOF
 
 cp "$KIT/transcripts/supply-chain.txt" transcripts/
 
+# demo-specific skills (weekly-supply-review PPT, etc.)
+if [ -d "$KIT/skills" ]; then
+  for sk in "$KIT/skills"/*/; do
+    mkdir -p ".claude/skills/$(basename "$sk")"
+    cp "$sk/SKILL.md" ".claude/skills/$(basename "$sk")/SKILL.md"
+  done
+fi
+
 git init -q && git add -A && git commit -qm "demo scaffold (empty registry)" && git branch -M main
 git tag demo-start
 
