@@ -40,7 +40,12 @@ demo/reset.sh start && cd ~/norvale-demo && registry ls   # empty
 claude
 ```
 > **Prompt:** Draft context objects from transcripts/supply-chain.txt into the
-> supply_chain domain — entities, terms with counter-examples, relationships.
+> supply_chain domain — entities, terms with counter-examples, AND relationship
+> objects (rel.*) connecting the entities, each with a relation: block
+> (subject/object entity ids, cardinality, directed) and a KG kind.
+
+*(If the Graph tab later shows 0 relationships, follow up in the same session:
+"Now draft the relationship objects between the entities you just created.")*
 
 While it runs, show the transcript. When done:
 ```bash
