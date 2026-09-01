@@ -19,6 +19,8 @@ export interface ServeOptions {
   /** Mount the optional read-only SQL execution tool. Off by default so the
    * context plane stays separable from database actions. */
   query?: boolean;
+  /** Local DuckDB file for the query tool (offline engine); default Databricks. */
+  db?: string;
 }
 
 export interface StartedServe {
@@ -33,7 +35,7 @@ export interface StartedServe {
 export async function startServe(opts: ServeOptions): Promise<StartedServe> {
   if (opts.mcp) {
     const holder = createHolder(opts.root);
-    await startMcpStdio(holder, { query: opts.query });
+    await startMcpStdio(holder, { query: opts.query, db: opts.db });
     return {
       mode: "mcp-stdio",
       objects: holder.current.objects.length,
@@ -41,7 +43,7 @@ export async function startServe(opts: ServeOptions): Promise<StartedServe> {
     };
   }
   const port = opts.port ?? 7000;
-  const { app, holder } = createServeApp(opts.root, { query: opts.query });
+  const { app, holder } = createServeApp(opts.root, { query: opts.query, db: opts.db });
   const server = await new Promise<Server>((resolve) => {
     const s = app.listen(port, () => resolve(s));
   });

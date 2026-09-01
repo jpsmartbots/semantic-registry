@@ -8,6 +8,8 @@ import { runQuery } from "./query.js";
 export interface McpOptions {
   /** Mount the optional read-only SQL execution tool (`--query`). */
   query?: boolean;
+  /** Local DuckDB file for the query tool (offline engine); default Databricks. */
+  db?: string;
 }
 
 const scopeShape = {
@@ -121,7 +123,7 @@ export function buildMcpServer(holder: SnapshotHolder, opts: McpOptions = {}): M
         },
       },
       async (args) => {
-        const r = await runQuery({ root: holder.current.root }, args);
+        const r = await runQuery({ root: holder.current.root, db: opts.db }, args);
         return wrap({}, r);
       },
     );

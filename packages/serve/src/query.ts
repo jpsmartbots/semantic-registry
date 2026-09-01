@@ -43,6 +43,10 @@ export function validateSql(raw: string, limit = DEFAULT_ROW_LIMIT): SqlValidati
 
 export interface QueryRunnerOptions {
   root: string;
+  /** Path to a local DuckDB file — when set, queries run fully locally (the file
+   * is attached read-only as catalog `workspace`, so warehouse-style FQNs like
+   * `workspace.veg_mgmt.threats` resolve unchanged). When unset, Databricks. */
+  db?: string;
   /** Injectable for tests. */
   client?: Pick<DatabricksClient, "execute">;
 }
@@ -78,6 +82,34 @@ function clientFromConfig(root: string): Pick<DatabricksClient, "execute"> {
   return new DatabricksClient({ host, warehouseId, token });
 }
 
+// One cached read-only DuckDB connection per db file.
+const duckConns = new Map<string, Promise<{ runAndReadAll(sql: string): Promise<{ columnNames(): string[]; getRowsJson(): unknown[][] }> }>>();
+
+function duckdbClient(dbPath: string): Pick<DatabricksClient, "execute"> {
+  if (!duckConns.has(dbPath)) {
+    duckConns.set(
+      dbPath,
+      (async () => {
+        const { DuckDBInstance } = await import("@duckdb/node-api");
+        const inst = await DuckDBInstance.create(":memory:");
+        const conn = await inst.connect();
+        await conn.runAndReadAll(`ATTACH '${dbPath.replace(/'/g, "''")}' AS workspace (READ_ONLY)`);
+        return conn;
+      })(),
+    );
+  }
+  return {
+    async execute(sql: string) {
+      const conn = await duckConns.get(dbPath)!;
+      const r = await conn.runAndReadAll(sql);
+      return {
+        columns: r.columnNames(),
+        rows: r.getRowsJson().map((row) => row.map((c) => (c === null || c === undefined ? "" : String(c)))),
+      };
+    },
+  };
+}
+
 export async function runQuery(opts: QueryRunnerOptions, input: RunQueryInput): Promise<RunQueryOutput> {
   const limit = input.limit ?? DEFAULT_ROW_LIMIT;
   const v = validateSql(input.sql, limit);
@@ -85,7 +117,7 @@ export async function runQuery(opts: QueryRunnerOptions, input: RunQueryInput): 
 
   let client: Pick<DatabricksClient, "execute">;
   try {
-    client = opts.client ?? clientFromConfig(opts.root);
+    client = opts.client ?? (opts.db ? duckdbClient(opts.db) : clientFromConfig(opts.root));
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }

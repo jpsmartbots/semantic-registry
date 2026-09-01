@@ -4,7 +4,7 @@ import { line, pc } from "../output.js";
 import type { GlobalOpts } from "../output.js";
 
 interface ServeModule {
-  startServe(opts: { root: string; port?: number; mcp?: boolean; query?: boolean }): Promise<{
+  startServe(opts: { root: string; port?: number; mcp?: boolean; query?: boolean; db?: string }): Promise<{
     mode: "http" | "mcp-stdio";
     url?: string;
     objects: number;
@@ -16,7 +16,7 @@ interface ServeModule {
  * Serve the registry to agents: deterministic semantic tools (bootstrap, define,
  * resolve_value, neighborhood, metric, search) over MCP (--mcp, stdio) or REST.
  */
-export async function cmdServe(opts: GlobalOpts & { port?: string; mcp?: boolean; query?: boolean }): Promise<void> {
+export async function cmdServe(opts: GlobalOpts & { port?: string; mcp?: boolean; query?: boolean; db?: string }): Promise<void> {
   const root = resolveRoot(opts);
   let mod: ServeModule;
   try {
@@ -32,6 +32,7 @@ export async function cmdServe(opts: GlobalOpts & { port?: string; mcp?: boolean
     port: opts.port ? Number(opts.port) : 7000,
     mcp: !!opts.mcp,
     query: !!opts.query,
+    db: opts.db,
   });
   if (started.mode === "mcp-stdio") return; // stdio is the protocol channel; startServe logged to stderr
 

@@ -25,7 +25,9 @@ const MODEL = process.env.AGENT_MODEL ?? "claude-opus-5";
 
 // ---------- registry serve lifecycle ----------
 async function startServe() {
-  const child = spawn("registry", ["serve", "--port", String(PORT), "--query", "--config", REGISTRY_DIR], {
+  const serveArgs = ["serve", "--port", String(PORT), "--query", "--config", REGISTRY_DIR];
+  if (process.env.REGISTRY_DB) serveArgs.push("--db", process.env.REGISTRY_DB.replace(/^~/, homedir()));
+  const child = spawn("registry", serveArgs, {
     stdio: ["ignore", "pipe", "pipe"],
     env: process.env,
   });

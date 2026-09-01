@@ -163,8 +163,9 @@ program
   .option("--port <n>", "HTTP port for the REST transport", "7000")
   .option("--mcp", "run as an MCP server on stdio (for `claude mcp add ... -- registry serve --mcp`)")
   .option("--query", "also mount the optional read-only SQL execution tool (off by default)")
+  .option("--db <file>", "run the query tool against a local DuckDB file instead of Databricks (attached as catalog 'workspace')")
   .action((_o: unknown, cmd: Command) =>
-    runAsync(() => cmdServe(cmd.optsWithGlobals() as GlobalOpts & { port?: string; mcp?: boolean; query?: boolean })),
+    runAsync(() => cmdServe(cmd.optsWithGlobals() as GlobalOpts & { port?: string; mcp?: boolean; query?: boolean; db?: string })),
   );
 
 program

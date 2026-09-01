@@ -12,11 +12,14 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean"
   },
   "dependencies": {
+    "@duckdb/node-api": "1.5.5-r.4",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "@smartbots/adapter-databricks": "workspace:*",
     "@smartbots/registry-core": "workspace:*",

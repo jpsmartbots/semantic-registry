@@ -9,6 +9,8 @@ export interface ServeAppOptions {
   /** Mount the optional read-only SQL execution tool (`--query`). Off by default
    * so the context plane stays separable from database actions. */
   query?: boolean;
+  /** Local DuckDB file for the query tool (offline engine); default Databricks. */
+  db?: string;
 }
 
 /** Mutable holder so /reload can hot-swap the snapshot without restarting. */
@@ -104,7 +106,7 @@ export function createServeApp(root: string, opts: ServeAppOptions = {}): { app:
           }
           if (!body.sql) return res.status(400).json({ error: "sql is required" });
           return runQuery(
-            { root },
+            { root, db: opts.db },
             { sql: String(body.sql), derived_from: body.derived_from as string[], limit: body.limit as number },
           ).then((r) => res.status(r.ok ? 200 : 400).json(tools.envelope(snap, resolvedScope, r)));
         default:
