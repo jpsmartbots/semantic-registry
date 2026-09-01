@@ -1,0 +1,11 @@
+{
+  "name": "registry-agent-example",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Standalone governed agent on the Anthropic SDK: consumes a semantic registry over registry serve's REST transport (no Claude app required)",
+  "type": "module",
+  "bin": { "registry-agent": "./agent.mjs" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.110.0"
+  }
+}
