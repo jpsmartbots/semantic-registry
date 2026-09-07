@@ -13,18 +13,30 @@
  * query tool — DATABRICKS_TOKEN (plus connection in the registry's adapters config).
  */
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";
 
 const REGISTRY_DIR = (process.env.REGISTRY_DIR ?? `${homedir()}/nm-veg-demo`).replace(/^~/, homedir());
 const PORT = Number(process.env.REGISTRY_PORT ?? 7400);
-const BASE = `http://localhost:${PORT}`;
+const BASE = process.env.REGISTRY_SERVE_URL ?? `http://localhost:${PORT}`;
 const MODEL = process.env.AGENT_MODEL ?? "claude-opus-5";
+const EFFORT = process.env.AGENT_EFFORT ?? "high";
+const EVENTS = process.env.AGENT_EVENTS === "1";
+const emit = (e) => { if (EVENTS) process.stdout.write(JSON.stringify(e) + "\n"); };
+// Optional session continuity: prior text turns as [{role, content}, ...].
+function loadHistory() {
+  try {
+    if (!process.env.AGENT_HISTORY_FILE) return [];
+    const h = JSON.parse(readFileSync(process.env.AGENT_HISTORY_FILE, "utf8"));
+    return Array.isArray(h) ? h.filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string") : [];
+  } catch { return []; }
+}
 
 // ---------- registry serve lifecycle ----------
 async function startServe() {
+  if (process.env.REGISTRY_SERVE_URL) return { kill() {} }; // reuse an external serve
   const serveArgs = ["serve", "--port", String(PORT), "--query", "--config", REGISTRY_DIR];
   if (process.env.REGISTRY_DB) serveArgs.push("--db", process.env.REGISTRY_DB.replace(/^~/, homedir()));
   const child = spawn("registry", serveArgs, {
@@ -123,14 +135,28 @@ async function main() {
         JSON.stringify(spec.result ?? spec, null, 2);
     }
 
-    const finalMessage = await client.beta.messages.toolRunner({
+    const runner = client.beta.messages.toolRunner({
       model: MODEL,
       max_tokens: 16000,
       system: SYSTEM,
       tools: TOOLS,
       max_iterations: 30,
-      messages: [{ role: "user", content: userPrompt }],
+      output_config: { effort: EFFORT },
+      messages: [...loadHistory(), { role: "user", content: userPrompt }],
     });
+
+    // Iterate so each assistant turn surfaces immediately (live activity feed).
+    let finalMessage = null;
+    for await (const message of runner) {
+      finalMessage = message;
+      for (const b of message.content) {
+        if (b.type === "tool_use") {
+          const i = b.input ?? {};
+          const detail = i.term ?? i.metric ?? i.entity ?? (i.field ? `${i.field} = ${i.value}` : null) ?? i.query ?? (i.sql ? String(i.sql).replace(/\s+/g, " ").slice(0, 90) : "");
+          emit({ type: "tool", name: b.name, detail });
+        }
+      }
+    }
 
     const text = finalMessage.content
       .filter((b) => b.type === "text")
@@ -139,6 +165,8 @@ async function main() {
     if (outFile) {
       writeFileSync(outFile, text);
       console.log(`report written: ${outFile}`);
+    } else if (EVENTS) {
+      emit({ type: "final", text });
     } else {
       console.log(text);
     }
