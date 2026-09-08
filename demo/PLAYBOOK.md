@@ -1,5 +1,9 @@
 # Norvale Components — Demo Playbook (15–20 min)
 
+> **New to this demo, or setting up a fresh laptop? Start with [RUNBOOK.md](RUNBOOK.md)** —
+> zero-assumption, copy-paste steps for setup and the run. This playbook is the
+> condensed stage version for someone who has already run it.
+
 **Story:** Norvale Components (~$2B precision-components maker — power modules,
 connectors, sensors — sold to automotive/aerospace/industrial OEMs) runs on
 Databricks. Six weeks ago sales confirmed an automotive pull-in for part
@@ -103,6 +107,7 @@ retrieval. Author meaning. Own governance."
 |---|---|
 | MCP failed / conflicting scopes | `claude mcp list`; remove stale entry (`claude mcp remove sc-demo -s local`), restart claude |
 | "execution disabled" | sc-demo registered without `--query` — re-add (see setup-registry.sh output) |
+| Any query fails / returns nothing | `demo/warehouse-up.sh` — the SQL warehouse sleeps when idle |
 | Token/warehouse errors | Re-export DATABRICKS_TOKEN; `node demo/seed.mjs` re-verifies |
 | Numbers look wrong | `node demo/seed.mjs` (idempotent re-seed) |
 | Live capture too slow | `demo/reset.sh full`, show finished objects |

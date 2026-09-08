@@ -48,7 +48,22 @@ EOF
   if [ "$R" = "8400/4900" ]; then
     ok "warehouse live: twin numbers verify (8400 naive / 4900 governed)"
   else
-    bad "warehouse check failed or numbers drifted (got '$R') — token expired? run: node demo/seed.mjs"
+    echo "  … warehouse not answering — trying to wake it"
+    if DATABRICKS_TOKEN="$TOKEN" "$(dirname "$0")/warehouse-up.sh" >/dev/null 2>&1; then
+      R=$(DATABRICKS_HOST="$HOST" DATABRICKS_WAREHOUSE_ID="$WH" DATABRICKS_TOKEN="$TOKEN" node - <<'EOF' 2>/dev/null
+const { DatabricksClient } = await import(process.env.HOME + "/Documents/code/projects/context-registry/packages/adapter-databricks/dist/index.js");
+const c = new DatabricksClient({ host: process.env.DATABRICKS_HOST, warehouseId: process.env.DATABRICKS_WAREHOUSE_ID, token: process.env.DATABRICKS_TOKEN });
+const naive = await c.execute("SELECT SUM(quantity_units) FROM workspace.norvale_scm.inventory_lots WHERE part_id='PT-840' AND dc_id='DC-DAL'");
+const gov = await c.execute("SELECT SUM(quantity_units) FROM workspace.norvale_scm.inventory_lots WHERE part_id='PT-840' AND dc_id='DC-DAL' AND quality_status='released' AND date_code_expiry > current_date()");
+console.log(naive.rows[0][0] + "/" + gov.rows[0][0]);
+EOF
+)
+    fi
+    if [ "$R" = "8400/4900" ]; then
+      ok "warehouse woken: twin numbers verify (8400 naive / 4900 governed)"
+    else
+      bad "warehouse still not answering (got '$R') — token expired, or run: node demo/seed.mjs"
+    fi
   fi
 else
   bad "no DATABRICKS_TOKEN available (export it or register sc-demo with --env)"
