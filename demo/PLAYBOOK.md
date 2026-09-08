@@ -19,6 +19,9 @@ open exposure · 62 governed objects.
 **No repos are ever created.** One local folder (`~/norvale-demo`, local git
 only), reset between runs.
 
+**Runs with no cloud account.** Data lives in `~/norvale.duckdb` (local mode);
+only step 3's warehouse scan needs a real Databricks workspace — see RUNBOOK A7.
+
 ---
 
 ## Before every demo (5 min)

@@ -69,9 +69,10 @@ cd my-org-semantics && pnpm install
 registry doctor
 ```
 
-> **Want to see the whole lifecycle live?** The [`demo/`](demo/PLAYBOOK.md) kit is a
-> rehearsable end-to-end demo — seeded Databricks schema, workshop transcript, 67
-> governed objects, reset scripts, and an act-by-act playbook.
+> **Want to see the whole lifecycle live?** The [`demo/`](demo/RUNBOOK.md) kit is a
+> rehearsable end-to-end demo that runs **fully on your laptop** (local DuckDB
+> data, no cloud account) or against a real Databricks warehouse — workshop
+> transcript, 62 governed objects, reset scripts, and a step-by-step runbook.
 
 ## Packages
 

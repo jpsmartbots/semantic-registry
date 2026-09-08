@@ -22,3 +22,4 @@ done
 rm -rf profiles dist .smartbots
 echo "~/norvale-demo reset to demo-$STATE ($(find domains -name '*.yaml' 2>/dev/null | wc -l | tr -d ' ') objects, branches pruned)"
 echo "Reminder: start 'claude' AFTER resetting — the MCP server reads the disk per session."
+echo "(Demo data at ~/norvale.duckdb is untouched; rebuild with: node demo/seed-duckdb.mjs)"

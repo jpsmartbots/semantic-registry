@@ -1,6 +1,7 @@
 #!/bin/bash
 # One-time setup of the demo registry at ~/norvale-demo (LOCAL git only — no
-# remote, no GitHub repo, nothing to collide with across repeated demos).
+# remote, no GitHub repo, nothing to collide with across repeated demos) plus the
+# local DuckDB demo database at ~/norvale.duckdb (no Databricks account needed).
 # Creates TWO git tags you jump between with reset.sh:
 #   demo-start : empty scaffold (for the live-capture acts)
 #   demo-full  : all governed objects loaded (for the govern/serve acts)
@@ -49,8 +50,12 @@ git add -A && git commit -qm "governed supply-chain semantics (Norvale Component
 git tag demo-full
 
 registry validate || true
+
+echo "==> Building the local demo database (no Databricks needed)"
+node "$KIT/seed-duckdb.mjs" "$HOME/norvale.duckdb" | tail -1
+
 echo ""
-echo "Ready: ~/norvale-demo (on demo-full, local git only)."
+echo "Ready: ~/norvale-demo (on demo-full, local git only) + ~/norvale.duckdb"
 echo "  Jump states:   demo/reset.sh start | full"
-echo "  Register MCP:  claude mcp add --scope user sc-demo --env DATABRICKS_TOKEN=<PAT> -- \\"
-echo "                   registry serve --mcp --query --config \"\$HOME/norvale-demo\""
+echo "  Register MCP (local mode, no token needed):"
+echo "    claude mcp add --scope user sc-demo -- registry serve --mcp --query --db \"\$HOME/norvale.duckdb\" --config \"\$HOME/norvale-demo\""
