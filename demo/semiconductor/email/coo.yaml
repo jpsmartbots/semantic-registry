@@ -1,0 +1,15 @@
+# Daily summary for the Chief Operating Officer.
+# A recipient chooses which governed metrics to see. What each metric means is in the registry, not here.
+id: coo
+to: Chief Operating Officer
+from: Executive Metrics
+tiles:
+  - { metric: metric.billed_revenue,   label: "Billed, quarter to date", format: money,    compare: week_start }
+  - { metric: metric.quarter_coverage, label: "Plan covered",            format: percent,  compare: previous_day }
+  - { metric: metric.gross_margin,     label: "Gross margin",            format: percent1, compare: week_start }
+  - { metric: metric.final_test_yield, label: "Final test yield",        format: percent,  compare: seven_days_ago }
+attention:                    # thresholds from rule.coverage_attention_threshold, rule.opex_against_phased_budget,
+  coverage_high_below: 0.80   # and rule.yield_reported_on_trailing_seven_days
+  opex_over: 1000000
+  site_yield_below: 0.90
+  yield_drop_points: 2

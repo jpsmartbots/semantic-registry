@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calder Ridge · Ask the business</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --line: #e7e7e7; --axis: #c2c2c2;
+    --ring: rgba(11,11,11,0.10); --wash: #f1f1f1; --accent: #1b64be; --accent-ink: #ffffff; --user: #eef4fc;
+    --billed: #1b64be; --backlog: #84b9f3; --critical: #dc3c3d; --warn-bg: #fff4ce; --warn-ink: #6b4a00; --good: #006c10;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --axis: #474747;
+      --ring: rgba(255,255,255,0.10); --wash: #242424; --accent: #519ced; --accent-ink: #0b0b0b; --user: #1d2a3a;
+      --billed: #6aabf1; --backlog: #1757ac; --critical: #dc3c3d; --warn-bg: #3a2f10; --warn-ink: #f3d98a; --good: #53c556;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --axis: #474747;
+    --ring: rgba(255,255,255,0.10); --wash: #242424; --accent: #519ced; --accent-ink: #0b0b0b; --user: #1d2a3a;
+    --billed: #6aabf1; --backlog: #1757ac; --critical: #dc3c3d; --warn-bg: #3a2f10; --warn-ink: #f3d98a; --good: #53c556;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); display: flex; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  aside { width: 276px; flex: none; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 14px; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: grid; place-items: center; letter-spacing: .5px; }
+  .brand b { display: block; line-height: 1.2; } .brand span { font-size: 13px; color: var(--ink-2); }
+  .new { border: 1px solid var(--ring); background: var(--surface); border-radius: 8px; padding: 8px 12px; text-align: left; font-weight: 600; }
+  .new:hover, .ask:hover { background: var(--wash); }
+  .label { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); padding: 0 6px; }
+  .asks { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  .ask { border: 0; background: none; text-align: left; padding: 8px 8px; border-radius: 8px; font-size: 14.5px; line-height: 1.35; }
+  .foot { margin-top: auto; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
+  .state { display: flex; gap: 8px; align-items: flex-start; color: var(--ink); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); margin-top: 6px; flex: none; }
+  .dot.draft { background: #d28e05; } .dot.off { background: var(--critical); }
+  .foot a { color: var(--accent); text-decoration: none; } .foot a:hover { text-decoration: underline; }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #thread { flex: 1; overflow-y: auto; padding: 28px 24px 12px; }
+  .col { max-width: 840px; margin: 0 auto; }
+  .hello { margin: 12vh auto 0; text-align: center; color: var(--ink-2); }
+  .hello h1 { font-size: 26px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+  .msg { margin: 0 0 22px; }
+  .msg.user { display: flex; justify-content: flex-end; }
+  .msg.user div { background: var(--user); border-radius: 14px; padding: 10px 16px; max-width: 82%; white-space: pre-wrap; }
+
+  .steps { margin-bottom: 10px; }
+  .steps > button { border: 0; background: none; padding: 4px 6px; margin-left: -6px; border-radius: 6px; color: var(--ink-2); font-size: 14.5px; display: inline-flex; align-items: center; gap: 8px; }
+  .steps > button:hover { background: var(--wash); color: var(--ink); }
+  .steps .chev { transition: transform .15s; display: inline-block; } .steps.open .chev { transform: rotate(90deg); }
+  .spin { width: 13px; height: 13px; border: 2px solid var(--axis); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .steps ol { display: none; list-style: none; margin: 8px 0 4px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 14.5px; }
+  .steps.open ol { display: block; }
+  .steps li { padding: 6px 0; border-bottom: 1px solid var(--line); } .steps li:last-child { border-bottom: 0; }
+  .steps .what { font-weight: 600; } .steps .got { color: var(--ink-2); } .steps .got.miss { color: var(--critical); }
+  .tag { font-size: 12px; font-weight: 600; border-radius: 4px; padding: 1px 6px; margin-left: 6px; background: var(--warn-bg); color: var(--warn-ink); }
+  .steps details { margin-top: 4px; } .steps summary { cursor: pointer; color: var(--accent); font-size: 13.5px; }
+  .steps pre { white-space: pre-wrap; word-break: break-word; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--wash); padding: 10px 12px; border-radius: 8px; margin: 6px 0; max-height: 300px; overflow: auto; }
+  .steps .def { margin: 6px 0 2px; } .steps .def ul { margin: 4px 0 0; padding-left: 20px; color: var(--ink-2); }
+
+  .answer { font-size: 16.5px; }
+  .answer p { margin: 0 0 12px; } .answer h1, .answer h2, .answer h3, .answer h4 { font-size: 17px; margin: 16px 0 6px; }
+  .answer ul, .answer ol { margin: 0 0 12px; padding-left: 24px; } .answer li { margin: 3px 0; }
+  .answer code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--wash); padding: 1px 5px; border-radius: 4px; }
+  .answer pre { background: var(--wash); padding: 12px; border-radius: 8px; overflow: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .answer hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+  table.grid { border-collapse: collapse; margin: 4px 0 14px; font-size: 15px; width: 100%; font-variant-numeric: tabular-nums; }
+  table.grid th, table.grid td { text-align: left; padding: 7px 20px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.grid th:last-child, table.grid td:last-child { padding-right: 0; }
+  table.grid th { color: var(--ink-2); font-weight: 500; font-size: 14px; }
+  table.grid td.num, table.grid th.num { text-align: right; white-space: nowrap; }
+  .err { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 10px 14px; }
+
+  figure.cov { margin: 4px 0 16px; padding: 16px 18px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .cov figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .cov .title { font-weight: 700; font-size: 16px; }
+  .cov .legend { display: flex; gap: 14px; font-size: 13.5px; color: var(--ink-2); }
+  .cov .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .sw.billed, .seg.billed { background: var(--billed); } .sw.backlog, .seg.backlog { background: var(--backlog); }
+  .sw.gap, .seg.gap { background: none; border: 1.5px dashed var(--critical); }
+  .cov table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15.5px; }
+  .cov th, .cov td { padding: 9px 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; }
+  .cov thead th { border-top: 0; color: var(--ink-2); font-size: 14px; padding: 4px 0; }
+  .cov .num { text-align: right; width: 76px; } .cov th[scope=row] { width: 26%; padding-right: 10px; }
+  .cov tr.worst th, .cov tr.worst td, .cov tfoot th, .cov tfoot td { font-weight: 700; }
+  .bar { display: flex; gap: 2px; height: 18px; padding-right: 18px; }
+  .seg { min-width: 2px; outline-offset: 2px; } .seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; }
+  .seg:hover, .seg:focus-visible { filter: brightness(1.12); }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 13px; padding: 5px 9px; border-radius: 6px; display: none; z-index: 5; white-space: nowrap; }
+
+  form { padding: 10px 24px 18px; }
+  .box { max-width: 840px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; background: var(--surface); border: 1px solid var(--ring); border-radius: 14px; padding: 10px 10px 10px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; color: inherit; background: none; max-height: 160px; padding: 6px 0; }
+  .go { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 8px 16px; font-weight: 600; }
+  .go:disabled { opacity: .45; cursor: default; }
+  .fine { max-width: 840px; margin: 8px auto 0; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+  @media (max-width: 760px) { aside { display: none; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="mark">CR</div><div><b>Calder Ridge</b><span>Ask the business</span></div></div>
+  <button class="new" id="new">+ New chat</button>
+  <div class="label">Try asking</div>
+  <div class="asks" id="asks"></div>
+  <div class="foot">
+    <div class="state"><span class="dot" id="dot"></span><span id="state">Checking the registry…</span></div>
+    <div id="links" hidden><a id="reg" target="_blank" rel="noopener">Open the registry</a><span id="sep"> · </span><a id="dbl" target="_blank" rel="noopener">Open the database</a></div>
+    <div>Demo data. Calder Ridge Semiconductor is fictional.</div>
+  </div>
+</aside>
+<main>
+  <div id="thread"><div class="col" id="col">
+    <div class="hello" id="hello"><h1>What would you like to know?</h1>Answers use the definitions your owners have approved, and show how each number was reached.</div>
+  </div></div>
+  <form id="form">
+    <div class="box"><textarea id="input" rows="1" placeholder="Ask about coverage, backlog, margin, yield…" autofocus></textarea><button class="go" id="go">Ask</button></div>
+    <div class="fine">Every figure is computed from a governed definition in the semantic registry. Open “Used company metrics” on any answer to see the steps.</div>
+  </form>
+</main>
+<div id="tip"></div>
+<script>
+const ASKS = [
+  "Are we covered for this quarter's revenue plan? Where is the gap?",
+  "Why is it not 102%? We have more open orders than that.",
+  "Which product family in Mobile has the gap?",
+  "Which test site has the lowest final test yield this week?",
+  "What is our gross margin this quarter, and are we over budget on operating expense?",
+  "Show late customer orders by end market.",
+  "What is our book-to-bill ratio this quarter?",
+];
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let session = null, busy = false, abort = null;
+
+// ---------------------------------------------------------------- markdown (small, and safe: everything is escaped first)
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+(?:\*[^*]+)*?)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+const isNum = (s) => /^[\s*$€£(+\-−]*[\d.,]+\s*(%|M|k|bn|pts?|points?)?\)?\**$/.test(s.replace(/\*/g, ""));
+function fmt(n) { return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); }
+
+function coverage(json) {
+  let d; try { d = JSON.parse(json); } catch (e) { return null; }
+  const rows = (d.rows || []).map((r) => ({ label: String(r.label), plan: +r.plan, billed: +r.billed, backlog: +(r.backlog_due ?? r.backlog) }))
+    .filter((r) => r.plan > 0 && isFinite(r.billed) && isFinite(r.backlog));
+  if (!rows.length) return null;
+  const by = d.by || "End market";
+  const cov = (r) => (r.billed + r.backlog) / r.plan, gap = (r) => r.plan - r.billed - r.backlog;
+  const worst = rows.reduce((a, b) => (cov(b) < cov(a) ? b : a));
+  const seg = (r, cls, name, v) => v <= 0 ? "" :
+    `<span class="seg ${cls}" style="flex:${v} 0 0" tabindex="0" role="img" aria-label="${esc(r.label)}: ${name} $${fmt(v)}M, ${Math.round(100 * v / r.plan)}% of plan" data-tip="${esc(r.label)} · ${name} $${fmt(v)}M · ${Math.round(100 * v / r.plan)}% of plan"></span>`;
+  const body = rows.map((r) => `<tr${r === worst && rows.length > 1 ? ' class="worst"' : ""}><th scope="row">${esc(r.label)}</th>
+    <td><div class="bar">${seg(r, "billed", "Billed", r.billed)}${seg(r, "backlog", "Backlog due", r.backlog)}${seg(r, "gap", "Gap", gap(r))}</div></td>
+    <td class="num">${fmt(r.plan)}</td><td class="num">${Math.round(100 * cov(r))}%</td><td class="num">${fmt(gap(r))}</td></tr>`).join("");
+  const t = rows.reduce((a, r) => ({ plan: a.plan + r.plan, billed: a.billed + r.billed, backlog: a.backlog + r.backlog }), { plan: 0, billed: 0, backlog: 0 });
+  return `<figure class="cov"><figcaption><span class="title">Coverage by ${esc(by.toLowerCase())}, $M</span>
+    <span class="legend"><span><i class="sw billed"></i>Billed</span><span><i class="sw backlog"></i>Backlog due</span><span><i class="sw gap"></i>Gap</span></span></figcaption>
+    <table><thead><tr><th>${esc(by)}</th><th>Share of plan</th><th class="num">Plan</th><th class="num">Covered</th><th class="num">Gap</th></tr></thead>
+    <tbody>${body}</tbody><tfoot><tr><th scope="row">Total</th><td></td><td class="num">${fmt(t.plan)}</td><td class="num">${Math.round(100 * (t.billed + t.backlog) / t.plan)}%</td><td class="num">${fmt(t.plan - t.billed - t.backlog)}</td></tr></tfoot></table></figure>`;
+}
+
+function markdown(src) {
+  const lines = src.replace(/\r/g, "").split("\n"), out = [];
+  let i = 0, para = [];
+  const flush = () => { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } };
+  while (i < lines.length) {
+    const line = lines[i];
+    const fence = line.match(/^\s*```\s*([\w-]*)\s*$/);
+    if (fence) {
+      flush();
+      const lang = fence[1].toLowerCase(), buf = [];
+      i++;
+      let closed = false;
+      while (i < lines.length) { if (/^\s*```\s*$/.test(lines[i])) { closed = true; i++; break; } buf.push(lines[i]); i++; }
+      if (lang === "coverage") out.push((closed && coverage(buf.join("\n"))) || (closed ? "" : '<p style="color:var(--ink-2)">Drawing the chart…</p>'));
+      else out.push("<pre>" + esc(buf.join("\n")) + "</pre>");
+      continue;
+    }
+    if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      flush();
+      const head = cells(line), rows = [];
+      i += 2;
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+      const numeric = head.map((_, c) => rows.length > 0 && rows.every((r) => !r[c] || isNum(r[c])));
+      out.push('<table class="grid"><thead><tr>' + head.map((h, c) => `<th${numeric[c] ? ' class="num"' : ""}>${inline(h)}</th>`).join("") + "</tr></thead><tbody>"
+        + rows.map((r) => "<tr>" + head.map((_, c) => `<td${numeric[c] ? ' class="num"' : ""}>${inline(r[c] || "")}</td>`).join("") + "</tr>").join("") + "</tbody></table>");
+      continue;
+    }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { flush(); out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`); i++; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flush(); out.push("<hr>"); i++; continue; }
+    const li = line.match(/^\s*([-*•]|\d+[.)])\s+(.*)$/);
+    if (li) {
+      flush();
+      const ordered = /\d/.test(li[1]), items = [];
+      while (i < lines.length) {
+        const m = lines[i].match(/^\s*([-*•]|\d+[.)])\s+(.*)$/);
+        if (m) items.push(m[2]);
+        else if (/^\s{2,}\S/.test(lines[i]) && items.length) items[items.length - 1] += " " + lines[i].trim();
+        else break;
+        i++;
+      }
+      out.push((ordered ? "<ol>" : "<ul>") + items.map((t) => "<li>" + inline(t) + "</li>").join("") + (ordered ? "</ol>" : "</ul>"));
+      continue;
+    }
+    if (!line.trim()) { flush(); i++; continue; }
+    para.push(line.trim()); i++;
+  }
+  flush();
+  return out.join("");
+}
+
+// ---------------------------------------------------------------- steps
+const sqlPretty = (s) => String(s || "").replace(/\s+/g, " ").replace(/ (FROM|WHERE|GROUP BY|ORDER BY|HAVING|UNION ALL|JOIN|LEFT JOIN) /g, "\n$1 ")
+  .replace(/, (position|gap) AS \(/g, ",\n\n$1 AS (").replace(/\) (SELECT) /g, ")\n\n$1 ");
+function stepTitle(tool, input) {
+  const q = (s) => "“" + s + "”";
+  if (tool === "define") return "Looked up " + q(input.term || "");
+  if (tool === "metric") return "Opened the metric " + q(input.metric || input.name || "");
+  if (tool === "resolve_value") return "Matched " + q(input.value || "") + " in " + (input.field || "a value set");
+  if (tool === "neighborhood") return "Found join paths from " + (input.entity || "an entity");
+  if (tool === "search") return "Searched the registry for " + q(input.query || "");
+  if (tool === "query") return "Ran the governed query";
+  if (tool === "bootstrap") return "Loaded the catalogue";
+  return "Checked the registry";
+}
+const running = { define: "Looking up", metric: "Opening the metric", resolve_value: "Matching a value", neighborhood: "Finding join paths", search: "Searching the registry", query: "Running the governed query", bootstrap: "Loading the catalogue" };
+
+function stepResult(li, e) {
+  const got = li.querySelector(".got");
+  got.textContent = " → " + (e.summary || "done");
+  if (e.ok === false) got.classList.add("miss");
+  if (e.status && e.status !== "approved") li.querySelector(".what").after(el("span", "tag", e.status));
+  const d = e.detail;
+  if (!d) return;
+  const det = el("details");
+  if (d.sql !== undefined) {
+    det.append(el("summary", null, "Show the query and its result"));
+    det.append(el("pre", null, sqlPretty(d.sql)));
+    if (d.derived_from && d.derived_from.length) det.append(el("div", "got", "Built from: " + d.derived_from.join(", ")));
+    if (d.columns && d.columns.length) {
+      const t = el("table", "grid");
+      const plain = (c) => c != null && /^-?\d+(\.\d+)?$/.test(String(c));
+      const num = d.columns.map((_, i) => d.rows.length > 0 && d.rows.every((r) => r[i] == null || plain(r[i])));
+      const show = (c, i) => c == null ? "" : num[i] && Math.abs(+c) >= 1000 ? (+c).toLocaleString("en-US", { maximumFractionDigits: 2 }) : c;
+      t.innerHTML = "<thead><tr>" + d.columns.map((c, i) => `<th${num[i] ? ' class="num"' : ""}>${esc(c)}</th>`).join("") + "</tr></thead><tbody>"
+        + d.rows.map((r) => "<tr>" + r.map((c, i) => `<td${num[i] ? ' class="num"' : ""}>${esc(show(c, i))}</td>`).join("") + "</tr>").join("") + "</tbody>";
+      det.append(t);
+      if (d.more) det.append(el("div", "got", `First ${d.rows.length} of ${d.total} rows shown.`));
+    }
+  } else {
+    det.append(el("summary", null, "Show the definition"));
+    const box = el("div", "def");
+    box.append(el("div", null, d.definition || ""));
+    if (d.excludes && d.excludes.length) { const ul = el("ul"); d.excludes.forEach((x) => ul.append(el("li", null, x))); box.append(ul); }
+    box.append(el("div", "got", d.id || ""));
+    det.append(box);
+  }
+  li.append(det);
+}
+
+// ---------------------------------------------------------------- chat
+function scrollDown() { const t = $("thread"); t.scrollTop = t.scrollHeight; }
+function setBusy(b) { busy = b; $("go").textContent = b ? "Stop" : "Ask"; $("input").disabled = b; if (!b) $("input").focus(); }
+
+async function ask(message) {
+  if (busy || !message.trim()) return;
+  $("hello")?.remove();
+  const u = el("div", "msg user"); u.append(el("div", null, message)); $("col").append(u);
+  const a = el("div", "msg bot"), steps = el("div", "steps"), toggle = el("button"), list = el("ol"), answer = el("div", "answer");
+  toggle.type = "button";
+  toggle.innerHTML = '<span class="spin"></span><span class="line">Reading the question…</span>';
+  toggle.onclick = () => steps.classList.toggle("open");
+  steps.append(toggle, list); a.append(steps, answer); $("col").append(a);
+  setBusy(true); scrollDown();
+  let text = "", count = 0, timer = null, failed = false;
+  const items = {};
+  const paint = () => { timer = null; answer.innerHTML = markdown(text); scrollDown(); };
+  const status = (s) => { const l = toggle.querySelector(".line"); if (l) l.textContent = s; };
+  abort = new AbortController();
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, session }), signal: abort.signal });
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const raw = buf.slice(0, nl); buf = buf.slice(nl + 1);
+        if (!raw.trim()) continue;
+        const e = JSON.parse(raw);
+        if (e.t === "start") { session = e.session || session; if (!e.connected) status("The registry engine is not connected."); }
+        else if (e.t === "text_start") { text = ""; }
+        else if (e.t === "delta") { text += e.text; status("Writing the answer…"); if (!timer) timer = setTimeout(paint, 60); }
+        else if (e.t === "step") {
+          text = ""; answer.innerHTML = ""; count++;
+          const li = el("li"); li.append(el("span", "what", stepTitle(e.tool, e.input)), el("span", "got", " …"));
+          items[e.id] = li; list.append(li);
+          status((running[e.tool] || "Checking the registry") + (e.tool === "define" && e.input.term ? " “" + e.input.term + "”" : "") + "…");
+          scrollDown();
+        }
+        else if (e.t === "step_result") { if (items[e.id]) stepResult(items[e.id], e); }
+        else if (e.t === "done") {
+          session = e.session || session; text = e.text || text; clearTimeout(timer); paint();
+          toggle.innerHTML = `<span class="chev">›</span><span>Used company metrics · ${count} step${count === 1 ? "" : "s"} · ${e.seconds} s</span>`;
+          if (!count) steps.remove();
+        }
+        else if (e.t === "error") { failed = true; answer.innerHTML = ""; answer.append(el("div", "err", e.message)); steps.querySelector(".spin")?.remove(); status("Stopped"); }
+      }
+    }
+  } catch (err) {
+    if (!failed) { answer.append(el("div", "err", err.name === "AbortError" ? "Stopped." : "The chat server did not respond. Is chat.sh still running?")); steps.querySelector(".spin")?.remove(); status("Stopped"); }
+  }
+  setBusy(false); refreshState(); scrollDown();
+}
+
+async function refreshState() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    const dot = $("dot");
+    dot.className = "dot" + (!s.claude || !s.warehouse ? " off" : s.drafts ? " draft" : "");
+    $("state").textContent = !s.claude ? "The claude command was not found." : !s.warehouse ? "The warehouse file is missing. Run setup.sh."
+      : s.drafts ? `${s.objects - s.drafts} approved definitions, ${s.drafts} draft: ${s.draft_labels.slice(0, 3).join(", ")}${s.drafts > 3 ? "…" : ""}`
+      : `${s.objects} approved definitions in the registry`;
+    const link = (id, url) => { $(id).hidden = !url; if (url) $(id).href = url; };
+    link("reg", s.registry_url); link("dbl", s.database_url);
+    $("sep").hidden = !(s.registry_url && s.database_url); $("links").hidden = !(s.registry_url || s.database_url);
+  } catch (e) { $("dot").className = "dot off"; $("state").textContent = "The chat server is not running."; }
+}
+
+ASKS.forEach((q) => { const b = el("button", "ask", q); b.type = "button"; b.onclick = () => ask(q); $("asks").append(b); });
+$("form").addEventListener("submit", (ev) => { ev.preventDefault(); if (busy) { abort?.abort(); return; } const v = $("input").value; $("input").value = ""; $("input").style.height = "auto"; ask(v); });
+$("input").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("form").requestSubmit(); } });
+$("input").addEventListener("input", (ev) => { ev.target.style.height = "auto"; ev.target.style.height = Math.min(160, ev.target.scrollHeight) + "px"; });
+$("new").onclick = () => { if (busy) return; session = null; $("col").innerHTML = '<div class="hello" id="hello"><h1>What would you like to know?</h1>Answers use the definitions your owners have approved, and show how each number was reached.</div>'; $("input").focus(); };
+const tip = $("tip");
+const showTip = (t, x, y) => { tip.textContent = t; tip.style.display = "block"; tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (y - 34) + "px"; };
+document.addEventListener("mousemove", (ev) => { const s = ev.target.closest?.("[data-tip]"); if (s) showTip(s.dataset.tip, ev.clientX, ev.clientY); else tip.style.display = "none"; });
+document.addEventListener("focusin", (ev) => { const s = ev.target.closest?.("[data-tip]"); if (s) { const r = s.getBoundingClientRect(); showTip(s.dataset.tip, r.left, r.top); } });
+document.addEventListener("focusout", () => { tip.style.display = "none"; });
+refreshState();
+setInterval(() => { if (!busy) refreshState(); }, 15000);
+</script>
+</body>
+</html>

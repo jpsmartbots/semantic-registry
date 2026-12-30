@@ -1,0 +1,14 @@
+# Daily summary for the Chief Financial Officer: the same definitions, a different set of metrics.
+id: cfo
+to: Chief Financial Officer
+from: Executive Metrics
+tiles:
+  - { metric: metric.billed_revenue,              label: "Billed, quarter to date",   format: money,    compare: week_start }
+  - { metric: metric.quarter_coverage,            label: "Plan covered",              format: percent,  compare: previous_day }
+  - { metric: metric.gross_margin,                label: "Gross margin",              format: percent1, compare: week_start }
+  - { metric: metric.operating_expense_vs_budget, label: "Operating expense vs budget", format: money,  better: down }
+attention:
+  coverage_high_below: 0.80
+  opex_over: 1000000
+  site_yield_below: 0.90
+  yield_drop_points: 2
