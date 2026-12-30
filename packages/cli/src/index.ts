@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { CliError, EXIT } from "./errors.js";
 import { line, pc } from "./output.js";
 import type { GlobalOpts } from "./output.js";
+import { cmdInit } from "./commands/init.js";
 import { cmdNew } from "./commands/new.js";
 import { cmdLs } from "./commands/ls.js";
 import { cmdShow } from "./commands/show.js";
@@ -13,6 +14,7 @@ import { cmdPublish } from "./commands/publish.js";
 import { cmdDoctor } from "./commands/doctor.js";
 import { cmdUi } from "./commands/ui.js";
 import { cmdServe } from "./commands/serve.js";
+import type { ServeCmdOpts } from "./commands/serve.js";
 import { cmdConnect } from "./commands/connect.js";
 import { cmdImport } from "./commands/import.js";
 import { cmdProfile } from "./commands/profile.js";
@@ -59,6 +61,16 @@ program
   .option("--dry-run", "compute and show, but change nothing")
   .option("--verbose", "verbose logging")
   .option("--config <dir>", "registry root directory (default: auto-discover)");
+
+program
+  .command("init")
+  .description("create a new registry (your org's governed meaning-layer repo)")
+  .argument("<dir>", "directory to create, e.g. acme-registry")
+  .option("--org <name>", "organization name (default: the directory name)")
+  .option("--force", "scaffold into a non-empty directory")
+  .action((dir: string, _o: unknown, cmd: Command) =>
+    run(() => cmdInit(cmd.optsWithGlobals() as GlobalOpts & { org?: string; force?: boolean }, dir)),
+  );
 
 program
   .command("new")
@@ -161,11 +173,14 @@ program
   .command("serve")
   .description("serve the registry to agents: semantic tools over MCP (--mcp) or REST")
   .option("--port <n>", "HTTP port for the REST transport", "7000")
+  .option("--host <addr>", "interface to bind (default 127.0.0.1; 0.0.0.0 exposes it on the network)")
+  .option("--token <secret>", "require `Authorization: Bearer <secret>` on REST calls (or set REGISTRY_TOKEN)")
+  .option("--no-watch", "do not auto-reload when registry files change")
   .option("--mcp", "run as an MCP server on stdio (for `claude mcp add ... -- registry serve --mcp`)")
   .option("--query", "also mount the optional read-only SQL execution tool (off by default)")
   .option("--db <file>", "run the query tool against a local DuckDB file instead of Databricks (attached as catalog 'workspace')")
   .action((_o: unknown, cmd: Command) =>
-    runAsync(() => cmdServe(cmd.optsWithGlobals() as GlobalOpts & { port?: string; mcp?: boolean; query?: boolean; db?: string })),
+    runAsync(() => cmdServe(cmd.optsWithGlobals() as ServeCmdOpts)),
   );
 
 program
@@ -191,6 +206,9 @@ program
 program.addHelpText(
   "after",
   `
+Create a registry:
+  registry init acme-registry --domain hr      scaffold a new registry folder
+
 Quick start (run inside a registry — a folder with registry.config.yaml):
   registry doctor                              check config + adapters
   registry new term active_employee --domain hr   scaffold an object (then edit its YAML)
@@ -204,7 +222,8 @@ Knowledge graph:
   registry new relationship supplies --domain supply_chain   (edit the relation: block)
 
 Agents (consumption):
-  registry serve                               semantic tools for agents over REST (port 7000)
+  registry serve                               context engine for agents over REST (127.0.0.1:7000, auto-reloads)
+  REGISTRY_TOKEN=… registry serve --host 0.0.0.0   expose on the network, bearer-token protected
   registry serve --mcp                         same tools as an MCP server on stdio
   registry serve --mcp --query                 + optional read-only SQL execution (meaning → number)
   claude mcp add semantic-registry -- registry serve --mcp   attach to Claude Code
