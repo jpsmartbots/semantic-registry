@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "./api";
+import { Icon } from "./ui";
 import type { CommitResult } from "./types";
 
 const PROTECTED = ["main", "master"];
@@ -32,13 +33,18 @@ export function ProposeDialog(props: {
   return (
     <div className="modal-backdrop" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Propose changes</h2>
+        <div className="modal-h">
+          <span className="typebox" style={{ "--c": "#2272B4" } as React.CSSProperties}><Icon.branch size={18} /></span>
+          <div><h2>Propose changes</h2><div className="muted small">Commit your edits to a branch for review.</div></div>
+          <span className="spacer" />
+          <button className="iconbtn" title="Close" onClick={props.onClose}><Icon.close size={14} /></button>
+        </div>
         {nothing ? (
-          <div className="muted">No pending registry changes. Edit an object and Save first.</div>
+          <div className="emptyline">No pending registry changes. Edit an object and save it first.</div>
         ) : (
           <>
-            <div className="muted">{props.changes.length} changed file(s):</div>
-            <ul className="vlist changelist">{props.changes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
+            <div className="mlabel">{props.changes.length} changed file{props.changes.length === 1 ? "" : "s"}</div>
+            <ul className="changelist">{props.changes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
             <label className="mfield">Branch
               <input value={branch} onChange={(e) => setBranch(e.target.value)} />
             </label>
@@ -46,20 +52,20 @@ export function ProposeDialog(props: {
             <label className="mfield">Commit message
               <input value={message} onChange={(e) => setMessage(e.target.value)} />
             </label>
-            <label className="selall">
+            <label className="check">
               <input type="checkbox" checked={push} disabled={!props.hasRemote} onChange={(e) => setPush(e.target.checked)} />
               {props.hasRemote ? " push branch to origin (then open a PR)" : " push (no git remote configured)"}
             </label>
           </>
         )}
         {result && (
-          <div className={`problem ${result.ok && result.committed ? "" : "error"}`} style={result.ok && result.committed ? { color: "var(--text)" } : undefined}>
+          <div className={`problem ${result.ok && result.committed ? "success" : "error"}`}>
             {result.error ?? (result.committed ? `Committed to ${result.branch}${result.pushed ? " · pushed" : ""}. Open a PR to merge.` : result.message ?? "nothing committed")}
           </div>
         )}
         <div className="modal-foot">
-          <button className="tab" onClick={props.onClose}>Close</button>
-          <button className="primary" disabled={busy || nothing || onProtected || !branch.trim() || !message.trim()} onClick={propose}>
+          <button className="btn" onClick={props.onClose}>Close</button>
+          <button className="btn primary" disabled={busy || nothing || onProtected || !branch.trim() || !message.trim()} onClick={propose}>
             {busy ? "Committing…" : "Commit to branch"}
           </button>
         </div>

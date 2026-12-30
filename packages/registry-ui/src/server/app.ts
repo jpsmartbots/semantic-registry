@@ -6,10 +6,11 @@ import type { Express } from "express";
 import { createRoutes } from "./routes.js";
 import type { RouteOptions } from "./routes.js";
 
-/** Locate the built web assets (packaged at dist/web, next to dist/server). */
+/** Locate the built web assets (packaged at dist/web, next to dist/server; or
+ * dist/web beside the single-file bundle of @smartbots/registry). */
 function resolveWebDir(): string | null {
   const here = dirname(fileURLToPath(import.meta.url));
-  const candidates = [join(here, "..", "web"), join(here, "..", "..", "dist", "web")];
+  const candidates = [join(here, "..", "web"), join(here, "..", "..", "dist", "web"), join(here, "web")];
   for (const c of candidates) {
     if (existsSync(join(c, "index.html"))) return c;
   }

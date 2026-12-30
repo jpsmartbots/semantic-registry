@@ -1,38 +1,104 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { ObjectView } from "./ObjectView";
 import { GraphView } from "./GraphView";
 import { NewObjectModal } from "./NewObjectModal";
 import { ProposeDialog } from "./ProposeDialog";
 import { AttemptSwitcher } from "./AttemptSwitcher";
+import { CatalogTree, domainKey, typeKey } from "./CatalogTree";
+import { Home, type HomeFilters } from "./Home";
 import { Logo } from "./Logo";
-import { LAYERS, LAYER_COLORS } from "./layers";
-import type { RegistrySnapshot, Schema } from "./types";
-
-const I = {
-  list: (
-    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-      <line x1="4" y1="6" x2="16" y2="6" /><line x1="4" y1="10" x2="16" y2="10" /><line x1="4" y1="14" x2="16" y2="14" />
-    </svg>
-  ),
-  graph: (
-    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="5" cy="6" r="2" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="15" r="2" />
-      <line x1="6.7" y1="7" x2="13.3" y2="7.2" /><line x1="5.6" y1="7.8" x2="8.2" y2="13.2" /><line x1="14" y1="8.7" x2="10" y2="13.4" />
-    </svg>
-  ),
-  branch: (
-    <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <circle cx="6" cy="5" r="2" /><circle cx="6" cy="15" r="2" /><circle cx="14" cy="7" r="2" />
-      <line x1="6" y1="7" x2="6" y2="13" /><path d="M6 11 C6 8 14 10 14 9" />
-    </svg>
-  ),
-  moon: <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13 2a8 8 0 105 14 6.5 6.5 0 01-5-14z" /></svg>,
-  sun: <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="10" cy="10" r="3.4" /><g><line x1="10" y1="2" x2="10" y2="4"/><line x1="10" y1="16" x2="10" y2="18"/><line x1="2" y1="10" x2="4" y2="10"/><line x1="16" y1="10" x2="18" y2="10"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="14.4" y1="14.4" x2="15.8" y2="15.8"/><line x1="4.2" y1="15.8" x2="5.6" y2="14.4"/><line x1="14.4" y1="5.6" x2="15.8" y2="4.2"/></g></svg>,
-};
+import { Icon, StatusPill, TypeIcon } from "./ui";
+import type { ObjectStatus, ObjectSummary, RegistrySnapshot, Schema } from "./types";
 
 function initials(org: string): string {
   return org.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "•";
+}
+
+/** Top-bar search: jump to any object by label or id. */
+function GlobalSearch(props: { objects: ObjectSummary[]; onPick: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+      if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault();
+        input.current?.focus();
+        input.current?.select();
+      }
+    };
+    const onDoc = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDoc);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDoc);
+    };
+  }, []);
+
+  const needle = q.trim().toLowerCase();
+  const results = useMemo(() => {
+    if (!needle) return [];
+    const scored = props.objects
+      .map((o) => {
+        const l = o.label.toLowerCase();
+        const i = o.id.toLowerCase();
+        const score = l === needle || i === needle ? 0 : l.startsWith(needle) ? 1 : l.includes(needle) ? 2 : i.includes(needle) ? 3 : o.owner.toLowerCase().includes(needle) ? 4 : -1;
+        return { o, score };
+      })
+      .filter((r) => r.score >= 0)
+      .sort((a, b) => a.score - b.score || a.o.label.localeCompare(b.o.label));
+    return scored.slice(0, 8).map((r) => r.o);
+  }, [props.objects, needle]);
+
+  const pick = (id: string) => {
+    props.onPick(id);
+    setOpen(false);
+    setQ("");
+    input.current?.blur();
+  };
+
+  return (
+    <div className="gsearch" ref={box}>
+      <Icon.search size={15} />
+      <input
+        ref={input}
+        value={q}
+        placeholder="Search objects by name or id"
+        aria-label="Search the registry"
+        onFocus={() => setOpen(true)}
+        onChange={(e) => { setQ(e.target.value); setOpen(true); setCursor(0); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => Math.min(c + 1, results.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
+          else if (e.key === "Enter" && results[cursor]) pick(results[cursor]!.id);
+          else if (e.key === "Escape") { setOpen(false); input.current?.blur(); }
+        }}
+      />
+      <kbd>/</kbd>
+      {open && needle && (
+        <div className="gsearch-menu">
+          {results.length === 0 && <div className="gsearch-empty">No objects match “{q}”.</div>}
+          {results.map((o, i) => (
+            <button key={o.id} className={i === cursor ? "gsearch-item on" : "gsearch-item"} onMouseEnter={() => setCursor(i)} onClick={() => pick(o.id)}>
+              <TypeIcon type={o.type} size={15} />
+              <span className="gsearch-l">{o.label}</span>
+              <code>{o.id}</code>
+              <span className="spacer" />
+              <span className="muted small">{o.domain}</span>
+              <StatusPill status={o.status} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function App() {
@@ -41,10 +107,11 @@ export function App() {
   const [changes, setChanges] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<"list" | "graph">("list");
-  const [domainFilter, setDomainFilter] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
+  const [homeFilters, setHomeFilters] = useState<HomeFilters>({ domain: "", type: "", status: "" });
   const [search, setSearch] = useState("");
   const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string> | null>(null);
+  const [treeOpen, setTreeOpen] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [showPropose, setShowPropose] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(
@@ -66,24 +133,39 @@ export function App() {
     localStorage.setItem("registry-theme", theme);
   }, [theme]);
 
+  // First load: open every domain; open the type folders too when the registry is small.
+  useEffect(() => {
+    if (!snapshot || expanded) return;
+    const keys = new Set<string>();
+    const small = snapshot.objects.length <= 24;
+    for (const d of new Set([...snapshot.config.domains, ...snapshot.objects.map((o) => o.domain)])) keys.add(domainKey(d));
+    if (small) for (const o of snapshot.objects) keys.add(typeKey(o.domain, o.type));
+    setExpanded(keys);
+  }, [snapshot, expanded]);
+
   const entityIds = useMemo(
     () => (snapshot?.objects.filter((o) => o.type === "entity").map((o) => o.id) ?? []),
     [snapshot],
   );
 
-  if (!schema || !snapshot) return <div className="empty">Loading…</div>;
+  if (!schema || !snapshot) return <div className="boot"><Logo size={36} /><span>Loading registry…</span></div>;
   const readOnly = snapshot.readOnly;
   const editable = !readOnly;
-  const errs = snapshot.problemCounts.errors;
-  const statusTitle = `${snapshot.config.org} · ${snapshot.git.branch ?? "no repo"} · ${errs ? `${errs} errors` : "valid"}`;
+  const { errors: errs, warnings: warns } = snapshot.problemCounts;
+  const org = snapshot.config.org;
 
-  const q = search.trim().toLowerCase();
-  const objects = snapshot.objects.filter(
-    (o) =>
-      (!domainFilter || o.domain === domainFilter) &&
-      (!typeFilter || o.type === typeFilter) &&
-      (!q || o.label.toLowerCase().includes(q) || o.id.toLowerCase().includes(q)),
-  );
+  const reveal = (id: string) => {
+    const o = snapshot.objects.find((x) => x.id === id);
+    if (!o) return;
+    setExpanded((s) => new Set([...(s ?? []), domainKey(o.domain), typeKey(o.domain, o.type)]));
+  };
+  /** Open an object in the catalog, expanding the tree down to it. */
+  const openInCatalog = (id: string) => {
+    setTab("list");
+    setSelectedId(id);
+    reveal(id);
+  };
+  const goHome = () => { setTab("list"); setSelectedId(null); };
 
   const toggleCheck = (id: string) =>
     setChecked((s) => {
@@ -91,10 +173,8 @@ export function App() {
       n.has(id) ? n.delete(id) : n.add(id);
       return n;
     });
-  const allChecked = objects.length > 0 && objects.every((o) => checked.has(o.id));
-  const toggleAll = () => setChecked(allChecked ? new Set() : new Set(objects.map((o) => o.id)));
 
-  async function bulkStatus(status: string) {
+  async function bulkStatus(status: ObjectStatus) {
     await api.bulkPatch([...checked], { status });
     setChecked(new Set());
     refresh();
@@ -107,123 +187,143 @@ export function App() {
     refresh();
   }
 
+  const viewer = (id: string, inGraph: boolean) => (
+    <ObjectView
+      id={id}
+      problems={snapshot.problems}
+      editable={editable}
+      statuses={schema.statuses}
+      entityIds={entityIds}
+      objects={snapshot.objects}
+      org={org}
+      onNavigate={inGraph ? setSelectedId : openInCatalog}
+      onHome={goHome}
+      onSaved={refresh}
+      onDeleted={() => { setSelectedId(null); refresh(); }}
+    />
+  );
+
   return (
-    <div className="shell">
-      <nav className="rail">
-        <div className="rail-logo" title={statusTitle}><Logo /></div>
-        <button className={tab === "list" ? "railbtn active" : "railbtn"} title="Objects" onClick={() => setTab("list")}>{I.list}</button>
-        <button className={tab === "graph" ? "railbtn active" : "railbtn"} title="Ontology graph" onClick={() => { setTab("graph"); setSelectedId(null); }}>{I.graph}</button>
-        <div className="rail-spacer" />
-        <div className={errs ? "rail-status err" : "rail-status ok"} title={statusTitle}><span className="statusdot" /></div>
-        {editable && (
-          <button className="railbtn changes" title={changes.length ? `${changes.length} pending — Propose changes` : "No pending changes"} onClick={() => setShowPropose(true)}>
-            {I.branch}
-            {changes.length > 0 && <span className="railbadge">{changes.length}</span>}
-          </button>
-        )}
-        <button className="railbtn" title="Toggle theme" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? I.moon : I.sun}</button>
-        <div className="avatar" title={statusTitle}>{initials(snapshot.config.org)}</div>
+    <div className="app">
+      <nav className="rail" aria-label="Primary">
+        <button className="rail-logo" title="Context Registry — home" onClick={goHome}><Logo size={30} /></button>
+        <button className={tab === "list" ? "navbtn active" : "navbtn"} onClick={() => setTab("list")}>
+          <Icon.catalog size={19} /><span>Catalog</span>
+        </button>
+        <button className={tab === "graph" ? "navbtn active" : "navbtn"} onClick={() => { setTab("graph"); setSelectedId(null); }}>
+          <Icon.graph size={19} /><span>Graph</span>
+        </button>
+        <div className="spacer" />
+        <button className="navbtn quiet" title={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+          {theme === "light" ? <Icon.moon size={17} /> : <Icon.sun size={17} />}
+        </button>
+        <div className="avatar" title={org}>{initials(org)}</div>
       </nav>
 
-      {tab === "graph" ? (
-        <div className="workspace">
-          <div className="main graphmain">
+      <div className="frame">
+        <header className="topbar">
+          <button className="brand" onClick={goHome} title="Catalog home">Context Registry</button>
+          <span className="topsep" />
+          <span className="orgname" title="Organisation">{org}</span>
+          <AttemptSwitcher
+            current={snapshot.git.isRepo ? snapshot.git.branch : null}
+            editable={editable}
+            onSwitched={() => { setSelectedId(null); setChecked(new Set()); refresh(); }}
+          />
+          <GlobalSearch objects={snapshot.objects} onPick={openInCatalog} />
+          <span className={errs ? "health bad" : warns ? "health warn" : "health ok"}
+                title={`${errs} validation error${errs === 1 ? "" : "s"} · ${warns} warning${warns === 1 ? "" : "s"}`}>
+            <span className="pilldot" />
+            {errs ? `${errs} error${errs === 1 ? "" : "s"}` : warns ? `Valid · ${warns} warning${warns === 1 ? "" : "s"}` : "Valid"}
+          </span>
+          {editable ? (
+            <>
+              <button className="btn" title={changes.length ? `${changes.length} pending change${changes.length === 1 ? "" : "s"}` : "No pending changes"} onClick={() => setShowPropose(true)}>
+                <Icon.branch size={14} /> Propose changes
+                {changes.length > 0 && <span className="badge">{changes.length}</span>}
+              </button>
+              <button className="btn primary" onClick={() => setShowNew(true)}><Icon.plus size={14} /> New object</button>
+            </>
+          ) : <span className="readonly-tag">Read-only</span>}
+        </header>
+
+        {tab === "graph" ? (
+          <main className="content graphpage">
             <GraphView onSelect={setSelectedId} selectedId={selectedId} />
-          </div>
-          <div className="inspector">
-            <div className="legend">
-              <div className="ilabel">KG layers</div>
-              {LAYERS.map((l) => (
-                <div className="legrow" key={l}><span className="dot" style={{ background: LAYER_COLORS[l] }} /> {l}</div>
-              ))}
-            </div>
-            {selectedId ? (
-              <>
-                <button className="tab" style={{ marginBottom: 12 }} onClick={() => setSelectedId(null)}>× close</button>
-                <ObjectView id={selectedId} problems={snapshot.problems} editable={editable} statuses={schema.statuses} entityIds={entityIds} onSaved={refresh} onDeleted={() => { setSelectedId(null); refresh(); }} />
-              </>
-            ) : (
-              <div className="muted" style={{ padding: "12px 0" }}>Click a node or edge to inspect its governed definition.</div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="workspace">
-          <div className="sidebar">
-            <div className="attemptbar">
-              <AttemptSwitcher
-                current={snapshot.git.isRepo ? snapshot.git.branch : null}
-                editable={editable}
-                onSwitched={() => { setSelectedId(null); setChecked(new Set()); refresh(); }}
-              />
-            </div>
-            <div className="filters">
-              <input className="search" value={search} placeholder="Smart search…" onChange={(e) => setSearch(e.target.value)} />
-              <div className="filterrow">
-                <select value={domainFilter} onChange={(e) => setDomainFilter(e.target.value)}>
-                  <option value="">all domains</option>
-                  {snapshot.config.domains.map((d) => <option key={d} value={d}>{d}</option>)}
-                </select>
-                <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                  <option value="">all types</option>
-                  {schema.types.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </div>
-              {editable && (
-                <div className="filterrow">
-                  <label className="selall"><input type="checkbox" checked={allChecked} onChange={toggleAll} /> select all ({objects.length})</label>
-                  <button className="tab" onClick={() => setShowNew(true)}>+ New</button>
+            {selectedId && (
+              <aside className="inspector">
+                <div className="inspector-h">
+                  <span>Inspector</span>
+                  <span className="spacer" />
+                  <button className="btn sm ghost" onClick={() => openInCatalog(selectedId)}><Icon.open size={13} /> Open in catalog</button>
+                  <button className="iconbtn" title="Close" onClick={() => setSelectedId(null)}><Icon.close size={14} /></button>
                 </div>
-              )}
-            </div>
-
-            {editable && checked.size > 0 && (
-              <div className="bulkbar">
-                <span>{checked.size} selected</span>
-                <button className="mini" onClick={() => bulkStatus("approved")}>approve</button>
-                <button className="mini" onClick={() => bulkStatus("draft")}>→ draft</button>
-                <button className="mini" onClick={() => bulkStatus("deprecated")}>deprecate</button>
-                <button className="mini danger" onClick={bulkDelete}>delete</button>
-              </div>
+                {viewer(selectedId, true)}
+              </aside>
             )}
-
-            <ul className="olist">
-              {objects.map((o) => (
-                <li key={o.id} className={o.id === selectedId ? "active" : ""} onClick={() => setSelectedId(o.id)}>
-                  {editable && (
-                    <input type="checkbox" className="rowcheck" checked={checked.has(o.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggleCheck(o.id)} />
-                  )}
-                  <div className="oinfo">
-                    <div className="olabel">{o.label}</div>
-                    <div className="oid">{o.id}</div>
-                    <div className="ometa">{o.type} · v{o.version} · {o.status}</div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="main">
-            {selectedId ? (
-              <ObjectView id={selectedId} problems={snapshot.problems} editable={editable} statuses={schema.statuses} entityIds={entityIds} onSaved={refresh} onDeleted={() => { setSelectedId(null); refresh(); }} />
+          </main>
+        ) : (
+          <main className="content catalog">
+            {treeOpen ? (
+              <CatalogTree
+                objects={snapshot.objects}
+                domains={snapshot.config.domains}
+                types={schema.types}
+                selectedId={selectedId}
+                filter={search}
+                onFilter={setSearch}
+                expanded={expanded ?? new Set()}
+                onToggle={(k) => setExpanded((s) => {
+                  const n = new Set(s ?? []);
+                  n.has(k) ? n.delete(k) : n.add(k);
+                  return n;
+                })}
+                onExpandAll={(keys) => setExpanded(new Set(keys))}
+                onSelect={setSelectedId}
+                onCollapse={() => setTreeOpen(false)}
+              />
             ) : (
-              <div className="empty">
-                {editable
-                  ? "Select an object to edit, or create a new one. Edits stay in your working tree until you Propose them."
-                  : "Select an object to view. This UI is read-only — author on the terminal with "}
-                {!editable && <code>registry</code>}
+              <div className="tree-collapsed">
+                <button className="iconbtn" title="Show catalog tree" onClick={() => setTreeOpen(true)}><Icon.panel size={15} /></button>
               </div>
             )}
-          </div>
-        </div>
-      )}
+
+            <section className="pane">
+              {selectedId ? viewer(selectedId, false) : (
+                <Home
+                  snapshot={snapshot}
+                  schema={schema}
+                  editable={editable}
+                  filters={homeFilters}
+                  onFilters={setHomeFilters}
+                  checked={checked}
+                  onToggleCheck={toggleCheck}
+                  onSetChecked={(ids) => setChecked(new Set(ids))}
+                  onBulkStatus={bulkStatus}
+                  onBulkDelete={bulkDelete}
+                  onSelect={openInCatalog}
+                  onNew={() => setShowNew(true)}
+                />
+              )}
+            </section>
+          </main>
+        )}
+      </div>
 
       {showNew && (
         <NewObjectModal
           schema={schema}
           domains={snapshot.config.domains}
           onClose={() => setShowNew(false)}
-          onCreated={(id) => { setShowNew(false); setSelectedId(id); refresh(); }}
+          onCreated={(id) => {
+            setShowNew(false);
+            setTab("list");
+            setSelectedId(id);
+            const prefix = id.split(".")[0];
+            const type = Object.keys(schema.idPrefixes).find((t) => schema.idPrefixes[t] === prefix);
+            if (type) setExpanded((s) => new Set([...(s ?? []), ...snapshot.config.domains.flatMap((d) => [domainKey(d), typeKey(d, type)])]));
+            refresh();
+          }}
         />
       )}
       {showPropose && (

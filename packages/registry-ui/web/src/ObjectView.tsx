@@ -1,42 +1,75 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import type { ContextObject, ObjectStatus, Problem, Relation, ValueEntry } from "./types";
+import { colorForKind } from "./layers";
+import { CopyButton, Icon, StatusPill, TypeChip, TypeIcon, typeMeta } from "./ui";
+import { toYaml } from "./yaml";
+import type { ContextObject, ObjectStatus, ObjectSummary, Problem, Relation, ValueEntry } from "./types";
 
-const TABS = ["Definition", "Value set", "Relations", "Metadata", "Source"] as const;
+const TABS = ["Overview", "Lineage", "Sources", "Provenance", "YAML"] as const;
 type Tab = (typeof TABS)[number];
 const CARDINALITIES = ["one_to_one", "one_to_many", "many_to_one", "many_to_many"];
 
-function Field(props: { label: string; hint?: string; children: React.ReactNode }) {
+function Section(props: { title: string; hint?: string; count?: number; icon?: React.ReactNode; tone?: string; children: React.ReactNode }) {
   return (
-    <div className="vfield">
-      <div className="vlabel">{props.label}{props.hint && <span className="muted"> — {props.hint}</span>}</div>
-      <div className="vvalue">{props.children}</div>
+    <section className={props.tone ? `section ${props.tone}` : "section"}>
+      <h3 className="section-h">
+        {props.icon}
+        <span>{props.title}</span>
+        {props.count !== undefined && <span className="count">{props.count}</span>}
+        {props.hint && <span className="section-hint">{props.hint}</span>}
+      </h3>
+      {props.children}
+    </section>
+  );
+}
+
+function Prop(props: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="prop">
+      <div className="prop-k" title={props.hint}>{props.label}</div>
+      <div className="prop-v">{props.children}</div>
     </div>
   );
 }
 
+const none = <span className="muted">None</span>;
+const dash = <span className="muted">—</span>;
+
 /** Editable chips (aliases, synonyms, platforms) — Enter/comma adds, × removes. */
-function Chips(props: { items: string[]; editable: boolean; placeholder?: string; onChange: (v: string[]) => void }) {
+function Chips(props: {
+  items: string[];
+  editable: boolean;
+  placeholder?: string;
+  mono?: boolean;
+  onChange: (v: string[]) => void;
+  onItemClick?: (v: string) => void;
+}) {
   const [draft, setDraft] = useState("");
   const add = () => {
     const v = draft.trim();
     if (v && !props.items.includes(v)) props.onChange([...props.items, v]);
     setDraft("");
   };
-  if (!props.editable && !props.items.length) return <span className="muted">(none)</span>;
+  if (!props.editable && !props.items.length) return none;
   return (
-    <div className="chips">
+    <div className={props.editable ? "chips editable" : "chips"}>
       {props.items.map((t, i) => (
-        <span className="chip" key={i}>
-          {t}
-          {props.editable && <button className="chipx" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}>×</button>}
+        <span className={props.mono ? "chip mono" : "chip"} key={i}>
+          {props.onItemClick
+            ? <button type="button" className="chiplink" onClick={() => props.onItemClick!(t)}>{t}</button>
+            : t}
+          {props.editable && (
+            <button type="button" className="chipx" title="Remove" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}>
+              <Icon.close size={10} />
+            </button>
+          )}
         </span>
       ))}
       {props.editable && (
         <input
           className="chipinput"
           value={draft}
-          placeholder={props.placeholder ?? "add…"}
+          placeholder={props.placeholder ?? "Add…"}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); }
@@ -48,22 +81,27 @@ function Chips(props: { items: string[]; editable: boolean; placeholder?: string
   );
 }
 
-/** Editable multi-line list (counter-examples). */
-function ListEditor(props: { items: string[]; editable: boolean; placeholder?: string; onChange: (v: string[]) => void }) {
+/** Counter-examples: an explicit "not this" list, editable row by row. */
+function ExcludesEditor(props: { items: string[]; editable: boolean; placeholder?: string; onChange: (v: string[]) => void }) {
   if (!props.editable) {
-    if (!props.items.length) return <span className="muted">(none)</span>;
-    return <ul className="vlist">{props.items.map((c, i) => <li key={i}>{c}</li>)}</ul>;
+    if (!props.items.length) return none;
+    return (
+      <ul className="excludes">
+        {props.items.map((c, i) => <li key={i}><span className="xmark"><Icon.ban size={14} /></span><span>{c}</span></li>)}
+      </ul>
+    );
   }
   const set = (i: number, v: string) => props.onChange(props.items.map((x, j) => (j === i ? v : x)));
   return (
-    <div className="listedit">
+    <div className="excludes edit">
       {props.items.map((c, i) => (
-        <div className="listrow" key={i}>
+        <div className="exrow" key={i}>
+          <span className="xmark"><Icon.ban size={14} /></span>
           <input value={c} placeholder={props.placeholder} onChange={(e) => set(i, e.target.value)} />
-          <button className="rowx" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}>×</button>
+          <button type="button" className="iconbtn" title="Remove" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}><Icon.close size={12} /></button>
         </div>
       ))}
-      <button className="addrow" onClick={() => props.onChange([...props.items, ""])}>+ add</button>
+      <button type="button" className="addrow" onClick={() => props.onChange([...props.items, ""])}><Icon.plus size={12} /> Add exclusion</button>
     </div>
   );
 }
@@ -71,27 +109,44 @@ function ListEditor(props: { items: string[]; editable: boolean; placeholder?: s
 function ValueSetEditor(props: { values: ValueEntry[]; editable: boolean; onChange: (v: ValueEntry[]) => void }) {
   const values = props.values;
   const set = (i: number, patch: Partial<ValueEntry>) => props.onChange(values.map((v, j) => (j === i ? { ...v, ...patch } : v)));
-  if (!values.length && !props.editable) return <div className="muted">No value set on this object.</div>;
   return (
     <div className="vset">
-      <table className="vtable">
-        <thead><tr><th>Value</th><th>Label</th><th>Aliases</th>{props.editable && <th></th>}</tr></thead>
-        <tbody>
-          {values.map((v, i) => (
-            <tr key={i}>
-              <td>{props.editable ? <input value={v.value} onChange={(e) => set(i, { value: e.target.value })} /> : <code>{v.value}</code>}</td>
-              <td>{props.editable ? <input value={v.label ?? ""} placeholder="(optional)" onChange={(e) => set(i, { label: e.target.value || undefined })} /> : (v.label || <span className="muted">—</span>)}</td>
-              <td><Chips items={v.aliases ?? []} editable={props.editable} placeholder="alias…" onChange={(a) => set(i, { aliases: a })} /></td>
-              {props.editable && <td><button className="rowx" onClick={() => props.onChange(values.filter((_, j) => j !== i))}>×</button></td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {values.length > 0 && (
+        <div className="tablewrap">
+          <table className="dtable">
+            <thead><tr><th style={{ width: "24%" }}>Value</th><th style={{ width: "26%" }}>Label</th><th>Aliases</th>{props.editable && <th style={{ width: 36 }} />}</tr></thead>
+            <tbody>
+              {values.map((v, i) => (
+                <tr key={i}>
+                  <td>{props.editable ? <input className="mono" value={v.value} onChange={(e) => set(i, { value: e.target.value })} /> : <code>{v.value}</code>}</td>
+                  <td>{props.editable ? <input value={v.label ?? ""} placeholder="Optional" onChange={(e) => set(i, { label: e.target.value || undefined })} /> : (v.label || dash)}</td>
+                  <td><Chips items={v.aliases ?? []} editable={props.editable} placeholder="Alias…" onChange={(a) => set(i, { aliases: a })} /></td>
+                  {props.editable && <td><button type="button" className="iconbtn" title="Remove value" onClick={() => props.onChange(values.filter((_, j) => j !== i))}><Icon.close size={12} /></button></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {props.editable && (
-        <button className="addrow" onClick={() => props.onChange([...values, { value: "", aliases: [] }])}>+ add value</button>
+        <button type="button" className="addrow" onClick={() => props.onChange([...values, { value: "", aliases: [] }])}><Icon.plus size={12} /> Add value</button>
       )}
     </div>
   );
+}
+
+/** Clickable reference to another registry object. */
+function ObjChip(props: { id: string; byId: Map<string, ObjectSummary>; onNavigate?: (id: string) => void }) {
+  const o = props.byId.get(props.id);
+  const body = (
+    <>
+      {o ? <TypeIcon type={o.type} size={14} /> : <span className="typeico muted"><Icon.generic size={14} /></span>}
+      <span className="objchip-l">{o?.label ?? props.id}</span>
+      <span className="objchip-id">{props.id}</span>
+    </>
+  );
+  if (!o || !props.onNavigate) return <span className="objchip static" title={o ? props.id : `${props.id} (not in this registry)`}>{body}</span>;
+  return <button type="button" className="objchip" title={`Open ${props.id}`} onClick={() => props.onNavigate!(props.id)}>{body}</button>;
 }
 
 function RelationEditor(props: { relation: Relation; editable: boolean; entityIds: string[]; onChange: (r: Relation) => void }) {
@@ -101,26 +156,41 @@ function RelationEditor(props: { relation: Relation; editable: boolean; entityId
     props.editable ? (
       <select value={val} onChange={(e) => on(e.target.value)}>
         <option value="">(choose entity)</option>
+        {val && !props.entityIds.includes(val) && <option value={val}>{val}</option>}
         {props.entityIds.map((id) => <option key={id} value={id}>{id}</option>)}
       </select>
     ) : <code>{val || "—"}</code>;
   return (
-    <div className="reledit">
-      <Field label="Subject">{idSelect(r.subject, (v) => set({ subject: v }))}</Field>
-      <Field label="Object">{idSelect(r.object, (v) => set({ object: v }))}</Field>
-      <Field label="Cardinality">
+    <div className="props grid">
+      <Prop label="Subject">{idSelect(r.subject, (v) => set({ subject: v }))}</Prop>
+      <Prop label="Object">{idSelect(r.object, (v) => set({ object: v }))}</Prop>
+      <Prop label="Cardinality">
         {props.editable ? (
           <select value={r.cardinality} onChange={(e) => set({ cardinality: e.target.value })}>
             {CARDINALITIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         ) : <code>{r.cardinality}</code>}
-      </Field>
-      <Field label="Directed">
-        {props.editable ? <input type="checkbox" checked={!!r.directed} onChange={(e) => set({ directed: e.target.checked })} /> : String(!!r.directed)}
-      </Field>
-      <Field label="Inverse label">
-        {props.editable ? <input value={r.inverse_label ?? ""} placeholder="(optional)" onChange={(e) => set({ inverse_label: e.target.value || undefined })} /> : (r.inverse_label || <span className="muted">—</span>)}
-      </Field>
+      </Prop>
+      <Prop label="Inverse label">
+        {props.editable ? <input value={r.inverse_label ?? ""} placeholder="Optional" onChange={(e) => set({ inverse_label: e.target.value || undefined })} /> : (r.inverse_label || dash)}
+      </Prop>
+      <Prop label="Directed">
+        {props.editable
+          ? <label className="check"><input type="checkbox" checked={!!r.directed} onChange={(e) => set({ directed: e.target.checked })} /> Direction matters</label>
+          : (r.directed ? "Yes" : "No")}
+      </Prop>
+    </div>
+  );
+}
+
+function CodeBlock(props: { code: string; lang?: string; title?: string }) {
+  return (
+    <div className="codeblock">
+      <div className="codeblock-h">
+        <span>{props.title ?? props.lang ?? "code"}</span>
+        <CopyButton text={props.code} label="Copy" />
+      </div>
+      <pre><code>{props.code}</code></pre>
     </div>
   );
 }
@@ -131,6 +201,11 @@ export function ObjectView(props: {
   editable: boolean;
   statuses: ObjectStatus[];
   entityIds: string[];
+  /** Summaries of every object, for labelling lineage chips. */
+  objects?: ObjectSummary[];
+  org?: string;
+  onNavigate?: (id: string) => void;
+  onHome?: () => void;
   onSaved?: () => void;
   onDeleted?: (id: string) => void;
 }) {
@@ -139,26 +214,42 @@ export function ObjectView(props: {
   const [references, setReferences] = useState<string[]>([]);
   const [referencedBy, setReferencedBy] = useState<string[]>([]);
   const [file, setFile] = useState<string>("");
-  const [tab, setTab] = useState<Tab>("Definition");
+  const [tab, setTab] = useState<Tab>("Overview");
   const [saving, setSaving] = useState(false);
   const [saveProblems, setSaveProblems] = useState<Problem[] | null>(null);
 
   useEffect(() => {
+    let live = true;
     setSaveProblems(null);
     api.object(props.id).then((r) => {
+      if (!live) return;
       setObj(r.object);
       setDraft(r.object);
-      setReferences(r.references);
-      setReferencedBy(r.referencedBy);
+      setReferences(r.references ?? []);
+      setReferencedBy(r.referencedBy ?? []);
       setFile(r.file);
     });
+    return () => { live = false; };
   }, [props.id]);
 
-  if (!draft || !obj) return <div className="empty">Loading…</div>;
+  if (!draft || !obj || obj.id !== props.id) return <div className="empty">Loading…</div>;
   const editable = props.editable;
   const set = (patch: Partial<ContextObject>) => setDraft({ ...draft, ...patch });
   const dirty = JSON.stringify(draft) !== JSON.stringify(obj);
   const mine = props.problems.filter((p) => p.objectId === obj.id);
+  const shownProblems = saveProblems ?? mine;
+  const byId = new Map((props.objects ?? []).map((o) => [o.id, o]));
+  const meta = typeMeta(obj.type);
+  const synonyms = draft.synonyms ?? [];
+  const counterExamples = draft.counter_examples ?? [];
+  const declaredRefs = draft.references ?? [];
+  const entities = draft.entities ?? [];
+  const platforms = draft.target_platforms ?? [];
+  const mappings = draft.source_mappings ?? [];
+  const provenance = draft.provenance ?? [];
+  const values = draft.values ?? [];
+  const rel = draft.relation;
+  const lineageCount = references.length + referencedBy.length;
 
   async function save() {
     if (!draft) return;
@@ -178,133 +269,238 @@ export function ObjectView(props: {
     if (res.ok) props.onDeleted?.(obj!.id);
   }
 
+  const tabCount: Partial<Record<Tab, number>> = {
+    Lineage: lineageCount,
+    Sources: mappings.length + (draft.binding ? 1 : 0),
+    Provenance: provenance.length,
+  };
+
   return (
-    <div className="viewer">
-      <div className="vhead">
-        <div>
+    <div className="detail">
+      <header className="dhead">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          {props.onHome
+            ? <button type="button" className="crumb link" onClick={props.onHome}>{props.org ?? "Registry"}</button>
+            : <span className="crumb">{props.org ?? "Registry"}</span>}
+          <Icon.chevron size={11} />
+          <span className="crumb"><Icon.domain size={13} /> {obj.domain}</span>
+          <Icon.chevron size={11} />
+          <span className="crumb">{meta.plural}</span>
+        </nav>
+
+        <div className="dtitle">
+          <TypeIcon type={obj.type} boxed size={20} />
           {editable ? (
-            <input className="titleedit" value={draft.label} onChange={(e) => set({ label: e.target.value })} />
-          ) : <h2>{obj.label}</h2>}
-          <div className="oid">{obj.id}</div>
+            <input className="titleedit" aria-label="Label" value={draft.label} onChange={(e) => set({ label: e.target.value })} />
+          ) : <h1>{obj.label}</h1>}
+          {dirty && <span className="dirtytag">Unsaved changes</span>}
         </div>
-        <div className="vmeta">{obj.type} · v{draft.version} · {draft.status}</div>
-      </div>
 
-      <div className="subtabs">
-        {TABS.map((t) => (
-          <button key={t} className={t === tab ? "subtab active" : "subtab"} onClick={() => setTab(t)}>{t}</button>
-        ))}
-      </div>
-
-      {tab === "Definition" && (
-        <>
-          <Field label="Definition">
-            {editable ? <textarea rows={4} value={draft.definition} onChange={(e) => set({ definition: e.target.value })} /> : draft.definition}
-          </Field>
-          <Field label="Counter-examples" hint="what's excluded (load-bearing)">
-            <ListEditor items={draft.counter_examples} editable={editable} placeholder="e.g. contractors are excluded" onChange={(v) => set({ counter_examples: v })} />
-          </Field>
-          <div className="vrow">
-            <Field label="Owner">
-              {editable ? <input value={draft.owner} placeholder="(unassigned)" onChange={(e) => set({ owner: e.target.value })} /> : (draft.owner || <span className="muted">(unassigned)</span>)}
-            </Field>
-            <Field label="Status">
-              {editable ? (
-                <select value={draft.status} onChange={(e) => set({ status: e.target.value as ObjectStatus })}>
-                  {props.statuses.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              ) : draft.status}
-            </Field>
-            <Field label="Effective date">
-              {editable ? <input value={draft.effective_date} onChange={(e) => set({ effective_date: e.target.value })} /> : draft.effective_date}
-            </Field>
-          </div>
-          <Field label="Synonyms"><Chips items={draft.synonyms} editable={editable} onChange={(v) => set({ synonyms: v })} /></Field>
-          <Field label="Target platforms"><Chips items={draft.target_platforms} editable={editable} onChange={(v) => set({ target_platforms: v })} /></Field>
-        </>
-      )}
-
-      {tab === "Value set" && (
-        <ValueSetEditor values={draft.values ?? []} editable={editable} onChange={(v) => set({ values: v.length ? v : undefined })} />
-      )}
-
-      {tab === "Relations" && (
-        draft.type === "relationship" ? (
-          <RelationEditor
-            relation={draft.relation ?? { subject: "", object: "", cardinality: "many_to_one" }}
-            editable={editable}
-            entityIds={props.entityIds}
-            onChange={(r) => set({ relation: r })}
-          />
-        ) : (
-          <>
-            <Field label="References" hint="object ids this depends on"><Chips items={draft.references} editable={editable} placeholder="e.g. entity.employee" onChange={(v) => set({ references: v })} /></Field>
-            <Field label="Entities" hint="bare entity names"><Chips items={draft.entities} editable={editable} onChange={(v) => set({ entities: v })} /></Field>
-            <div className="panel">
-              <h3>Dependencies (resolved)</h3>
-              <div className="affected">References: {references.length ? references.join(", ") : <span className="muted">(none)</span>}</div>
-              <div className="affected" style={{ marginTop: 6 }}>Referenced by: {referencedBy.length ? referencedBy.join(", ") : <span className="muted">(none)</span>}</div>
-            </div>
-          </>
-        )
-      )}
-
-      {tab === "Metadata" && (
-        <>
-          <div className="vrow">
-            <Field label="Id">{obj.id}</Field>
-            <Field label="Type">{obj.type}</Field>
-            <Field label="Domain">{obj.domain}</Field>
-          </div>
-          <div className="vrow">
-            <Field label="Version">
-              {editable ? (
-                <span className="verbump">
-                  <input value={draft.version} onChange={(e) => set({ version: e.target.value })} />
-                  <button className="mini" onClick={() => set({ version: bump(draft.version, "patch") })} title="patch">+patch</button>
-                  <button className="mini" onClick={() => set({ version: bump(draft.version, "minor") })} title="minor">+minor</button>
-                  <button className="mini" onClick={() => set({ version: bump(draft.version, "major") })} title="major (breaking)">+major</button>
-                </span>
-              ) : draft.version}
-            </Field>
-            <Field label="Kind" hint="KG layer">
-              {editable ? <input value={draft.kind ?? ""} placeholder="(none)" onChange={(e) => set({ kind: e.target.value || undefined })} /> : (draft.kind || <span className="muted">—</span>)}
-            </Field>
-          </div>
-          {draft.provenance && draft.provenance.length > 0 && (
-            <Field label="Provenance">
-              <ul className="vlist">{draft.provenance.map((p, i) => <li key={i}>{p.source}{p.ref ? ` (${p.ref})` : ""}</li>)}</ul>
-            </Field>
+        <div className="dmeta">
+          <span className="idtag"><code>{obj.id}</code><CopyButton text={obj.id} title="Copy id" /></span>
+          <TypeChip type={obj.type} />
+          <StatusPill status={draft.status} />
+          <span className="metaitem"><span className="k">Version</span> <code>v{draft.version}</code></span>
+          <span className="metaitem"><span className="k">Owner</span> {draft.owner || <span className="muted">Unassigned</span>}</span>
+          {draft.kind && (
+            <span className="metaitem"><span className="k">Layer</span> <span className="dot" style={{ background: colorForKind(draft.kind) }} /> {draft.kind}</span>
           )}
-        </>
-      )}
+        </div>
 
-      {tab === "Source" && (
-        <>
-          <div className="muted" style={{ marginBottom: 6 }}>Preview of the object that will be serialized to <code>{file}</code>.</div>
-          <pre className="yaml">{JSON.stringify(draft, null, 2)}</pre>
-        </>
-      )}
-
-      {(mine.length > 0 || (saveProblems && saveProblems.length > 0)) && (
-        <div className="panel">
-          <h3>Validation</h3>
-          {(saveProblems ?? mine).map((p, i) => (
-            <div className={`problem ${p.severity}`} key={i}>{p.code}: {p.message}</div>
+        <div className="tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "tabbtn active" : "tabbtn"} onClick={() => setTab(t)}>
+              {t}{tabCount[t] ? <span className="count">{tabCount[t]}</span> : null}
+            </button>
           ))}
         </div>
-      )}
+      </header>
+
+      <div className="dbody">
+        {shownProblems.length > 0 && (
+          <div className="problems">
+            <div className="problems-h"><Icon.warn size={14} /> Validation</div>
+            {shownProblems.map((p, i) => (
+              <div className={`problem ${p.severity}`} key={i}><code>{p.code}</code> {p.message}</div>
+            ))}
+          </div>
+        )}
+
+        {tab === "Overview" && (
+          <div className="overview">
+            <div className="ov-main">
+              <Section title="Definition">
+                {editable
+                  ? <textarea rows={5} value={draft.definition} onChange={(e) => set({ definition: e.target.value })} />
+                  : <p className="definition">{draft.definition || none}</p>}
+              </Section>
+
+              <Section title="Excludes / not this" hint="Counter-examples that draw the boundary of the meaning" count={counterExamples.length} tone="excl">
+                <ExcludesEditor items={counterExamples} editable={editable} placeholder="e.g. contractors are excluded" onChange={(v) => set({ counter_examples: v })} />
+              </Section>
+
+              <Section title="Synonyms" count={synonyms.length}>
+                <Chips items={synonyms} editable={editable} placeholder="Add synonym…" onChange={(v) => set({ synonyms: v })} />
+              </Section>
+
+              {(values.length > 0 || editable) && (
+                <Section title="Value set" hint="Allowed values and the aliases that resolve to them" count={values.length}>
+                  <ValueSetEditor values={values} editable={editable} onChange={(v) => set({ values: v.length ? v : undefined })} />
+                </Section>
+              )}
+            </div>
+
+            <aside className="ov-side">
+              <div className="card">
+                <div className="card-h">Details</div>
+                <div className="props">
+                  <Prop label="Owner">
+                    {editable ? <input value={draft.owner} placeholder="Unassigned" onChange={(e) => set({ owner: e.target.value })} /> : (draft.owner || <span className="muted">Unassigned</span>)}
+                  </Prop>
+                  <Prop label="Status">
+                    {editable ? (
+                      <select value={draft.status} onChange={(e) => set({ status: e.target.value as ObjectStatus })}>
+                        {props.statuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    ) : <StatusPill status={draft.status} />}
+                  </Prop>
+                  <Prop label="Version">
+                    {editable ? (
+                      <div className="verbump">
+                        <input className="mono" value={draft.version} onChange={(e) => set({ version: e.target.value })} />
+                        <div className="seg">
+                          <button type="button" onClick={() => set({ version: bump(draft.version, "patch") })} title="Bump patch">+patch</button>
+                          <button type="button" onClick={() => set({ version: bump(draft.version, "minor") })} title="Bump minor">+minor</button>
+                          <button type="button" onClick={() => set({ version: bump(draft.version, "major") })} title="Bump major (breaking)">+major</button>
+                        </div>
+                      </div>
+                    ) : <code>{draft.version}</code>}
+                  </Prop>
+                  <Prop label="Effective date">
+                    {editable ? <input value={draft.effective_date} onChange={(e) => set({ effective_date: e.target.value })} /> : draft.effective_date}
+                  </Prop>
+                  <Prop label="Kind" hint="Knowledge-graph layer">
+                    {editable ? <input value={draft.kind ?? ""} placeholder="None" onChange={(e) => set({ kind: e.target.value || undefined })} /> : (draft.kind || dash)}
+                  </Prop>
+                  <Prop label="Target platforms">
+                    <Chips items={platforms} editable={editable} placeholder="Add platform…" onChange={(v) => set({ target_platforms: v })} />
+                  </Prop>
+                  <Prop label="Domain"><span>{obj.domain}</span></Prop>
+                  <Prop label="Type"><span>{meta.label}</span></Prop>
+                  <Prop label="File"><code className="wrap">{file}</code></Prop>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {tab === "Lineage" && (
+          <div className="stack">
+            {obj.type === "relationship" && (
+              <Section title="Relation" hint="Subject → object">
+                <div className="relflow">
+                  {rel?.subject ? <ObjChip id={rel.subject} byId={byId} onNavigate={props.onNavigate} /> : <span className="objchip static muted">No subject</span>}
+                  <span className="relarrow">
+                    <span className="relpred">{draft.label}</span>
+                    <span className="relline" />
+                    <span className="relcard">{(rel?.cardinality ?? "many_to_one").replace(/_/g, " ")}</span>
+                  </span>
+                  {rel?.object ? <ObjChip id={rel.object} byId={byId} onNavigate={props.onNavigate} /> : <span className="objchip static muted">No object</span>}
+                </div>
+                <RelationEditor
+                  relation={rel ?? { subject: "", object: "", cardinality: "many_to_one" }}
+                  editable={editable}
+                  entityIds={props.entityIds}
+                  onChange={(r) => set({ relation: r })}
+                />
+              </Section>
+            )}
+
+            <div className="lineage">
+              <div className="lin-col">
+                <div className="lin-h">Referenced by <span className="count">{referencedBy.length}</span></div>
+                {referencedBy.length ? referencedBy.map((id) => <ObjChip key={id} id={id} byId={byId} onNavigate={props.onNavigate} />) : <div className="lin-empty">Nothing depends on this yet</div>}
+              </div>
+              <div className="lin-mid">
+                <span className="lin-arrow"><Icon.arrow size={16} /></span>
+                <div className="lin-self">
+                  <TypeIcon type={obj.type} size={16} />
+                  <div><div className="lin-self-l">{draft.label}</div><code>{obj.id}</code></div>
+                </div>
+                <span className="lin-arrow"><Icon.arrow size={16} /></span>
+              </div>
+              <div className="lin-col">
+                <div className="lin-h">References <span className="count">{references.length}</span></div>
+                {references.length ? references.map((id) => <ObjChip key={id} id={id} byId={byId} onNavigate={props.onNavigate} />) : <div className="lin-empty">No dependencies</div>}
+              </div>
+            </div>
+
+            {(editable || declaredRefs.length > 0 || entities.length > 0) && (
+              <div className="twocol">
+                <Section title="Declared references" hint="Object ids this depends on">
+                  <Chips items={declaredRefs} editable={editable} mono placeholder="e.g. entity.employee"
+                         onChange={(v) => set({ references: v })}
+                         onItemClick={props.onNavigate ? (v) => { if (byId.has(v)) props.onNavigate!(v); } : undefined} />
+                </Section>
+                <Section title="Entities" hint="Bare entity names">
+                  <Chips items={entities} editable={editable} mono placeholder="e.g. employee" onChange={(v) => set({ entities: v })} />
+                </Section>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "Sources" && (
+          <div className="stack">
+            <Section title="Source mappings" hint="Where this meaning lives on each platform" count={mappings.length}>
+              {mappings.length ? (
+                <CodeBlock title="source_mappings" code={mappings.map((m) => `${m.platform}: ${m.ref}`).join("\n")} />
+              ) : <div className="emptyline">No source mappings declared.</div>}
+            </Section>
+            <Section title="Binding" hint="Executable definition compiled to the target platform">
+              {draft.binding ? (
+                <>
+                  {draft.binding.databricks?.measure?.expr && (
+                    <CodeBlock title={`SQL · measure ${draft.binding.databricks.measure.name}`} code={draft.binding.databricks.measure.expr} />
+                  )}
+                  {draft.binding.databricks?.filter && <CodeBlock title="SQL · filter" code={draft.binding.databricks.filter} />}
+                  <CodeBlock title="binding" code={toYaml(draft.binding)} />
+                </>
+              ) : <div className="emptyline">No binding on this object.</div>}
+            </Section>
+          </div>
+        )}
+
+        {tab === "Provenance" && (
+          <div className="stack">
+            {provenance.length ? provenance.map((p, i) => (
+              <div className="prov" key={i}>
+                <div className="prov-src"><Icon.file size={14} /> {p.source}</div>
+                {p.ref && <div className="prov-ref"><span className="k">Ref</span> <code>{p.ref}</code><CopyButton text={p.ref} title="Copy ref" /></div>}
+                {p.quote && <blockquote>{p.quote}</blockquote>}
+              </div>
+            )) : <div className="emptyline">No provenance recorded for this object.</div>}
+          </div>
+        )}
+
+        {tab === "YAML" && (
+          <div className="stack">
+            <CodeBlock title={file || "yaml"} code={toYaml(draft)} />
+            <div className="muted small">Preview of the object as it serializes to <code>{file}</code>{dirty ? " — includes unsaved edits." : "."}</div>
+          </div>
+        )}
+      </div>
 
       {editable ? (
-        <div className="viewer-foot editbar">
-          <button className="primary" disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : dirty ? "Save" : "Saved"}</button>
-          <button className="tab" disabled={!dirty} onClick={() => setDraft(obj)}>Revert</button>
+        <footer className={dirty ? "dfoot dirty" : "dfoot"}>
+          <button className="btn primary" disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : dirty ? "Save changes" : "Saved"}</button>
+          <button className="btn" disabled={!dirty} onClick={() => setDraft(obj)}>Revert</button>
+          <span className="muted small filepath" title={file}>{file}</span>
           <div className="spacer" />
-          <button className="danger" onClick={del}>Delete</button>
-          <span className="muted" style={{ marginLeft: 8 }}>{file}</span>
-        </div>
+          <button className="btn danger" onClick={del}>Delete</button>
+        </footer>
       ) : (
-        <div className="viewer-foot muted">Read-only. Source: <code>{file}</code></div>
+        <footer className="dfoot muted small">Read-only · <code>{file}</code></footer>
       )}
     </div>
   );

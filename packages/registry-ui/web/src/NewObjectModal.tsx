@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "./api";
+import { Icon, TypeIcon, typeMeta } from "./ui";
 import type { ContextObject, Problem, Schema } from "./types";
 
 function slugify(name: string): string {
@@ -43,11 +44,16 @@ export function NewObjectModal(props: {
   return (
     <div className="modal-backdrop" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>New object</h2>
+        <div className="modal-h">
+          <TypeIcon type={type} boxed size={18} />
+          <div><h2>New object</h2><div className="muted small">Starts as a draft in your working tree.</div></div>
+          <span className="spacer" />
+          <button className="iconbtn" title="Close" onClick={props.onClose}><Icon.close size={14} /></button>
+        </div>
         <div className="vrow">
           <label className="mfield">Type
             <select value={type} onChange={(e) => setType(e.target.value)}>
-              {props.schema.types.map((t) => <option key={t} value={t}>{t}</option>)}
+              {props.schema.types.map((t) => <option key={t} value={t}>{typeMeta(t).label}</option>)}
             </select>
           </label>
           <label className="mfield">Domain
@@ -60,7 +66,7 @@ export function NewObjectModal(props: {
         <label className="mfield">Name (snake_case)
           <input value={name} placeholder="active_employee" onChange={(e) => setName(e.target.value)} />
         </label>
-        <div className="muted">id: <code>{id || "…"}</code></div>
+        <div className="idpreview"><span className="k">Id</span> <code>{id || `${prefix}.…`}</code></div>
         <label className="mfield">Label
           <input value={label} placeholder="Active Employee" onChange={(e) => setLabel(e.target.value)} />
         </label>
@@ -69,8 +75,8 @@ export function NewObjectModal(props: {
         </label>
         {problems.map((p, i) => <div className={`problem ${p.severity}`} key={i}>{p.code}: {p.message}</div>)}
         <div className="modal-foot">
-          <button className="tab" onClick={props.onClose}>Cancel</button>
-          <button className="primary" disabled={busy || !id} onClick={create}>{busy ? "Creating…" : "Create draft"}</button>
+          <button className="btn" onClick={props.onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy || !id} onClick={create}>{busy ? "Creating…" : "Create draft"}</button>
         </div>
       </div>
     </div>

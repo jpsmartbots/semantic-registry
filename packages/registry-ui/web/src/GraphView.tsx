@@ -11,6 +11,7 @@ import {
 } from "d3-force";
 import { api } from "./api";
 import { colorForKind, kindsPresent } from "./layers";
+import { Icon } from "./ui";
 import type { GraphData } from "./types";
 
 interface SimNode {
@@ -60,12 +61,19 @@ export function GraphView(props: { onSelect: (id: string) => void; selectedId: s
 
   useEffect(() => {
     const measure = () => {
-      if (wrap.current) setSize({ w: wrap.current.clientWidth, h: wrap.current.clientHeight });
+      const el = wrap.current;
+      if (!el || !el.clientWidth || !el.clientHeight) return;
+      setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
     };
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
+    const ro = typeof ResizeObserver !== "undefined" && wrap.current ? new ResizeObserver(measure) : null;
+    if (ro && wrap.current) ro.observe(wrap.current);
+    return () => {
+      window.removeEventListener("resize", measure);
+      ro?.disconnect();
+    };
+  }, [data]);
 
   const filtered = useMemo(() => {
     if (!data) return { nodes: [], edges: [] };
@@ -181,28 +189,51 @@ export function GraphView(props: { onSelect: (id: string) => void; selectedId: s
   };
 
   const active = hovered ?? props.selectedId;
-  const edgeVisible = (s: SimNode, o: SimNode, id: string) =>
-    active === id || active === s.id || active === o.id;
+  // The highlighted neighbourhood: a node plus its direct neighbours, or an edge plus its endpoints.
+  const near = new Set<string>();
+  if (active != null) {
+    near.add(active);
+    for (const l of linksRef.current) {
+      const s = (l.source as SimNode).id;
+      const o = (l.target as SimNode).id;
+      if (l.id === active || s === active || o === active) {
+        near.add(l.id);
+        near.add(s);
+        near.add(o);
+      }
+    }
+  }
+  const zoom = (f: number) =>
+    setT((s) => {
+      const k2 = Math.min(3, Math.max(0.3, s.k * f));
+      const cx = size.w / 2, cy = size.h / 2;
+      return { k: k2, x: cx - (cx - s.x) * (k2 / s.k), y: cy - (cy - s.y) * (k2 / s.k) };
+    });
+  const hasDraft = filtered.nodes.some((n) => n.status === "draft");
 
   return (
     <div className="graphwrap">
       <div className="graphbar">
-        <button className={`chip ${!layer ? "active" : ""}`} onClick={() => setLayer(null)}>All ({data.nodes.length})</button>
+        <span className="graphbar-l">Layer</span>
+        <button className={`fchip ${!layer ? "active" : ""}`} onClick={() => setLayer(null)}>All <span className="count">{data.nodes.length}</span></button>
         {layers.map((l) => (
-          <button key={l} className={`chip ${layer === l ? "active" : ""}`} style={{ borderColor: colorForKind(l) }} onClick={() => setLayer(layer === l ? null : l)}>
-            <span className="dot" style={{ background: colorForKind(l) }} /> {l} ({countFor(l)})
+          <button key={l} className={`fchip ${layer === l ? "active" : ""}`} onClick={() => setLayer(layer === l ? null : l)}>
+            <span className="dot" style={{ background: colorForKind(l) }} /> {l} <span className="count">{countFor(l)}</span>
           </button>
         ))}
         <span className="spacer" />
-        <button className="chip" onClick={() => fitRef.current()}>Fit view</button>
-        <button className="chip" onClick={() => simRef.current?.alphaTarget(0.3).restart()}>Reheat</button>
+        <span className="muted small graphstat">
+          {filtered.nodes.length} entit{filtered.nodes.length === 1 ? "y" : "ies"} · {filtered.edges.length} relationship{filtered.edges.length === 1 ? "" : "s"}
+        </span>
+        <button className="btn sm" onClick={() => simRef.current?.alpha(0.6).alphaTarget(0).restart()}><Icon.refresh size={13} /> Re-layout</button>
       </div>
 
-      <div className="graphcanvas" ref={wrap} onPointerDown={onDownBg} onPointerMove={onMove} onPointerUp={onUp} onWheel={onWheel}>
+      <div className="graphcanvas" ref={wrap} onPointerDown={onDownBg} onPointerMove={onMove} onPointerUp={onUp} onWheel={onWheel}
+           style={{ backgroundPosition: `${t.x}px ${t.y}px`, backgroundSize: `${22 * t.k}px ${22 * t.k}px` }}>
         <svg width={size.w} height={size.h}>
           <defs>
-            <marker id="gv2-arrow" viewBox="0 0 10 10" refX="19" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <marker id="gv2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M2 1.5L9 5L2 8.5" fill="none" stroke="context-stroke" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </marker>
           </defs>
           <g transform={`translate(${t.x},${t.y}) scale(${t.k})`}>
@@ -211,16 +242,30 @@ export function GraphView(props: { onSelect: (id: string) => void; selectedId: s
               const o = e.target as SimNode;
               if (s.x == null || o.x == null) return null;
               const col = colorForKind(e.kind);
-              const dim = active != null && active !== e.id && active !== s.id && active !== o.id;
+              const on = active != null && near.has(e.id);
+              const dim = active != null && !on;
+              const text = edgeLabel(e.id);
+              // Slide the label toward the far end when tracing a node, so a hub's labels fan out instead of piling up.
+              const at = active === s.id ? 0.64 : active === o.id ? 0.36 : 0.5;
+              const mx = s.x! + (o.x! - s.x!) * at, my = s.y! + (o.y! - s.y!) * at;
+              const tw = text.length * 5.6 + 12;
+              // Stop the line at the node rims so the arrowhead is not hidden under the target disc.
+              const dx = o.x! - s.x!, dy = o.y! - s.y!;
+              const len = Math.hypot(dx, dy) || 1;
+              const ux = dx / len, uy = dy / len;
+              const x1 = s.x! + ux * Math.min(19, len / 2), y1 = s.y! + uy * Math.min(19, len / 2);
+              const x2 = o.x! - ux * Math.min(21, len / 2), y2 = o.y! - uy * Math.min(21, len / 2);
               return (
                 <g key={e.id} className="gv-edge" onClick={() => props.onSelect(e.id)}
                    onPointerEnter={() => setHovered(e.id)} onPointerLeave={() => setHovered(null)}>
-                  <line x1={s.x} y1={s.y} x2={o.x} y2={o.y} stroke={col} strokeWidth="1.6"
-                        strokeOpacity={dim ? 0.15 : 0.85} markerEnd="url(#gv2-arrow)" />
-                  {edgeVisible(s, o, e.id) && (
-                    <text x={(s.x! + o.x!) / 2} y={(s.y! + o.y!) / 2 - 5} textAnchor="middle" className="gv-elabel">
-                      {edgeLabel(e.id)}
-                    </text>
+                  <line x1={s.x} y1={s.y} x2={o.x} y2={o.y} stroke="transparent" strokeWidth="12" />
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={col} strokeWidth={on ? 2 : 1.3}
+                        opacity={dim ? 0.12 : on ? 0.95 : 0.6} markerEnd="url(#gv2-arrow)" />
+                  {on && (
+                    <g className="gv-elabel">
+                      <rect x={mx - tw / 2} y={my - 8.5} width={tw} height={17} rx={8.5} stroke={col} />
+                      <text x={mx} y={my + 3.5} textAnchor="middle">{text}</text>
+                    </g>
                   )}
                 </g>
               );
@@ -229,29 +274,43 @@ export function GraphView(props: { onSelect: (id: string) => void; selectedId: s
               if (n.x == null) return null;
               const col = colorForKind(n.kind);
               const sel = n.id === props.selectedId;
-              const dim = active != null && active !== n.id &&
-                !linksRef.current.some((l) => (active === (l.source as SimNode).id || active === (l.target as SimNode).id) &&
-                  ((l.source as SimNode).id === n.id || (l.target as SimNode).id === n.id));
+              const dim = active != null && !near.has(n.id);
+              const draft = n.status === "draft";
               return (
-                <g key={n.id} className="gv-node" transform={`translate(${n.x},${n.y})`}
-                   opacity={dim ? 0.3 : 1}
+                <g key={n.id} className={dim ? "gv-node dim" : "gv-node"} transform={`translate(${n.x},${n.y})`}
                    onPointerDown={(e) => onDownNode(e, n)}
                    onPointerEnter={() => setHovered(n.id)} onPointerLeave={() => setHovered(null)}>
-                  <circle r={sel ? 22 : 18} fill={col} fillOpacity={n.status === "draft" ? 0.8 : 1}
-                          stroke={sel ? "var(--text)" : col} strokeWidth={sel ? 2.5 : 1.5}
-                          strokeDasharray={n.status === "draft" ? "4 3" : undefined} />
-                  <text textAnchor="middle" dy="4" className="gv-badge">{initials(n.label)}</text>
-                  <text textAnchor="middle" dy="34" className="gv-nlabel">{n.label}</text>
+                  <title>{n.label} · {n.id}</title>
+                  {(sel || hovered === n.id) && <circle r={25} className={sel ? "gv-ring sel" : "gv-ring"} stroke={col} />}
+                  <circle r={18} className="gv-disc" fill={draft ? "var(--surface)" : col} stroke={col}
+                          strokeWidth={draft ? 1.6 : 0} strokeDasharray={draft ? "4 3" : undefined} />
+                  <text textAnchor="middle" dy="4" className="gv-badge" fill={draft ? col : "#fff"}>{initials(n.label)}</text>
+                  <text textAnchor="middle" dy="35" className="gv-nlabel">{n.label}</text>
                 </g>
               );
             })}
           </g>
         </svg>
-      </div>
 
-      <div className="muted graphfoot">
-        {filtered.nodes.length} entit{filtered.nodes.length === 1 ? "y" : "ies"} · {filtered.edges.length} relationship
-        {filtered.edges.length === 1 ? "" : "s"} · drag to arrange · scroll to zoom · hover for labels · click to inspect
+        <div className="gv-legend" onPointerDown={(e) => e.stopPropagation()}>
+          <div className="gv-legend-h">Legend</div>
+          {(layers.length ? layers : []).map((l) => (
+            <div className="legrow" key={l}><span className="dot" style={{ background: colorForKind(l) }} /> {l}</div>
+          ))}
+          {data.nodes.some((n) => !n.kind) && <div className="legrow"><span className="dot" style={{ background: colorForKind(undefined) }} /> unclassified</div>}
+          <div className="legsep" />
+          <div className="legrow"><span className="legdisc solid" /> approved</div>
+          {hasDraft && <div className="legrow"><span className="legdisc dashed" /> draft</div>}
+          <div className="legrow"><span className="legline" /> relationship</div>
+        </div>
+
+        <div className="gv-zoom" onPointerDown={(e) => e.stopPropagation()}>
+          <button title="Zoom in" onClick={() => zoom(1.2)}><Icon.plus size={14} /></button>
+          <button title="Zoom out" onClick={() => zoom(1 / 1.2)}><Icon.minus size={14} /></button>
+          <button title="Fit to view" onClick={() => fitRef.current()}><Icon.fit size={14} /></button>
+        </div>
+
+        <div className="gv-hint">Drag to arrange · scroll to zoom · hover to trace neighbours · click to open</div>
       </div>
     </div>
   );

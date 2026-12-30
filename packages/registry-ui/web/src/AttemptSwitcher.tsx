@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { Icon } from "./ui";
 
 /**
  * Switch between "attempts" (git branches) or start a new one. An attempt is an
@@ -35,23 +36,23 @@ export function AttemptSwitcher(props: { current: string | null; editable: boole
   }
 
   const label = props.current ?? "no repo";
-  if (!props.editable) return <div className="attempt-static" title="current attempt (branch)">⎇ {label}</div>;
+  if (!props.editable) return <div className="attempt-static" title="Current attempt (branch)"><Icon.branch size={14} /> {label}</div>;
 
   return (
     <div className="attempts" ref={ref}>
       <button className="attemptbtn" disabled={busy || !props.current} onClick={() => setOpen((o) => !o)} title="Switch or start an attempt (branch)">
-        <span className="branchglyph">⎇</span> <span className="attemptname">{label}</span> <span className="caret">▾</span>
+        <Icon.branch size={14} /> <span className="attemptname">{label}</span> <span className="attemptcaret"><Icon.chevron size={11} /></span>
       </button>
       {open && (
         <div className="attemptmenu">
           <div className="attemptmenu-hd">Attempts</div>
           {branches.map((b) => (
             <button key={b} className={b === props.current ? "attemptitem cur" : "attemptitem"} disabled={b === props.current} onClick={() => go(b, false)}>
-              <span className="branchglyph">⎇</span> {b}{b === props.current && <span className="curtag"> · current</span>}
+              <Icon.branch size={13} /> <span className="attemptname">{b}</span>{b === props.current && <span className="curtag">current</span>}
             </button>
           ))}
           <div className="attemptmenu-sep" />
-          <button className="attemptitem new" onClick={newAttempt}>+ New attempt…</button>
+          <button className="attemptitem new" onClick={newAttempt}><Icon.plus size={13} /> New attempt…</button>
         </div>
       )}
     </div>
