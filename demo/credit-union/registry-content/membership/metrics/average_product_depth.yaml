@@ -1,0 +1,31 @@
+id: metric.average_product_depth
+type: metric
+label: Average Product Depth
+definition: Average product depth across active members.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - average products per member
+  - cross-sell ratio
+  - average depth
+counter_examples:
+  - Not accounts divided by members.
+entities: []
+references:
+  - term.product_depth
+  - term.active_member
+  - rule.depth_counts_families_not_accounts
+  - rule.depth_excludes_membership_share
+  - rule.depth_primary_owner_only
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT AVG((SELECT COUNT(DISTINCT p.product_family_cd) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code WHERE a.member_id = m.member_id AND a.status_cd = 'OPEN' AND NOT p.is_membership_share)) FROM workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY)
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

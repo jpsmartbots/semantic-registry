@@ -1,0 +1,28 @@
+id: metric.active_members
+type: metric
+label: Active Members
+definition: The number of active members as of today.
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - active member count
+  - number of active members
+  - how many active members
+counter_examples:
+  - Not COUNT(*) of members and not the count of status A.
+entities: []
+references:
+  - term.active_member
+  - rule.active_requires_member_activity
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT COUNT(*) FROM workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY)
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

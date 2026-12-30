@@ -1,0 +1,27 @@
+id: term.direct_deposit
+type: business_term
+label: Direct Deposit
+definition: A payroll or benefits credit received by ACH, transaction type DD.
+domain: membership
+owner: Retail Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - payroll deposit
+  - paycheck deposit
+  - DD
+counter_examples:
+  - Person-to-person transfers and one-off ACH credits are not direct deposit.
+entities: []
+references:
+  - entity.transaction
+  - term.transaction_type
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.transactions t WHERE t.txn_type_cd = 'DD'
+provenance:
+  - source: SOP-MBR-002 Primary Relationship and Direct Deposit Standard (rev 2)
+    ref: sops/SOP-MBR-002-primary-relationship-and-direct-deposit.md

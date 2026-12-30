@@ -1,0 +1,27 @@
+id: metric.primary_relationship_members
+type: metric
+label: Primary Relationship Members
+definition: The number of primary relationship (PFI) members as of today.
+domain: membership
+owner: Retail Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - PFI members
+  - PFI count
+  - primary member count
+counter_examples: []
+entities: []
+references:
+  - term.primary_relationship_member
+  - rule.primary_relationship_needs_income_and_spending
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT COUNT(*) FROM workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY) AND (SELECT COALESCE(SUM(t.amount), 0) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd = 'DD' AND t.txn_date >= CURRENT_DATE - INTERVAL 35 DAY) >= 500 AND (SELECT COUNT(*) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd IN ('POS', 'BP') AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 30 DAY) >= 5
+provenance:
+  - source: SOP-MBR-002 Primary Relationship and Direct Deposit Standard (rev 2)
+    ref: sops/SOP-MBR-002-primary-relationship-and-direct-deposit.md

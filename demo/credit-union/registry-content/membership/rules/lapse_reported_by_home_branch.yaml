@@ -1,0 +1,23 @@
+id: rule.lapse_reported_by_home_branch
+type: business_rule
+label: Lapse Reported By Home Branch
+definition: Direct deposit lapse is reported by the member's home branch every Monday; branch managers contact lapsed members within 10 business days.
+domain: membership
+owner: Retail Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - term.direct_deposit_lapse
+  - entity.branch
+  - rel.member_home_branch
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-002 Primary Relationship and Direct Deposit Standard (rev 2)
+    ref: sops/SOP-MBR-002-primary-relationship-and-direct-deposit.md

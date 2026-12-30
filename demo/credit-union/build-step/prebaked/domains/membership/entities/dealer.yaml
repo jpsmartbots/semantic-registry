@@ -1,0 +1,28 @@
+id: entity.dealer
+type: entity
+label: Dealer
+definition: An auto dealership that has signed the indirect lending agreement and originates auto loans on the credit union's behalf.
+domain: membership
+owner: Consumer Lending
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: factual
+synonyms:
+  - dealers
+  - dealership
+  - auto dealer
+  - indirect dealer
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.dealers (one row per dealer; key dealer_id)
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

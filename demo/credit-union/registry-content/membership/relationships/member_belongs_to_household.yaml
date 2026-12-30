@@ -1,0 +1,30 @@
+id: rel.member_belongs_to_household
+type: relationship
+label: belongs to
+definition: Each member belongs to exactly one household.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.member
+  - entity.household
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: members.household_id = households.household_id'
+relation:
+  subject: entity.member
+  object: entity.household
+  cardinality: many_to_one
+  directed: true
+  inverse_label: has member
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

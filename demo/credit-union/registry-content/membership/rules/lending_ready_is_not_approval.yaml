@@ -1,0 +1,21 @@
+id: rule.lending_ready_is_not_approval
+type: business_rule
+label: Lending Ready Is Not Approval
+definition: 'Being lending-ready is not approval: every application goes through underwriting. Lists are rebuilt on the day they are used.'
+domain: membership
+owner: Consumer Lending
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - term.lending_ready_household
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-LND-003 Lending Opportunity Standard (rev 2)
+    ref: sops/SOP-LND-003-lending-opportunity.md

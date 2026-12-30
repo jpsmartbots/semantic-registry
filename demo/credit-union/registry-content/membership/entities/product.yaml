@@ -1,0 +1,24 @@
+id: entity.product
+type: entity
+label: Product
+definition: A deposit or loan product the credit union offers, grouped into product families.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - products
+  - product catalog
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.products (one row per product; key product_code)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

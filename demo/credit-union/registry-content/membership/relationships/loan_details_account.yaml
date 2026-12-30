@@ -1,0 +1,30 @@
+id: rel.loan_details_account
+type: relationship
+label: details
+definition: The lending detail record for a loan account.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.loan
+  - entity.account
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: loans.account_id = accounts.account_id'
+relation:
+  subject: entity.loan
+  object: entity.account
+  cardinality: one_to_one
+  directed: true
+  inverse_label: has loan detail
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

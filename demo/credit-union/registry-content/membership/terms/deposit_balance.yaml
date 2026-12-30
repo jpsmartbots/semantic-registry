@@ -1,0 +1,30 @@
+id: term.deposit_balance
+type: business_term
+label: Deposit Balance
+definition: The 30-day average daily balance of a member's open deposit accounts.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - deposits
+  - deposit relationship
+  - average balance
+  - balances
+counter_examples:
+  - 'Not current_balance: point-in-time balances swing with pay cycles.'
+  - Loan balances are not deposits.
+entities: []
+references:
+  - entity.account
+  - entity.product
+  - rule.deposits_use_average_daily_balance
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SUM(a.avg_daily_balance_30d) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code WHERE p.product_type_cd = 'DEP' AND a.status_cd = 'OPEN'
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

@@ -1,0 +1,39 @@
+id: term.product_depth
+type: business_term
+label: Product Depth
+definition: For a member, the number of distinct product families in which they hold at least one open account as primary owner, excluding the membership share.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - products per member
+  - product penetration
+  - cross-sell depth
+  - relationship depth
+  - services per member
+counter_examples:
+  - 'Not a count of accounts: two checking accounts are one family.'
+  - The membership share is excluded.
+  - Joint ownership does not count.
+  - Closed and dormant accounts do not count.
+entities: []
+references:
+  - entity.member
+  - entity.account
+  - entity.product
+  - term.product_family
+  - term.membership_share
+  - rule.depth_counts_families_not_accounts
+  - rule.depth_excludes_membership_share
+  - rule.depth_primary_owner_only
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'per member m: (SELECT COUNT(DISTINCT p.product_family_cd) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code WHERE a.member_id = m.member_id AND a.status_cd = ''OPEN'' AND NOT p.is_membership_share)'
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md
+    quote: Including it inflates depth by exactly one for every member and hides single-service members.

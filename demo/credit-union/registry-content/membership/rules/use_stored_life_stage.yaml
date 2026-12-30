@@ -1,0 +1,23 @@
+id: rule.use_stored_life_stage
+type: business_rule
+label: Use Stored Life Stage
+definition: Always use the stored life-stage code; do not recompute segments from birth date. Segment profiles are reported for active members unless stated otherwise.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples:
+  - Generation names must not appear in board or regulatory reporting.
+entities: []
+references:
+  - term.life_stage
+  - term.active_member
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-004 Life-Stage Segmentation Standard (rev 1)
+    ref: sops/SOP-MBR-004-life-stage-segmentation.md

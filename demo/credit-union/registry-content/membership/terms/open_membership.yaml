@@ -1,0 +1,28 @@
+id: term.open_membership
+type: business_term
+label: Open Membership
+definition: 'A member whose membership status is A, D or R: the population that is legally a member today. Used for regulatory membership counts only.'
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - open members
+  - total membership
+  - regulatory membership
+counter_examples:
+  - 'Not the active base: includes dormant and restricted members.'
+  - Excludes closed (C) and charged-off (W) members.
+entities: []
+references:
+  - entity.member
+  - term.membership_status
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.status_cd IN ('A', 'D', 'R')
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

@@ -1,0 +1,23 @@
+id: rule.depth_excludes_membership_share
+type: business_rule
+label: Depth Excludes Membership Share
+definition: The membership share is excluded from product depth.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples:
+  - Including it inflates depth by exactly one for every member.
+entities: []
+references:
+  - term.product_depth
+  - term.membership_share
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

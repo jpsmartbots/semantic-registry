@@ -1,0 +1,28 @@
+id: metric.households_served
+type: metric
+label: Households Served
+definition: Distinct households with at least one active member.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - household count
+  - number of households
+  - active households
+counter_examples: []
+entities: []
+references:
+  - entity.household
+  - term.active_member
+  - rule.campaigns_sized_per_household
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT COUNT(DISTINCT m.household_id) FROM workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY)
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

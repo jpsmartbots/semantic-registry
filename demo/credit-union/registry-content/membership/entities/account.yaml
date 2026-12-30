@@ -1,0 +1,26 @@
+id: entity.account
+type: entity
+label: Account
+definition: A deposit or loan account. Each account has one primary owner and optionally one joint owner.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - accounts
+  - share
+  - sub-account
+counter_examples:
+  - 'An account is not a product: a member can hold several accounts of the same product family.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.accounts (one row per account; key account_id)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

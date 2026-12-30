@@ -1,0 +1,27 @@
+id: term.mobile_active_member
+type: business_term
+label: Mobile Active Member
+definition: A digitally active member with at least one login on the iPhone or Android app in the last 30 days.
+domain: membership
+owner: Digital Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - mobile user
+  - mobile active
+  - app user
+counter_examples:
+  - Browser-only users are digitally active but not mobile active.
+entities: []
+references:
+  - term.digitally_active_member
+  - term.digital_platform
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY) AND EXISTS (SELECT 1 FROM workspace.acu.digital_logins l WHERE l.member_id = m.member_id AND l.platform_cd IN ('IOS', 'AND') AND l.login_date >= CURRENT_DATE - INTERVAL 30 DAY)
+provenance:
+  - source: SOP-DIG-001 Digital Engagement Standard (rev 2)
+    ref: sops/SOP-DIG-001-digital-engagement.md

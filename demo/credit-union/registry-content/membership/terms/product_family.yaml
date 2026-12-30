@@ -1,0 +1,79 @@
+id: term.product_family
+type: business_term
+label: Product Family
+definition: The grouping of products used for product depth and cross-sell.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - product group
+  - product line
+  - family
+counter_examples: []
+values:
+  - value: SAV
+    label: Savings
+    aliases:
+      - savings
+      - share savings
+  - value: CHK
+    label: Checking
+    aliases:
+      - checking
+      - share draft
+      - checking account
+  - value: MMA
+    label: Money market
+    aliases:
+      - money market
+  - value: CD
+    label: Certificates
+    aliases:
+      - certificate
+      - share certificate
+      - cd
+      - term deposit
+  - value: CC
+    label: Credit card
+    aliases:
+      - credit card
+      - visa
+      - card
+  - value: AUT
+    label: Auto loan
+    aliases:
+      - auto loan
+      - car loan
+      - vehicle loan
+  - value: PER
+    label: Personal loan
+    aliases:
+      - personal loan
+      - signature loan
+      - unsecured loan
+  - value: HEL
+    label: Home equity
+    aliases:
+      - home equity
+      - heloc
+  - value: MTG
+    label: Mortgage
+    aliases:
+      - mortgage
+      - first mortgage
+      - home loan
+entities: []
+references:
+  - entity.product
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'workspace.acu.products.product_family_cd (product_type_cd: DEP = deposit, LN = loan)'
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

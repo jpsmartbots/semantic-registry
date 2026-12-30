@@ -1,0 +1,32 @@
+id: term.direct_deposit_lapse
+type: business_term
+label: Direct Deposit Lapse
+definition: 'A member with status A who received direct deposits of at least $500 between 95 and 36 days ago and none in the last 35 days. The leading indicator of attrition: payroll has moved elsewhere.'
+domain: membership
+owner: Retail Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - direct deposit stopped
+  - lapsed direct deposit
+  - payroll moved
+  - at-risk member
+  - attrition risk
+  - at risk
+counter_examples:
+  - 'Not a closed or dormant member: the membership is still open, which is why it is still recoverable.'
+  - A member who never had direct deposit cannot lapse.
+entities: []
+references:
+  - entity.member
+  - term.direct_deposit
+  - rule.lapse_reported_by_home_branch
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.status_cd = 'A' AND (SELECT COALESCE(SUM(t.amount), 0) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd = 'DD' AND t.txn_date >= CURRENT_DATE - INTERVAL 95 DAY AND t.txn_date < CURRENT_DATE - INTERVAL 35 DAY) >= 500 AND (SELECT COALESCE(SUM(t.amount), 0) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd = 'DD' AND t.txn_date >= CURRENT_DATE - INTERVAL 35 DAY) = 0
+provenance:
+  - source: SOP-MBR-002 Primary Relationship and Direct Deposit Standard (rev 2)
+    ref: sops/SOP-MBR-002-primary-relationship-and-direct-deposit.md

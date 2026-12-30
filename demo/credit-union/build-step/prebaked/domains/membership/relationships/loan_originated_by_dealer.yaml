@@ -1,0 +1,32 @@
+id: rel.loan_originated_by_dealer
+type: relationship
+label: originated by
+definition: The dealer that originated an indirect loan.
+domain: membership
+owner: Enterprise Data Office
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: process
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.loan
+  - entity.dealer
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: loans.dealer_id = dealers.dealer_id (only when loans.orig_channel_cd = ''I'')'
+relation:
+  subject: entity.loan
+  object: entity.dealer
+  cardinality: many_to_one
+  directed: true
+  inverse_label: originated loan
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

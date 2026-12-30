@@ -1,0 +1,29 @@
+id: term.household_deposits
+type: business_term
+label: Household Deposits
+definition: The 30-day average daily balance of all open deposit accounts held by the members of a household.
+domain: membership
+owner: Consumer Lending
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - household deposit balance
+  - household balances
+  - deposits per household
+counter_examples:
+  - 'Not one member''s balance: all members of the household are summed.'
+  - Loan balances are not deposits.
+entities: []
+references:
+  - entity.household
+  - term.deposit_balance
+  - rule.deposits_use_average_daily_balance
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'per household h: (SELECT COALESCE(SUM(a.avg_daily_balance_30d), 0) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code JOIN workspace.acu.members hm ON hm.member_id = a.member_id WHERE hm.household_id = h.household_id AND p.product_type_cd = ''DEP'' AND a.status_cd = ''OPEN'')'
+provenance:
+  - source: SOP-LND-003 Lending Opportunity Standard (rev 2)
+    ref: sops/SOP-LND-003-lending-opportunity.md

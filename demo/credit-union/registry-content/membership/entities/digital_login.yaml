@@ -1,0 +1,28 @@
+id: entity.digital_login
+type: entity
+label: Digital Login
+definition: One record per member, per day, per platform on which the member authenticated to online or mobile banking.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: temporal
+synonyms:
+  - logins
+  - digital sessions
+  - online banking logins
+counter_examples:
+  - 'A login row is not a session count: session_count holds the number of sessions that day.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.digital_logins (one row per digital login; key member_id + login_date + platform_cd)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json
+  - source: SOP-DIG-001 Digital Engagement Standard (rev 2)
+    ref: sops/SOP-DIG-001-digital-engagement.md

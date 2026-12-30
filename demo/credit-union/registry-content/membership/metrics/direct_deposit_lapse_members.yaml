@@ -1,0 +1,28 @@
+id: metric.direct_deposit_lapse_members
+type: metric
+label: Direct Deposit Lapse Members
+definition: 'The number of members whose direct deposit has lapsed: the weekly attrition watch list.'
+domain: membership
+owner: Retail Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - lapsed members
+  - at-risk members
+  - attrition watch list
+  - members at risk
+counter_examples: []
+entities: []
+references:
+  - term.direct_deposit_lapse
+  - rule.lapse_reported_by_home_branch
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT COUNT(*) FROM workspace.acu.members m WHERE m.status_cd = 'A' AND (SELECT COALESCE(SUM(t.amount), 0) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd = 'DD' AND t.txn_date >= CURRENT_DATE - INTERVAL 95 DAY AND t.txn_date < CURRENT_DATE - INTERVAL 35 DAY) >= 500 AND (SELECT COALESCE(SUM(t.amount), 0) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd = 'DD' AND t.txn_date >= CURRENT_DATE - INTERVAL 35 DAY) = 0
+provenance:
+  - source: SOP-MBR-002 Primary Relationship and Direct Deposit Standard (rev 2)
+    ref: sops/SOP-MBR-002-primary-relationship-and-direct-deposit.md

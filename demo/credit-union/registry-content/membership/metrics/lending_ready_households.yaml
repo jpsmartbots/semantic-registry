@@ -1,0 +1,27 @@
+id: metric.lending_ready_households
+type: metric
+label: Lending Ready Household Count
+definition: The number of lending-ready households.
+domain: membership
+owner: Consumer Lending
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - number of lending-ready households
+  - lending opportunity count
+  - how many lending-ready households
+counter_examples: []
+entities: []
+references:
+  - term.lending_ready_household
+  - rule.lending_outreach_per_household
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT COUNT(*) FROM workspace.acu.households h WHERE EXISTS (SELECT 1 FROM workspace.acu.members m WHERE m.household_id = h.household_id AND m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY) AND (SELECT COALESCE(SUM(t.amount), 0) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd = 'DD' AND t.txn_date >= CURRENT_DATE - INTERVAL 35 DAY) >= 500 AND (SELECT COUNT(*) FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.txn_type_cd IN ('POS', 'BP') AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 30 DAY) >= 5) AND NOT EXISTS (SELECT 1 FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code JOIN workspace.acu.members hm ON hm.member_id = a.member_id WHERE hm.household_id = h.household_id AND a.status_cd = 'OPEN' AND p.product_family_cd IN ('AUT', 'PER', 'HEL', 'MTG')) AND NOT EXISTS (SELECT 1 FROM workspace.acu.members hm WHERE hm.household_id = h.household_id AND hm.status_cd IN ('R', 'W')) AND (SELECT COALESCE(SUM(a.avg_daily_balance_30d), 0) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code JOIN workspace.acu.members hm ON hm.member_id = a.member_id WHERE hm.household_id = h.household_id AND p.product_type_cd = 'DEP' AND a.status_cd = 'OPEN') >= 5000
+provenance:
+  - source: SOP-LND-003 Lending Opportunity Standard (rev 2)
+    ref: sops/SOP-LND-003-lending-opportunity.md

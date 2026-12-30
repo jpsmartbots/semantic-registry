@@ -1,0 +1,60 @@
+id: term.acquisition_channel
+type: business_term
+label: Acquisition Channel
+definition: How the member first joined the credit union.
+domain: membership
+owner: Consumer Lending
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+synonyms:
+  - join channel
+  - origination channel
+  - how they joined
+  - channel
+counter_examples: []
+values:
+  - value: BR
+    label: Branch
+    aliases:
+      - branch
+      - walk-in
+      - in person
+  - value: ON
+    label: Online
+    aliases:
+      - online
+      - digital
+      - web application
+  - value: IN
+    label: Indirect
+    aliases:
+      - indirect
+      - dealer
+      - indirect lending
+  - value: SG
+    label: Select employer group
+    aliases:
+      - seg
+      - employer
+      - workplace
+      - select employer group
+  - value: RF
+    label: Member referral
+    aliases:
+      - referral
+      - refer-a-friend
+      - member referral
+entities: []
+references:
+  - entity.member
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members.acq_channel_cd
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

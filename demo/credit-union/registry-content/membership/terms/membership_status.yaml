@@ -1,0 +1,56 @@
+id: term.membership_status
+type: business_term
+label: Membership Status
+definition: The core system status code on the member record. It says whether the membership is open, not whether the member is active.
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - member status
+  - status code
+  - status
+counter_examples:
+  - Status A means the membership is open. It does not mean the member is active.
+values:
+  - value: A
+    label: Open
+    aliases:
+      - open
+      - good standing
+      - active status
+  - value: D
+    label: Dormant
+    aliases:
+      - dormant
+      - inactive 12 months
+  - value: R
+    label: Restricted
+    aliases:
+      - restricted
+      - on hold
+      - frozen
+  - value: C
+    label: Closed
+    aliases:
+      - closed
+  - value: W
+    label: Charged off
+    aliases:
+      - charged off
+      - charge-off
+      - written off
+entities: []
+references:
+  - entity.member
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members.status_cd
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

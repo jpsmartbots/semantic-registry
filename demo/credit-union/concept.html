@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded answers: how it fits together</title>
+<style>
+  :root { --ink:#1b2733; --mute:#5b6b7a; --line:#d5dce3; --bg:#f6f8fa; --card:#fff;
+          --navy:#1b3139; --accent:#e8492f; --blue:#2272b4; --green:#2e8540; --violet:#6b4fbb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.45 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  .page { max-width:1280px; margin:0 auto; padding:36px 40px 44px; }
+  h1 { font-size:27px; margin:0 0 6px; letter-spacing:-.01em; }
+  .sub { color:var(--mute); font-size:16px; margin:0 0 28px; max-width:880px; }
+  .flow { display:grid; grid-template-columns: 1fr 44px 1.5fr 44px 1.15fr; align-items:stretch; }
+  .col { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 18px 20px; }
+  .col h2 { font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); margin:0 0 4px; }
+  .col .title { font-size:19px; font-weight:650; margin:0 0 14px; }
+  .core { border:2px solid var(--navy); box-shadow:0 6px 22px rgba(27,49,57,.10); }
+  .arrow { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:26px; }
+  .item { border:1px solid var(--line); border-radius:9px; padding:11px 13px; margin-top:10px; background:#fbfcfd; }
+  .item b { display:block; font-size:15px; }
+  .item span { color:var(--mute); font-size:13.5px; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:600; border-radius:999px; padding:2px 9px; margin:8px 5px 0 0; color:#fff; }
+  .t-ent{background:var(--blue)} .t-rel{background:#4a8fa0} .t-term{background:var(--violet)}
+  .t-rule{background:var(--accent)} .t-met{background:var(--green)}
+  .graph { margin:6px 0 4px; }
+  .kv { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .kv div { border-left:3px solid var(--navy); padding:2px 0 2px 10px; font-size:13.5px; color:var(--mute); }
+  .kv b { color:var(--ink); display:block; font-size:14px; }
+  .engine { margin-top:14px; background:var(--navy); color:#fff; border-radius:9px; padding:12px 14px; }
+  .engine b { font-size:15px; } .engine code { color:#ffd9cf; font-size:13px; }
+  .engine span { display:block; color:#c9d6db; font-size:13.5px; margin-top:3px; }
+  .loop { margin-top:22px; display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:13px 14px; }
+  .step i { font-style:normal; display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent);
+            color:#fff; font-weight:700; font-size:13px; align-items:center; justify-content:center; margin-bottom:7px; }
+  .step b { display:block; font-size:14.5px; } .step span { color:var(--mute); font-size:13px; }
+  .foot { margin-top:18px; color:var(--mute); font-size:13.5px; }
+  .foot b { color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>From policies and data to answers you can trace</h1>
+  <p class="sub">Claude does not guess what "active member" means. It asks the context registry, which holds the
+  credit union's own definitions as a knowledge graph, and writes SQL only from what comes back.</p>
+
+  <div class="flow">
+    <div class="col">
+      <h2>What you already have</h2>
+      <p class="title">Sources</p>
+      <div class="item"><b>SOPs and policies</b><span>Member status, primary relationship, household, life stage, digital engagement</span></div>
+      <div class="item"><b>Warehouse metadata</b><span>Tables, columns, keys, coded values (status A/D/R/C/W, channels, product families)</span></div>
+      <div class="item"><b>Member data</b><span>Members, households, accounts, loans, transactions, digital logins. It stays where it is.</span></div>
+    </div>
+
+    <div class="arrow">&#8594;</div>
+
+    <div class="col core">
+      <h2>The governed layer</h2>
+      <p class="title">Context registry (knowledge graph)</p>
+      <svg class="graph" viewBox="0 0 520 150" width="100%" role="img" aria-label="Knowledge graph sketch">
+        <g stroke="#9fb0bd" stroke-width="1.6" fill="none">
+          <path d="M95 75 L225 40"/><path d="M95 75 L225 112"/><path d="M260 40 L395 40"/>
+          <path d="M260 112 L395 112"/><path d="M245 52 L245 100"/><path d="M430 52 L430 100"/>
+        </g>
+        <g font-size="12" font-weight="600" fill="#fff" text-anchor="middle">
+          <rect x="30" y="58" width="100" height="34" rx="17" fill="#2272b4"/><text x="80" y="80">Member</text>
+          <rect x="195" y="23" width="100" height="34" rx="17" fill="#2272b4"/><text x="245" y="45">Account</text>
+          <rect x="195" y="95" width="100" height="34" rx="17" fill="#2272b4"/><text x="245" y="117">Household</text>
+          <rect x="370" y="23" width="120" height="34" rx="17" fill="#6b4fbb"/><text x="430" y="45">Active member</text>
+          <rect x="370" y="95" width="120" height="34" rx="17" fill="#2e8540"/><text x="430" y="117">PFI rate</text>
+        </g>
+        <g font-size="10.5" fill="#5b6b7a" text-anchor="middle">
+          <text x="150" y="48">owns</text><text x="150" y="108">belongs to</text><text x="330" y="33">defined on</text>
+          <text x="330" y="105">sized per</text>
+        </g>
+      </svg>
+      <span class="tag t-ent">Entities</span><span class="tag t-rel">Relationships</span><span class="tag t-term">Business terms</span><span class="tag t-rule">Rules</span><span class="tag t-met">Metrics</span>
+      <div class="kv">
+        <div><b>Meaning</b>Definition, synonyms, what is excluded</div>
+        <div><b>Binding</b>The exact tables, columns and predicates</div>
+        <div><b>Provenance</b>The SOP and sentence it came from</div>
+        <div><b>Governance</b>Owner, version, draft or approved</div>
+      </div>
+      <div class="engine"><b>Context engine</b> &nbsp;<code>define · metric · resolve_value · neighborhood · search · query</code>
+        <span>Returns only the few objects a question needs, in milliseconds. Runs locally; read-only on the warehouse.</span></div>
+    </div>
+
+    <div class="arrow">&#8596;</div>
+
+    <div class="col">
+      <h2>Where people ask</h2>
+      <p class="title">Claude</p>
+      <div class="item"><b>MCP connection</b><span>Claude calls the context engine as a tool, on demand</span></div>
+      <div class="item"><b>Skill: governed query</b><span>Resolve the concept, build SQL from its binding, run it, cite the definition</span></div>
+      <div class="item"><b>Skill: semantic authoring</b><span>Read a new SOP, draft the objects and graph edges, send them for review</span></div>
+      <div class="item"><b>Skill: semantic discovery</b><span>Walk a schema profile and propose entities, terms and value sets</span></div>
+    </div>
+  </div>
+
+  <div class="loop">
+    <div class="step"><i>1</i><b>Question</b><span>"How many active members do we have?"</span></div>
+    <div class="step"><i>2</i><b>Resolve</b><span>Engine returns the governed term, its rules and its binding</span></div>
+    <div class="step"><i>3</i><b>Construct</b><span>SQL is assembled from the binding, not from table names Claude guessed</span></div>
+    <div class="step"><i>4</i><b>Execute</b><span>Read-only against the warehouse, logged with the objects it used</span></div>
+    <div class="step"><i>5</i><b>Answer</b><span>The number, the definition, the owner and the SOP behind it</span></div>
+  </div>
+
+  <p class="foot"><b>When the registry does not know a concept, Claude says so</b> instead of inventing one. Ingesting the missing SOP adds the
+  objects to the graph, and the same question then answers.</p>
+</div>
+</body>
+</html>

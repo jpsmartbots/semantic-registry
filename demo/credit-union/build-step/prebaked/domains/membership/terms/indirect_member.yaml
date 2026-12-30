@@ -1,0 +1,33 @@
+id: term.indirect_member
+type: business_term
+label: Indirect Member
+definition: 'A member whose acquisition channel is Indirect: they joined because a dealer arranged their auto loan with the credit union.'
+domain: membership
+owner: Consumer Lending
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+synonyms:
+  - indirect members
+  - dealer member
+  - dealer-originated member
+  - indirect lending member
+counter_examples:
+  - 'Still a member: included in regulatory membership counts.'
+  - 'Not every member with an auto loan: only those who joined through a dealer.'
+entities: []
+references:
+  - entity.member
+  - entity.dealer
+  - term.acquisition_channel
+  - rel.member_acquired_through_dealer
+  - rule.report_indirect_members_separately
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.acq_channel_cd = 'IN'
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md
+    quote: These members were never asked to choose Aldermoor, and most hold nothing but the loan.

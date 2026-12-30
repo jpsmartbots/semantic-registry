@@ -1,0 +1,25 @@
+id: entity.branch
+type: entity
+label: Branch
+definition: A physical branch. Every member has one home branch, grouped into regions.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - branches
+  - home branch
+  - location
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.branches (one row per branch; key branch_id)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

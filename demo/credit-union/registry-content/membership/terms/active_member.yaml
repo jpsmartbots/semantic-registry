@@ -1,0 +1,36 @@
+id: term.active_member
+type: business_term
+label: Active Member
+definition: A member with status A and at least one member-initiated transaction, on an account where they are the primary owner, in the last 90 days.
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - active base
+  - engaged membership
+  - active membership
+  - engaged members
+counter_examples:
+  - 'Not status A alone: about one in four open memberships has no member-initiated activity in the last 90 days.'
+  - Dividends, fees and loan payments pulled from another bank do not make a member active.
+  - Activity on an account the person only jointly holds does not count.
+  - Dormant, restricted, closed and charged-off members are never active.
+entities: []
+references:
+  - entity.member
+  - entity.transaction
+  - term.membership_status
+  - term.member_initiated_transaction
+  - rule.active_requires_member_activity
+  - rule.system_transactions_are_not_activity
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY)
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md
+    quote: Status A in the core system means the membership is open. It does not mean the member is active.

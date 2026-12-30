@@ -1,0 +1,47 @@
+id: term.lending_opportunity_tier
+type: business_term
+label: Lending Opportunity Tier
+definition: The rank of a lending-ready household by household deposits.
+domain: membership
+owner: Consumer Lending
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - opportunity tier
+  - lending tier
+  - loan opportunity tier
+counter_examples:
+  - Only lending-ready households have a tier.
+values:
+  - value: '1'
+    label: Priority
+    aliases:
+      - priority
+      - tier 1
+      - top tier
+      - $25,000 or more
+  - value: '2'
+    label: Standard
+    aliases:
+      - standard
+      - tier 2
+      - $10,000 to $24,999
+  - value: '3'
+    label: Nurture
+    aliases:
+      - nurture
+      - tier 3
+      - $5,000 to $9,999
+entities: []
+references:
+  - term.lending_ready_household
+  - term.household_deposits
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'per lending-ready household h: CASE WHEN (SELECT COALESCE(SUM(a.avg_daily_balance_30d), 0) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code JOIN workspace.acu.members hm ON hm.member_id = a.member_id WHERE hm.household_id = h.household_id AND p.product_type_cd = ''DEP'' AND a.status_cd = ''OPEN'') >= 25000 THEN ''1'' WHEN (SELECT COALESCE(SUM(a.avg_daily_balance_30d), 0) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code JOIN workspace.acu.members hm ON hm.member_id = a.member_id WHERE hm.household_id = h.household_id AND p.product_type_cd = ''DEP'' AND a.status_cd = ''OPEN'') >= 10000 THEN ''2'' ELSE ''3'' END'
+provenance:
+  - source: SOP-LND-003 Lending Opportunity Standard (rev 2)
+    ref: sops/SOP-LND-003-lending-opportunity.md

@@ -1,0 +1,27 @@
+id: metric.open_memberships
+type: metric
+label: Open Memberships
+definition: 'The number of open memberships (status A, D or R): the regulatory membership count.'
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - total members
+  - membership count
+  - regulatory member count
+counter_examples:
+  - Not the active base.
+entities: []
+references:
+  - term.open_membership
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT COUNT(*) FROM workspace.acu.members m WHERE m.status_cd IN ('A', 'D', 'R')
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

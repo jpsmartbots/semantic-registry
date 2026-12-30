@@ -1,0 +1,30 @@
+id: rel.member_logged_in
+type: relationship
+label: logged in
+definition: Digital logins made by a member.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: temporal
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.member
+  - entity.digital_login
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: digital_logins.member_id = members.member_id'
+relation:
+  subject: entity.member
+  object: entity.digital_login
+  cardinality: one_to_many
+  directed: true
+  inverse_label: by member
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

@@ -1,0 +1,30 @@
+id: term.indirect_only_member
+type: business_term
+label: Indirect Only Member
+definition: An indirect member with open membership whose product depth is exactly 1 (the dealer-originated auto loan) and who holds no loan originated directly with the credit union.
+domain: membership
+owner: Consumer Lending
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+synonyms:
+  - indirect only
+  - loan-only member
+  - single-service indirect member
+counter_examples:
+  - An indirect member who has opened checking is no longer indirect-only.
+  - 'Not active unless they meet the activity test: loan payments pulled from another bank do not count.'
+entities: []
+references:
+  - term.indirect_member
+  - term.product_depth
+  - entity.loan
+  - rule.indirect_only_is_not_active_by_default
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.acq_channel_cd = 'IN' AND m.status_cd = 'A' AND (SELECT COUNT(DISTINCT p.product_family_cd) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code WHERE a.member_id = m.member_id AND a.status_cd = 'OPEN' AND NOT p.is_membership_share) = 1 AND NOT EXISTS (SELECT 1 FROM workspace.acu.accounts a JOIN workspace.acu.loans ln ON ln.account_id = a.account_id WHERE a.member_id = m.member_id AND a.status_cd = 'OPEN' AND ln.orig_channel_cd = 'D')
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md

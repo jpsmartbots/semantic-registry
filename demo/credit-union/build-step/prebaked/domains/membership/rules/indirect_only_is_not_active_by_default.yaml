@@ -1,0 +1,23 @@
+id: rule.indirect_only_is_not_active_by_default
+type: business_rule
+label: Indirect Only Is Not Active By Default
+definition: An indirect-only member is not an active member unless they meet the activity test. Loan payments pulled from another bank do not count as member activity.
+domain: membership
+owner: Consumer Lending
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - term.indirect_only_member
+  - term.active_member
+  - rule.system_transactions_are_not_activity
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md

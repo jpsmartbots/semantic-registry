@@ -1,0 +1,30 @@
+id: rel.member_home_branch
+type: relationship
+label: home branch
+definition: The branch a member is assigned to for service and outreach.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.member
+  - entity.branch
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: members.home_branch_id = branches.branch_id'
+relation:
+  subject: entity.member
+  object: entity.branch
+  cardinality: many_to_one
+  directed: true
+  inverse_label: serves
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

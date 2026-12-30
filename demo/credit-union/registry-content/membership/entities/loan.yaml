@@ -1,0 +1,24 @@
+id: entity.loan
+type: entity
+label: Loan
+definition: 'The lending detail for a loan account: original amount, how it was originated and days past due.'
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - loans
+  - loan record
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.loans (one row per loan; key account_id (same key as its account))
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

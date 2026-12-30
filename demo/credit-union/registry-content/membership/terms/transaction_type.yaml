@@ -1,0 +1,76 @@
+id: term.transaction_type
+type: business_term
+label: Transaction Type
+definition: The type code on a transaction.
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - txn type
+  - transaction code
+counter_examples: []
+values:
+  - value: DD
+    label: Direct deposit
+    aliases:
+      - direct deposit
+      - payroll
+      - paycheck
+  - value: POS
+    label: Debit card purchase
+    aliases:
+      - card purchase
+      - debit card
+      - point of sale
+      - swipe
+  - value: BP
+    label: Bill payment
+    aliases:
+      - bill pay
+      - bill payment
+  - value: ATM
+    label: ATM withdrawal
+    aliases:
+      - atm
+      - cash withdrawal
+  - value: XFR
+    label: Transfer
+    aliases:
+      - transfer
+  - value: DEP
+    label: Deposit
+    aliases:
+      - deposit
+      - mobile deposit
+      - branch deposit
+  - value: DIV
+    label: Dividend
+    aliases:
+      - dividend
+      - interest paid
+  - value: FEE
+    label: Fee
+    aliases:
+      - fee
+      - service charge
+  - value: LPE
+    label: External loan payment
+    aliases:
+      - loan payment
+      - external loan payment
+      - ach loan payment
+entities: []
+references:
+  - entity.transaction
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.transactions.txn_type_cd
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

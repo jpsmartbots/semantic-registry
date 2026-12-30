@@ -1,0 +1,28 @@
+id: term.member_initiated_transaction
+type: business_term
+label: Member Initiated Transaction
+definition: 'A transaction the member caused: card purchase, ATM withdrawal, bill payment, transfer, deposit, or payroll direct deposit.'
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - member activity
+  - member-initiated activity
+  - member transaction
+counter_examples:
+  - Dividends, interest and fees are system transactions.
+  - A loan payment pulled by ACH from another bank is a system transaction, not member activity.
+entities: []
+references:
+  - entity.transaction
+  - term.transaction_type
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.transactions t WHERE t.initiated_by_cd = 'M'
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

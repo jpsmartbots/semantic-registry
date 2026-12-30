@@ -1,0 +1,32 @@
+id: rel.member_owns_account
+type: relationship
+label: owns (primary)
+definition: The member who is the primary owner of an account. Product depth and activity are credited to the primary owner only.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: authority
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.member
+  - entity.account
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: accounts.member_id = members.member_id'
+relation:
+  subject: entity.member
+  object: entity.account
+  cardinality: one_to_many
+  directed: true
+  inverse_label: primary owner
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

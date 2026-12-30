@@ -1,0 +1,27 @@
+id: metric.total_deposit_balance
+type: metric
+label: Total Deposit Balance
+definition: Total deposits, as the 30-day average daily balance of open deposit accounts.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - total deposits
+  - deposit base
+counter_examples:
+  - Not SUM(current_balance).
+entities: []
+references:
+  - term.deposit_balance
+  - rule.deposits_use_average_daily_balance
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT SUM(a.avg_daily_balance_30d) FROM workspace.acu.accounts a JOIN workspace.acu.products p ON p.product_code = a.product_code WHERE p.product_type_cd = 'DEP' AND a.status_cd = 'OPEN'
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

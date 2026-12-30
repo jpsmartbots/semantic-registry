@@ -1,0 +1,27 @@
+id: entity.household
+type: entity
+label: Household
+definition: Members who share a residence, linked in the core system by a household id. Campaigns are sized and mailed per household.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - households
+  - family unit
+counter_examples:
+  - 'Households are not members: 5,000 member records fall into roughly 3,200 households.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.households (one row per household; key household_id)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

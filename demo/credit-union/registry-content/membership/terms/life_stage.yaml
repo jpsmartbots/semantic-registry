@@ -1,0 +1,60 @@
+id: term.life_stage
+type: business_term
+label: Life Stage
+definition: The member's life-stage segment, stored on the member record and recalculated monthly from age.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - life stage segment
+  - segment
+  - member segment
+  - age segment
+counter_examples:
+  - Generation names (Gen Z, Millennial, Gen X, Boomer) are not segments here.
+  - 'Do not recompute from birth date: use the stored code.'
+values:
+  - value: SO
+    label: Starting Out
+    aliases:
+      - starting out
+      - young adults
+      - early career
+      - 18-29
+  - value: BL
+    label: Building
+    aliases:
+      - building
+      - young families
+      - builders
+      - 30-44
+  - value: ES
+    label: Established
+    aliases:
+      - established
+      - peak earners
+      - mid-life
+      - 45-59
+  - value: RT
+    label: Retirement
+    aliases:
+      - retirement
+      - retirees
+      - seniors
+      - pre-retirees
+      - 60 plus
+entities: []
+references:
+  - entity.member
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members.life_stage_cd
+provenance:
+  - source: SOP-MBR-004 Life-Stage Segmentation Standard (rev 1)
+    ref: sops/SOP-MBR-004-life-stage-segmentation.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

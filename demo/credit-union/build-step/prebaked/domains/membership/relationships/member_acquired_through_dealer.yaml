@@ -1,0 +1,32 @@
+id: rel.member_acquired_through_dealer
+type: relationship
+label: acquired through
+definition: The dealer that originated an indirect member's relationship with the credit union.
+domain: membership
+owner: Enterprise Data Office
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: process
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.member
+  - entity.dealer
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: members.orig_dealer_id = dealers.dealer_id'
+relation:
+  subject: entity.member
+  object: entity.dealer
+  cardinality: many_to_one
+  directed: true
+  inverse_label: originated member
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

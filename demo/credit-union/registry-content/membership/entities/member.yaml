@@ -1,0 +1,29 @@
+id: entity.member
+type: entity
+label: Member
+definition: A person who holds, or has held, a Membership Share Savings account with the credit union. One record per person, whatever their status.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - members
+  - membership
+  - member record
+counter_examples:
+  - 'A member record is not necessarily an active member: closed, dormant and charged-off members keep their record.'
+  - A joint owner on someone else's account is a member only if they hold their own membership share.
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members (one row per member; key member_id)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

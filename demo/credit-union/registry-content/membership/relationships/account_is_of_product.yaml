@@ -1,0 +1,30 @@
+id: rel.account_is_of_product
+type: relationship
+label: is of product
+definition: The product an account was opened under.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.account
+  - entity.product
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: accounts.product_code = products.product_code'
+relation:
+  subject: entity.account
+  object: entity.product
+  cardinality: many_to_one
+  directed: true
+  inverse_label: has accounts
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

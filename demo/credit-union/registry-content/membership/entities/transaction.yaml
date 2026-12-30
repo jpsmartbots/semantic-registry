@@ -1,0 +1,28 @@
+id: entity.transaction
+type: entity
+label: Transaction
+definition: A monetary posting to an account, tagged with its type and with who initiated it (the member or the system).
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: temporal
+synonyms:
+  - transactions
+  - postings
+  - activity
+counter_examples:
+  - 'Not every transaction is member activity: dividends, fees and externally pulled loan payments are system postings.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.transactions (one row per transaction; key txn_id)
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

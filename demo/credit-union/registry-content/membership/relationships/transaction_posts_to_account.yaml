@@ -1,0 +1,30 @@
+id: rel.transaction_posts_to_account
+type: relationship
+label: posts to
+definition: The account a transaction posted to.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: temporal
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.transaction
+  - entity.account
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: transactions.account_id = accounts.account_id'
+relation:
+  subject: entity.transaction
+  object: entity.account
+  cardinality: many_to_one
+  directed: true
+  inverse_label: has transactions
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

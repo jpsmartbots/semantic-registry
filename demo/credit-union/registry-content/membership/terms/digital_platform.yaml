@@ -1,0 +1,46 @@
+id: term.digital_platform
+type: business_term
+label: Digital Platform
+definition: Where a digital login happened.
+domain: membership
+owner: Digital Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - platform
+  - digital channel
+  - device
+counter_examples:
+  - Mobile means IOS or AND together; WEB is not mobile.
+values:
+  - value: IOS
+    label: iPhone app
+    aliases:
+      - iphone
+      - ios
+      - apple
+  - value: AND
+    label: Android app
+    aliases:
+      - android
+  - value: WEB
+    label: Online banking (browser)
+    aliases:
+      - web
+      - online banking
+      - browser
+      - desktop
+entities: []
+references:
+  - entity.digital_login
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.digital_logins.platform_cd
+provenance:
+  - source: SOP-DIG-001 Digital Engagement Standard (rev 2)
+    ref: sops/SOP-DIG-001-digital-engagement.md
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json

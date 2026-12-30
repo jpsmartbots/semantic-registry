@@ -1,0 +1,22 @@
+id: rule.deposits_use_average_daily_balance
+type: business_rule
+label: Deposits Use Average Daily Balance
+definition: Profiling and tiering use the 30-day average daily balance, never the point-in-time balance.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - term.deposit_balance
+  - entity.account
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

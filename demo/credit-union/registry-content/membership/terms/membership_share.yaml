@@ -1,0 +1,28 @@
+id: term.membership_share
+type: business_term
+label: Membership Share
+definition: The Membership Share Savings account every member must hold. A condition of membership, not a product choice.
+domain: membership
+owner: Member Insights
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - share account
+  - base share
+  - membership savings
+  - par share
+counter_examples:
+  - Never counted in product depth.
+entities: []
+references:
+  - entity.product
+  - entity.account
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.products p WHERE p.is_membership_share
+provenance:
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md

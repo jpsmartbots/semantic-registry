@@ -1,0 +1,32 @@
+id: term.digitally_active_member
+type: business_term
+label: Digitally Active Member
+definition: An active member with at least one digital login in the last 30 days, on any platform.
+domain: membership
+owner: Digital Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - digital active
+  - digital user
+  - digitally engaged
+  - online banking user
+  - digitally active
+counter_examples:
+  - Enrolled but never logged in is not digitally active.
+  - Count members, not logins or sessions.
+entities: []
+references:
+  - term.active_member
+  - entity.digital_login
+  - rule.enrolment_is_not_engagement
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.acu.members m WHERE m.status_cd = 'A' AND EXISTS (SELECT 1 FROM workspace.acu.transactions t JOIN workspace.acu.accounts a ON a.account_id = t.account_id WHERE a.member_id = m.member_id AND t.initiated_by_cd = 'M' AND t.txn_date >= CURRENT_DATE - INTERVAL 90 DAY) AND EXISTS (SELECT 1 FROM workspace.acu.digital_logins l WHERE l.member_id = m.member_id AND l.login_date >= CURRENT_DATE - INTERVAL 30 DAY)
+provenance:
+  - source: SOP-DIG-001 Digital Engagement Standard (rev 2)
+    ref: sops/SOP-DIG-001-digital-engagement.md
+    quote: Enrolment is not engagement.

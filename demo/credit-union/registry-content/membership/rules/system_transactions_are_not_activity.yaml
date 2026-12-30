@@ -1,0 +1,23 @@
+id: rule.system_transactions_are_not_activity
+type: business_rule
+label: System Transactions Are Not Activity
+definition: Dividends, interest, fees and loan payments pulled from another institution (initiated_by_cd = 'S') never count as member activity.
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples:
+  - A member whose only activity is an externally pulled loan payment is not active.
+entities: []
+references:
+  - term.member_initiated_transaction
+  - entity.transaction
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

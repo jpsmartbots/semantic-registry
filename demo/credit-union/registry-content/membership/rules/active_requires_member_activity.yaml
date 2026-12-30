@@ -1,0 +1,24 @@
+id: rule.active_requires_member_activity
+type: business_rule
+label: Active Requires Member Activity
+definition: When counting or listing active members, require status A AND a member-initiated transaction in the last 90 days on an account the member primarily owns. Never substitute status A.
+domain: membership
+owner: Member Experience
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples:
+  - 'No exception for new members: a membership opened this month with no transaction is not yet active.'
+entities: []
+references:
+  - term.active_member
+  - term.membership_status
+  - term.member_initiated_transaction
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-001 Member Status and Activity Standard (rev 4)
+    ref: sops/SOP-MBR-001-member-status-and-activity.md

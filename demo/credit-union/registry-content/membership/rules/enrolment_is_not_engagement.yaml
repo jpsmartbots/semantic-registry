@@ -1,0 +1,22 @@
+id: rule.enrolment_is_not_engagement
+type: business_rule
+label: Enrolment Is Not Engagement
+definition: Digital adoption counts members who logged in during the last 30 days, not members who are enrolled. Adoption rate is digitally active members divided by active members.
+domain: membership
+owner: Digital Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - term.digitally_active_member
+  - term.active_member
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-DIG-001 Digital Engagement Standard (rev 2)
+    ref: sops/SOP-DIG-001-digital-engagement.md

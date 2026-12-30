@@ -1,0 +1,23 @@
+id: rule.report_indirect_members_separately
+type: business_rule
+label: Report Indirect Members Separately
+definition: Engagement and growth reporting must show indirect members separately from members acquired through other channels. Dealer program reviews report conversion by originating dealer.
+domain: membership
+owner: Consumer Lending
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - term.indirect_member
+  - term.acquisition_channel
+  - entity.dealer
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-LND-007 Indirect Lending Membership Standard (rev 1)
+    ref: sops/SOP-LND-007-indirect-lending-membership.md

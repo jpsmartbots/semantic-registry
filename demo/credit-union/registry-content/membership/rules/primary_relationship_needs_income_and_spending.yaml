@@ -1,0 +1,24 @@
+id: rule.primary_relationship_needs_income_and_spending
+type: business_rule
+label: Primary Relationship Needs Income And Spending
+definition: A primary relationship member must pass both the income test (direct deposits of $500 or more in 35 days) and the spending test (5 or more card purchases or bill payments in 30 days). PFI rate is primary relationship members divided by active members.
+domain: membership
+owner: Retail Banking
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: decision
+synonyms: []
+counter_examples:
+  - Never divide by open memberships or by all member records.
+entities: []
+references:
+  - term.primary_relationship_member
+  - term.direct_deposit
+  - term.active_member
+target_platforms:
+  - claude
+source_mappings: []
+provenance:
+  - source: SOP-MBR-002 Primary Relationship and Direct Deposit Standard (rev 2)
+    ref: sops/SOP-MBR-002-primary-relationship-and-direct-deposit.md

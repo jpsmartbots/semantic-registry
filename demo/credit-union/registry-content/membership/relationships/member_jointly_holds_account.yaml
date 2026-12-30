@@ -1,0 +1,32 @@
+id: rel.member_jointly_holds_account
+type: relationship
+label: jointly holds
+definition: A second member named as joint owner on an account. Joint ownership does not credit the product or its activity to the joint owner.
+domain: membership
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: authority
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.member
+  - entity.account
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: accounts.joint_member_id = members.member_id'
+relation:
+  subject: entity.member
+  object: entity.account
+  cardinality: one_to_many
+  directed: true
+  inverse_label: joint owner
+provenance:
+  - source: Warehouse profile of workspace.acu (tables, columns, observed values)
+    ref: profiles/workspace.acu.json
+  - source: SOP-MBR-003 Household and Product Depth Standard (rev 3)
+    ref: sops/SOP-MBR-003-household-and-product-depth.md
