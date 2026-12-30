@@ -1,0 +1,29 @@
+id: entity.invoice
+type: entity
+label: Invoice
+definition: The processor's invoice a card payment settles. It is the one identifier both sources carry, so it is what links a settlement to its ledger entry.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: factual
+synonyms:
+  - invoices
+  - invoice number
+  - reference
+counter_examples:
+  - Not the settlement's transaction id, which the ledger never carries.
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.card_settlements.invoice_number = workspace.recon.gl_entries.reference_id (links 56 of 60 settlements)
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: The ledger carries the processor's invoice number as its reference.
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

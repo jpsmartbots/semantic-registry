@@ -1,0 +1,30 @@
+id: rel.settlement_on_card_network
+type: relationship
+label: Settled On
+definition: Each settlement is carried by one card network.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.card_settlement
+  - entity.card_network
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: card_settlements.card_type'
+relation:
+  subject: entity.card_settlement
+  object: entity.card_network
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Carried
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

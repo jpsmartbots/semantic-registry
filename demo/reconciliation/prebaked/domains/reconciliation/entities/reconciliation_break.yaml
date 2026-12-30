@@ -1,0 +1,28 @@
+id: entity.reconciliation_break
+type: entity
+label: Reconciliation Break
+definition: 'A difference between the settlement file and the ledger that reconciliation reports: an amount mismatch, a timing difference, a missing or unsupported entry, or a duplicate posting.'
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: risk
+synonyms:
+  - break
+  - breaks
+  - exception
+  - reconciling item
+counter_examples:
+  - A timing difference is reported but is not an open break.
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'derived: the rows returned by rule.recon_* other than rule.recon_matched'
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: Each record falls into exactly one of these

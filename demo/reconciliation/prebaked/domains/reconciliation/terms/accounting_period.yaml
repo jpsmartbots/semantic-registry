@@ -1,0 +1,27 @@
+id: term.accounting_period
+type: business_term
+label: Accounting Period
+definition: 'The calendar month a record belongs to: the settlement''s transaction date, or the ledger entry''s posting date.'
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+synonyms:
+  - period
+  - posting period
+  - close period
+counter_examples:
+  - Not the date the file was received.
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: strftime(s.transaction_date, '%Y-%m') for settlements; strftime(g.posting_date, '%Y-%m') for ledger entries
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md

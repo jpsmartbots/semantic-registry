@@ -1,0 +1,32 @@
+id: rule.recon_timing_difference
+type: business_rule
+label: Timing Difference
+definition: A settlement whose ledger posting has the same reference and an agreeing amount, but falls in a later accounting period. It clears next month and is reported, not raised.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms:
+  - timing difference
+  - timing break
+  - posted next period
+  - cut-off difference
+counter_examples:
+  - Not an open break.
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+  - rel.settlement_posted_as_gl_entry
+  - term.accounting_period
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT s.transaction_id AS record_id, g.entry_id AS counterpart_id, s.invoice_number AS reference, s.amount AS settled_amount, g.amount AS posted_amount, g.posting_date AS posted_on FROM workspace.recon.card_settlements s JOIN (SELECT *, ROW_NUMBER() OVER (PARTITION BY reference_id ORDER BY entry_id) AS posting_seq FROM workspace.recon.gl_entries) g ON g.reference_id = s.invoice_number AND g.posting_seq = 1 WHERE ABS(s.amount - g.amount) <= 0.01 AND NOT strftime(s.transaction_date, '%Y-%m') = strftime(g.posting_date, '%Y-%m')
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: 'Not an error: it clears next month. Report it, do not raise an exception.'

@@ -1,0 +1,39 @@
+id: term.card_type
+type: business_term
+label: Card Type
+definition: The card network a settlement was made on.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - card brand
+counter_examples: []
+values:
+  - value: visa
+    label: Visa
+    aliases:
+      - visa
+  - value: mastercard
+    label: Mastercard
+    aliases:
+      - mc
+      - master card
+  - value: amex
+    label: American Express
+    aliases:
+      - american express
+      - amex
+entities: []
+references:
+  - entity.card_settlement
+  - entity.card_network
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.card_settlements.card_type
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

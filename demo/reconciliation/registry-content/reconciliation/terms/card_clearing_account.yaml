@@ -1,0 +1,31 @@
+id: term.card_clearing_account
+type: business_term
+label: Card Clearing Account
+definition: The ledger account card settlements are posted to.
+domain: reconciliation
+owner: Finance Operations
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+synonyms:
+  - card clearing
+  - clearing account
+  - account 1100
+counter_examples: []
+values:
+  - value: 1100-CARD-CLEARING
+    label: Card clearing
+    aliases:
+      - '1100'
+      - card clearing
+entities: []
+references:
+  - entity.gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.gl_entries.account_code
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

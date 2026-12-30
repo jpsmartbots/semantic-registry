@@ -1,0 +1,25 @@
+id: entity.finance_operations
+type: entity
+label: Finance Operations
+definition: The team that owns the reconciliation and reviews every open break at month-end close.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: authority
+synonyms:
+  - finance ops
+  - controller
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'not in the warehouse: named by SOP-FIN-012'
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: Reviewed annually by Finance Operations and Internal Audit.

@@ -1,0 +1,30 @@
+id: rel.finance_operations_reviews_break
+type: relationship
+label: Reviews
+definition: Finance Operations reviews each open break.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: authority
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.finance_operations
+  - entity.reconciliation_break
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: none: organisational'
+relation:
+  subject: entity.finance_operations
+  object: entity.reconciliation_break
+  cardinality: one_to_many
+  directed: true
+  inverse_label: Reviewed By
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md

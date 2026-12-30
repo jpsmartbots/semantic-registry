@@ -1,0 +1,32 @@
+id: rel.settlement_settles_invoice
+type: relationship
+label: Settles
+definition: Each settlement settles one invoice.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.card_settlement
+  - entity.invoice
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: card_settlements.invoice_number'
+relation:
+  subject: entity.card_settlement
+  object: entity.invoice
+  cardinality: one_to_one
+  directed: true
+  inverse_label: Settled By
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

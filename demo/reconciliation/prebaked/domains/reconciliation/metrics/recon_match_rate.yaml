@@ -1,0 +1,28 @@
+id: metric.recon_match_rate
+type: metric
+label: Match Rate
+definition: Matched settlements divided by all settlements in the file.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: factual
+synonyms:
+  - match rate
+  - reconciliation rate
+  - auto-match rate
+counter_examples:
+  - Timing differences are not counted as matched.
+entities: []
+references:
+  - rule.recon_matched
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT (SELECT COUNT(*) FROM workspace.recon.card_settlements s JOIN (SELECT *, ROW_NUMBER() OVER (PARTITION BY reference_id ORDER BY entry_id) AS posting_seq FROM workspace.recon.gl_entries) g ON g.reference_id = s.invoice_number AND g.posting_seq = 1 WHERE ABS(s.amount - g.amount) <= 0.01 AND strftime(s.transaction_date, '%Y-%m') = strftime(g.posting_date, '%Y-%m')) * 1.0 / (SELECT COUNT(*) FROM workspace.recon.card_settlements)
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: Matched settlements divided by all settlements in the file.

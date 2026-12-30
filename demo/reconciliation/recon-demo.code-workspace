@@ -1,0 +1,16 @@
+{
+  "folders": [
+    { "name": "registry (~/recon-demo)", "path": "../../../../../../recon-demo" },
+    { "name": "demo kit", "path": "." }
+  ],
+  "settings": {
+    "editor.fontSize": 20,
+    "terminal.integrated.fontSize": 20,
+    "notebook.markup.fontSize": 20,
+    "notebook.output.fontSize": 18,
+    "editor.minimap.enabled": false,
+    "editor.wordWrap": "on",
+    "workbench.startupEditor": "none",
+    "files.exclude": { "**/__pycache__": true, "**/.smartbots": false, "**/.git": true }
+  }
+}

@@ -1,0 +1,25 @@
+id: entity.gl_account
+type: entity
+label: Gl Account
+definition: A general ledger account that entries are posted to.
+domain: reconciliation
+owner: Finance Operations
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - ledger account
+  - gl accounts
+  - account code
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.gl_entries.account_code (no table of its own)
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

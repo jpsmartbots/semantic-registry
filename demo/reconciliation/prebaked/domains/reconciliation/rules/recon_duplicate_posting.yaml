@@ -1,0 +1,31 @@
+id: rule.recon_duplicate_posting
+type: business_rule
+label: Duplicate Posting
+definition: A second or later ledger entry for a reference that is already posted.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms:
+  - duplicate posting
+  - duplicate gl posting
+  - double posting
+  - reposted entry
+counter_examples:
+  - The earliest entry is the posting, not a duplicate.
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+  - rel.settlement_posted_as_gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT g.entry_id AS record_id, s.transaction_id AS counterpart_id, g.reference_id AS reference, g.amount AS posted_amount FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY reference_id ORDER BY entry_id) AS posting_seq FROM workspace.recon.gl_entries) g LEFT JOIN workspace.recon.card_settlements s ON s.invoice_number = g.reference_id WHERE g.posting_seq > 1
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: When the ledger holds more than one entry for a reference, the earliest entry is the posting and every later entry is a duplicate.

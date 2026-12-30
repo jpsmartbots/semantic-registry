@@ -1,0 +1,33 @@
+id: rel.settlement_posted_as_gl_entry
+type: relationship
+label: Posted As
+definition: A settlement and a ledger entry are the same payment when the settlement's invoice number equals the ledger entry's reference.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: process
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: card_settlements.invoice_number = gl_entries.reference_id'
+relation:
+  subject: entity.card_settlement
+  object: entity.gl_entry
+  cardinality: one_to_one
+  directed: true
+  inverse_label: Records
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: A settlement and a ledger entry are the same payment when the settlement's invoice number equals the ledger entry's reference.
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

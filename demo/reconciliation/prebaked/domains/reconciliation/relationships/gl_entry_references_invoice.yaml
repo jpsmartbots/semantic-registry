@@ -1,0 +1,32 @@
+id: rel.gl_entry_references_invoice
+type: relationship
+label: References
+definition: Each ledger entry carries the invoice number as its reference. More than one entry for an invoice is a duplicate posting.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.gl_entry
+  - entity.invoice
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: gl_entries.reference_id'
+relation:
+  subject: entity.gl_entry
+  object: entity.invoice
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Referenced By
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

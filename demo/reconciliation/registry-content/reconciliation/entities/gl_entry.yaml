@@ -1,0 +1,27 @@
+id: entity.gl_entry
+type: entity
+label: Gl Entry
+definition: An entry posted to the general ledger.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: temporal
+synonyms:
+  - gl entries
+  - ledger entry
+  - general ledger entry
+  - journal line
+counter_examples:
+  - 'A ledger entry is not proof a payment settled: it is what accounting recorded.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.gl_entries (one row per ledger entry; key entry_id)
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

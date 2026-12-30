@@ -1,0 +1,26 @@
+id: entity.card_settlement
+type: entity
+label: Card Settlement
+definition: A card payment the card processor reports as settled. One row per payment.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: temporal
+synonyms:
+  - card settlements
+  - settlement
+  - settled card payment
+counter_examples:
+  - 'Not an authorisation: only settled payments appear.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.card_settlements (one row per settlement; key transaction_id)
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

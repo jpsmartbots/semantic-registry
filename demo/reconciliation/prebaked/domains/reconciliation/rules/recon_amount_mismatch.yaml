@@ -1,0 +1,30 @@
+id: rule.recon_amount_mismatch
+type: business_rule
+label: Amount Mismatch
+definition: A settlement whose ledger posting has the same reference but an amount that differs by more than one cent.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms:
+  - amount mismatch
+  - amount break
+  - value mismatch
+counter_examples:
+  - A difference of one cent or less is rounding, not a mismatch.
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+  - rel.settlement_posted_as_gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT s.transaction_id AS record_id, g.entry_id AS counterpart_id, s.invoice_number AS reference, s.amount AS settled_amount, g.amount AS posted_amount, ROUND(s.amount - g.amount, 2) AS difference FROM workspace.recon.card_settlements s JOIN (SELECT *, ROW_NUMBER() OVER (PARTITION BY reference_id ORDER BY entry_id) AS posting_seq FROM workspace.recon.gl_entries) g ON g.reference_id = s.invoice_number AND g.posting_seq = 1 WHERE NOT ABS(s.amount - g.amount) <= 0.01
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: Same reference, amounts differ by more than one cent.

@@ -1,0 +1,30 @@
+id: rel.break_raised_on_gl_entry
+type: relationship
+label: Raised On
+definition: A ledger-side break is raised on the ledger entry it concerns.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: risk
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.reconciliation_break
+  - entity.gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: record_id = gl_entries.entry_id'
+relation:
+  subject: entity.reconciliation_break
+  object: entity.gl_entry
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Has Break
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md

@@ -1,0 +1,25 @@
+id: entity.merchant
+type: entity
+label: Merchant
+definition: The business a card payment was made to.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - merchants
+  - payee
+counter_examples:
+  - 'Identified by name only: there is no merchant id in either source.'
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: workspace.recon.card_settlements.merchant_name (no table of its own)
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

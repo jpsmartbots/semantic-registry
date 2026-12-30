@@ -1,0 +1,30 @@
+id: rel.gl_entry_posted_to_account
+type: relationship
+label: Posted To
+definition: Each ledger entry is posted to one ledger account.
+domain: reconciliation
+owner: Finance Operations
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms: []
+counter_examples: []
+entities: []
+references:
+  - entity.gl_entry
+  - entity.gl_account
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'join: gl_entries.account_code'
+relation:
+  subject: entity.gl_entry
+  object: entity.gl_account
+  cardinality: many_to_one
+  directed: true
+  inverse_label: Holds
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json

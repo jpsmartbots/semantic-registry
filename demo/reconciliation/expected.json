@@ -1,0 +1,8 @@
+{
+  "rule.recon_matched": 51,
+  "rule.recon_amount_mismatch": ["TXN-0012", "TXN-0028", "TXN-0044"],
+  "rule.recon_timing_difference": ["TXN-0022", "TXN-0038"],
+  "rule.recon_missing_in_ledger": ["TXN-0007", "TXN-0019", "TXN-0033", "TXN-0051"],
+  "rule.recon_ledger_without_settlement": ["GL-0058", "GL-0059"],
+  "rule.recon_duplicate_posting": ["GL-0052"]
+}

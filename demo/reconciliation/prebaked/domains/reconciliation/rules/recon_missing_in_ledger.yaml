@@ -1,0 +1,29 @@
+id: rule.recon_missing_in_ledger
+type: business_rule
+label: Missing In Ledger
+definition: A settlement with no ledger entry for its reference.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms:
+  - missing in ledger
+  - missing in gl
+  - unposted settlement
+counter_examples: []
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+  - rel.settlement_posted_as_gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT s.transaction_id AS record_id, s.invoice_number AS reference, s.amount AS settled_amount FROM workspace.recon.card_settlements s WHERE NOT EXISTS (SELECT 1 FROM workspace.recon.gl_entries g WHERE g.reference_id = s.invoice_number)
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: A settlement with no ledger entry for its reference.

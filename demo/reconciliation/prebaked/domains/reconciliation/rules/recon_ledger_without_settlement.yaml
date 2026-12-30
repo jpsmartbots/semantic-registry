@@ -1,0 +1,30 @@
+id: rule.recon_ledger_without_settlement
+type: business_rule
+label: Ledger Without Settlement
+definition: A ledger entry whose reference appears on no settlement.
+domain: reconciliation
+owner: Finance Operations
+version: 0.1.0
+effective_date: 2026-12-01
+status: draft
+kind: decision
+synonyms:
+  - ledger without settlement
+  - gl without settlement
+  - gl only
+  - unsupported ledger entry
+counter_examples: []
+entities: []
+references:
+  - entity.card_settlement
+  - entity.gl_entry
+  - rel.settlement_posted_as_gl_entry
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: SELECT g.entry_id AS record_id, g.reference_id AS reference, g.amount AS posted_amount FROM workspace.recon.gl_entries g WHERE NOT EXISTS (SELECT 1 FROM workspace.recon.card_settlements s WHERE s.invoice_number = g.reference_id)
+provenance:
+  - source: SOP-FIN-012 Card Settlement to General Ledger Reconciliation (rev 3)
+    ref: sops/SOP-FIN-012-card-settlement-reconciliation.md
+    quote: A ledger entry whose reference appears on no settlement.

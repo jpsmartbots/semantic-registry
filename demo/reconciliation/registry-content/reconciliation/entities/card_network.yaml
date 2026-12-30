@@ -1,0 +1,25 @@
+id: entity.card_network
+type: entity
+label: Card Network
+definition: The card network a payment was settled on.
+domain: reconciliation
+owner: Enterprise Data Office
+version: 1.0.0
+effective_date: 2026-12-01
+status: approved
+kind: factual
+synonyms:
+  - card network
+  - card networks
+  - card scheme
+counter_examples: []
+entities: []
+references: []
+target_platforms:
+  - claude
+source_mappings:
+  - platform: warehouse
+    ref: 'workspace.recon.card_settlements.card_type (values: see term.card_type)'
+provenance:
+  - source: Warehouse profile of workspace.recon
+    ref: profiles/workspace.recon.json
