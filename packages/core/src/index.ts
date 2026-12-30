@@ -12,3 +12,4 @@ export * from "./graph.js";
 export * from "./validate.js";
 export * from "./plan.js";
 export * from "./test-runner.js";
+export * from "./authoring.js";

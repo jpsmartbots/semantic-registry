@@ -1,6 +1,7 @@
 {
   "name": "@smartbots/registry-core",
   "version": "0.1.0",
+  "private": true,
   "description": "Schema, validation, dependency graph, and plan engine for the SmartBots semantic context registry",
   "license": "MIT",
   "type": "module",
