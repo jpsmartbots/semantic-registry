@@ -123,7 +123,7 @@ export function buildMcpServer(holder: SnapshotHolder, opts: McpOptions = {}): M
         },
       },
       async (args) => {
-        const r = await runQuery({ root: holder.current.root, db: opts.db }, args);
+        const r = await runQuery({ root: holder.current.root, db: opts.db, registryVersion: holder.current.fingerprint }, args);
         return wrap({}, r);
       },
     );

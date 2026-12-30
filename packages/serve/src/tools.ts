@@ -75,7 +75,16 @@ export interface Resolution {
   via: "id" | "lexicon" | "fuzzy" | "none";
 }
 
-/** id -> exact lexicon -> fuzzy (token containment). Never guesses on ties. */
+/**
+ * id -> exact lexicon -> fuzzy. Never guesses on ties.
+ *
+ * Fuzzy accepts a query that is part of a known name ("org_hier" -> "org hierarchy"),
+ * or a known name that makes up nearly all of the query (a plural, "active employees").
+ * It does NOT accept a longer phrase merely because it contains a known name:
+ * "indirect member" is a different concept from "member", and answering with
+ * "member" would be a guess. Those fall through to a miss with suggestions.
+ */
+const FUZZY_COVERAGE = 0.8;
 export function resolveName(snap: ServeSnapshot, name: string, types?: string[]): Resolution {
   const typeOk = (id: string) => !types || types.includes(snap.byId.get(id)?.type ?? "");
   if (snap.byId.has(name) && typeOk(name)) return { ids: [name], via: "id" };
@@ -87,7 +96,7 @@ export function resolveName(snap: ServeSnapshot, name: string, types?: string[])
   if (!q) return { ids: [], via: "none" };
   const fuzzy: string[] = [];
   for (const [key, ids] of snap.lexicon) {
-    if (key.includes(q) || q.includes(key)) {
+    if (key.includes(q) || (q.includes(key) && key.length >= q.length * FUZZY_COVERAGE)) {
       for (const id of ids) if (typeOk(id) && !fuzzy.includes(id)) fuzzy.push(id);
     }
   }

@@ -1,6 +1,7 @@
 {
   "name": "@smartbots/registry-serve",
   "version": "0.1.0",
+  "private": true,
   "description": "Serve the registry to agents: deterministic semantic tools (bootstrap/define/resolve_value/neighborhood/metric/search) over MCP and REST",
   "license": "MIT",
   "type": "module",

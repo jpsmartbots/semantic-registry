@@ -49,6 +49,8 @@ export interface QueryRunnerOptions {
   db?: string;
   /** Injectable for tests. */
   client?: Pick<DatabricksClient, "execute">;
+  /** Version of the registry snapshot serving this call; recorded in the audit log. */
+  registryVersion?: string;
 }
 
 export interface RunQueryInput {
@@ -126,11 +128,11 @@ export async function runQuery(opts: QueryRunnerOptions, input: RunQueryInput): 
   try {
     result = await client.execute(v.sql!);
   } catch (e) {
-    audit(opts.root, { sql: v.sql, derived_from: input.derived_from, error: (e as Error).message });
+    audit(opts.root, { registry_version: opts.registryVersion, sql: v.sql, derived_from: input.derived_from, error: (e as Error).message });
     return { ok: false, error: (e as Error).message, sql: v.sql };
   }
 
-  audit(opts.root, { sql: v.sql, derived_from: input.derived_from, rows: result.rows.length });
+  audit(opts.root, { registry_version: opts.registryVersion, sql: v.sql, derived_from: input.derived_from, rows: result.rows.length });
   return {
     ok: true,
     sql: v.sql,

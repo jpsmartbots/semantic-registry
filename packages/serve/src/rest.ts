@@ -1,5 +1,7 @@
+import { timingSafeEqual } from "node:crypto";
 import express from "express";
-import type { Express, Request } from "express";
+import type { Express, NextFunction, Request, Response } from "express";
+import { hasErrors, loadRegistry } from "@smartbots/registry-core";
 import { buildSnapshot } from "./snapshot.js";
 import type { ServeSnapshot } from "./snapshot.js";
 import * as tools from "./tools.js";
@@ -11,6 +13,9 @@ export interface ServeAppOptions {
   query?: boolean;
   /** Local DuckDB file for the query tool (offline engine); default Databricks. */
   db?: string;
+  /** Shared secret clients must send as `Authorization: Bearer <token>`
+   * (like Redis `requirepass`). Unset = no auth (fine on localhost only). */
+  token?: string;
 }
 
 /** Mutable holder so /reload can hot-swap the snapshot without restarting. */
@@ -19,15 +24,42 @@ export interface SnapshotHolder {
   reload(): ServeSnapshot;
 }
 
+/**
+ * Startup serves whatever loads (there is no "last good" yet). A *reload* is
+ * stricter: a registry with load errors (a YAML file saved mid-edit, a schema
+ * violation) is refused and the previous snapshot stays live, so an agent never
+ * sees a definition vanish because of a broken save.
+ */
 export function createHolder(root: string): SnapshotHolder {
   const holder: SnapshotHolder = {
     current: buildSnapshot(root),
     reload() {
+      const loaded = loadRegistry(root);
+      if (hasErrors(loaded.problems)) {
+        const why = loaded.problems
+          .filter((p) => p.severity === "error")
+          .slice(0, 3)
+          .map((p) => `${p.file ?? p.objectId ?? "registry"}: ${p.message}`)
+          .join("; ");
+        throw new Error(`registry has errors — not reloaded: ${why}`);
+      }
       holder.current = buildSnapshot(root);
       return holder.current;
     },
   };
   return holder;
+}
+
+/** Constant-time bearer-token check; /healthz stays open for liveness probes. */
+function requireToken(token: string) {
+  const expected = Buffer.from(token);
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (req.path === "/healthz") return next();
+    const m = /^Bearer\s+(.+)$/i.exec(req.get("authorization") ?? "");
+    const given = Buffer.from(m?.[1] ?? "");
+    if (given.length === expected.length && timingSafeEqual(given, expected)) return next();
+    res.status(401).json({ error: "unauthorized: send `Authorization: Bearer <token>`" });
+  };
 }
 
 function scopeOf(req: Request): tools.ScopeOpts {
@@ -44,6 +76,7 @@ function scopeOf(req: Request): tools.ScopeOpts {
 export function createServeApp(root: string, opts: ServeAppOptions = {}): { app: Express; holder: SnapshotHolder } {
   const holder = createHolder(root);
   const app = express();
+  if (opts.token) app.use(requireToken(opts.token));
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/healthz", (_req, res) => {
@@ -56,8 +89,12 @@ export function createServeApp(root: string, opts: ServeAppOptions = {}): { app:
   });
 
   app.post("/api/reload", (_req, res) => {
-    const snap = holder.reload();
-    res.json({ ok: true, registry_version: snap.fingerprint, loaded_at: snap.loadedAt });
+    try {
+      const snap = holder.reload();
+      res.json({ ok: true, registry_version: snap.fingerprint, loaded_at: snap.loadedAt });
+    } catch (e) {
+      res.status(409).json({ ok: false, error: (e as Error).message, registry_version: holder.current.fingerprint });
+    }
   });
 
   app.post("/api/tools/:name", (req, res) => {
@@ -106,7 +143,7 @@ export function createServeApp(root: string, opts: ServeAppOptions = {}): { app:
           }
           if (!body.sql) return res.status(400).json({ error: "sql is required" });
           return runQuery(
-            { root, db: opts.db },
+            { root, db: opts.db, registryVersion: snap.fingerprint },
             { sql: String(body.sql), derived_from: body.derived_from as string[], limit: body.limit as number },
           ).then((r) => res.status(r.ok ? 200 : 400).json(tools.envelope(snap, resolvedScope, r)));
         default:
