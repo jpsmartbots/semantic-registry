@@ -1,6 +1,7 @@
 {
   "name": "@smartbots/adapter-glean",
   "version": "0.1.0",
+  "private": true,
   "description": "Publishes the registry as a governed glossary + Glean indexing documents for search grounding",
   "license": "MIT",
   "type": "module",

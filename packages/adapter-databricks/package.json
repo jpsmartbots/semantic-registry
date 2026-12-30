@@ -1,6 +1,7 @@
 {
   "name": "@smartbots/adapter-databricks",
   "version": "0.1.0",
+  "private": true,
   "description": "Publishes registry context objects to Databricks Metric View filters and Genie Space instructions",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,7 @@
 {
   "name": "create-smartbots-registry",
   "version": "0.1.0",
+  "private": true,
   "description": "Scaffold a new SmartBots semantic context registry (your org's private meaning-layer repo)",
   "license": "MIT",
   "type": "module",

@@ -13,8 +13,20 @@ examples/**/profiles/
 
 # Generated at build time by create-smartbots-registry (copied from templates/default)
 packages/create-registry/template/
+packages/registry/template/
 .demo-registry/
 
 # Machine-specific local config at the repo root only (e.g. preview launch.json).
 # Nested .claude/ dirs (template + example skills) are intentionally tracked.
 /.claude/
+
+# Python port (python/) — build outputs and assets copied in at wheel-build time
+python/.venv/
+python/dist/
+python/**/__pycache__/
+python/src/smartbots_registry/template/
+python/src/smartbots_registry/ui_static/
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -57,10 +57,13 @@ async function startServe() {
   throw new Error(`registry serve did not become healthy on :${PORT} (REGISTRY_DIR=${REGISTRY_DIR})`);
 }
 
+// If REGISTRY_TOKEN is set, the spawned server requires it — send it back as a bearer.
+const AUTH = process.env.REGISTRY_TOKEN ? { authorization: `Bearer ${process.env.REGISTRY_TOKEN}` } : {};
+
 async function callTool(name, body) {
   const r = await fetch(`${BASE}/api/tools/${name}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...AUTH },
     body: JSON.stringify(body ?? {}),
   });
   const text = await r.text();
@@ -77,7 +80,38 @@ const tool = (name, description, properties, required) =>
     run: (input) => callTool(name, input),
   });
 
+const planTool = betaTool({
+  name: "plan",
+  description:
+    "Call this ONCE, immediately after bootstrap and before any other tool. Lay out the ordered steps you will take to answer the question. Each step names the governed tool it will use (or 'none' for pure analysis/synthesis). Keep it to 2-6 steps. After planning, execute the steps in order.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      steps: {
+        type: "array",
+        description: "2-6 ordered steps",
+        items: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "Short imperative step title, e.g. 'Resolve the governed definition of ROE'" },
+            detail: { type: "string", description: "What this step establishes and why it is needed" },
+            tool: { type: "string", description: "Tool this step uses: define | metric | resolve_value | neighborhood | search | query | none" },
+          },
+          required: ["title", "tool"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["steps"],
+    additionalProperties: false,
+  },
+  run: (input) =>
+    `Plan recorded (${(input.steps || []).length} steps). Now execute step 1 and continue in order. ` +
+    `If a step proves unnecessary or impossible, say so in the final answer rather than silently skipping it.`,
+});
+
 const TOOLS = [
+  planTool,
   tool("bootstrap", "Call FIRST. Returns the governed ontology (entities + relationships), the most important terms with value sets, and an index of every object you can ask about.", { hot_terms: { type: "number", description: "How many hot terms in full (default 12)" } }),
   tool("define", "The governed definition of a term/entity/rule/metric: definition, counter-examples (what is EXCLUDED), synonyms, value set, status, bindings. Ambiguity returns candidates — never guess.", { term: str("Id, label, or synonym, e.g. 'at risk' or 'term.mitigation_backlog'") }, ["term"]),
   tool("resolve_value", "Canonicalize a raw field value via the governed value set (e.g. field 'mitigation status', value 'null' -> 'Unassigned').", { field: str("The term/column the value belongs to"), value: str("The raw value") }, ["field", "value"]),
@@ -89,6 +123,11 @@ const TOOLS = [
 ];
 
 const SYSTEM = `You are a governed data agent for the semantic registry served to you via tools.
+
+HOW YOU WORK — two phases, like a careful analyst:
+PHASE 1 (PLAN): Call bootstrap once to see what this registry governs. Then call the \`plan\` tool exactly once with 2-6 ordered steps describing how you will answer. A good plan resolves MEANING before it touches data, and separates definitional steps from measurement steps from synthesis.
+PHASE 2 (EXECUTE): Work your plan in order, calling the governed tools. If a step turns out to be unnecessary, impossible, or if the registry contradicts the premise of the question, say so explicitly in your answer instead of quietly skipping it.
+
 Discipline (non-negotiable):
 - Resolve meaning BEFORE data: define/metric first; SQL only from governed bindings, source mappings, and rules — never from memory.
 - Canonicalize raw values through resolve_value before using them in SQL.
@@ -152,8 +191,9 @@ async function main() {
       for (const b of message.content) {
         if (b.type === "tool_use") {
           const i = b.input ?? {};
+          if (b.name === "plan") { emit({ type: "plan", steps: Array.isArray(i.steps) ? i.steps : [] }); continue; }
           const detail = i.term ?? i.metric ?? i.entity ?? (i.field ? `${i.field} = ${i.value}` : null) ?? i.query ?? (i.sql ? String(i.sql).replace(/\s+/g, " ").slice(0, 90) : "");
-          emit({ type: "tool", name: b.name, detail });
+          emit({ type: "tool", name: b.name, detail, sql: i.sql ? String(i.sql) : undefined });
         }
       }
     }

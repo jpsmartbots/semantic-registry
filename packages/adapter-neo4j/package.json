@@ -1,6 +1,7 @@
 {
   "name": "@smartbots/adapter-neo4j",
   "version": "0.1.0",
+  "private": true,
   "description": "Publishes the registry ontology (entities + relationships) to a Neo4j graph schema",
   "license": "MIT",
   "type": "module",

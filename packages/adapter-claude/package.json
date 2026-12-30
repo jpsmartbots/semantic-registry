@@ -1,6 +1,7 @@
 {
   "name": "@smartbots/adapter-claude",
   "version": "0.1.0",
+  "private": true,
   "description": "Publishes registry context objects to Claude skill context blocks and MCP tool specs",
   "license": "MIT",
   "type": "module",

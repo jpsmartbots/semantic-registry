@@ -10,8 +10,6 @@
     "publish:context": "registry publish"
   },
   "dependencies": {
-    "@smartbots/registry-cli": "^0.1.0",
-    "@smartbots/adapter-claude": "^0.1.0",
-    "@smartbots/adapter-databricks": "^0.1.0"
+    "@smartbots/registry": "^0.1.0"
   }
 }

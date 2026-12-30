@@ -1,0 +1,50 @@
+{
+  "name": "@smartbots/registry",
+  "version": "0.1.0",
+  "description": "SmartBots semantic context registry: author and govern business meaning, and serve it to AI agents as a context engine (REST + MCP)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/lib.js",
+  "types": "./dist/lib.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lib.d.ts",
+      "import": "./dist/lib.js"
+    }
+  },
+  "bin": {
+    "registry": "./dist/index.js"
+  },
+  "files": ["dist", "template"],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/copy-assets.mjs",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "commander": "^12.1.0",
+    "express": "^4.21.2",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.6.1",
+    "zod": "^3.24.1"
+  },
+  "optionalDependencies": {
+    "@duckdb/node-api": "1.5.5-r.4"
+  },
+  "devDependencies": {
+    "@smartbots/adapter-claude": "workspace:*",
+    "@smartbots/adapter-databricks": "workspace:*",
+    "@smartbots/adapter-glean": "workspace:*",
+    "@smartbots/adapter-neo4j": "workspace:*",
+    "@smartbots/registry-cli": "workspace:*",
+    "@smartbots/registry-core": "workspace:*",
+    "@smartbots/registry-serve": "workspace:*",
+    "@smartbots/registry-ui": "workspace:*"
+  }
+}

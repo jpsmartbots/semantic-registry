@@ -168,12 +168,50 @@ LLM-over-data: supplying an authored semantic layer improves answer accuracy by
 [~3×](https://arxiv.org/html/2405.11706v1) versus raw schemas.)
 
 ```bash
-registry serve                 # REST on http://localhost:7000
+registry serve                 # REST on http://127.0.0.1:7000 (this machine only)
 registry serve --mcp           # the same tools as an MCP server on stdio
 
 # Attach to Claude Code / Claude Desktop (any MCP-capable agent works):
 claude mcp add semantic-registry -- registry serve --mcp
+
+# Expose it to other machines — require a bearer token, like Redis `requirepass`:
+REGISTRY_TOKEN=<long-random-secret> registry serve --host 0.0.0.0
 ```
+
+Think `redis-server`: the engine is a long-running in-memory index; each lookup is
+a hash-map hit or a bounded graph walk (sub-millisecond on localhost). It **reloads
+itself** when a registry file changes on disk (a merge, a pull, a save), and refuses
+a reload that would serve a broken registry — the last good snapshot stays live.
+Every response carries the `registry_version` that answered. `--no-watch` turns
+auto-reload off; `POST /api/reload` forces one.
+
+### Programmatic use (build time + run time)
+
+The same package is a library. `Registry` writes governed objects at build time
+(the same YAML `registry new` creates — still reviewed in git); `ContextClient`
+is the runtime client for a running server:
+
+```js
+import { Registry, ContextClient } from "@smartbots/registry";
+
+// build time — e.g. in a CI step or a setup script
+const reg = Registry.init("./acme-registry", { org: "Acme", domain: "hr" });
+reg.add({
+  type: "business_term", name: "active_employee", domain: "hr",
+  definition: "An employee on active payroll as of the reporting date.",
+  synonyms: ["headcount"], counter_examples: ["Contractors", "Interns"],
+});
+const { ok, problems } = reg.validate();
+
+// run time — from an agent, a job, anything
+const ctx = new ContextClient({ url: "http://127.0.0.1:7000", token: process.env.REGISTRY_TOKEN });
+const def = await ctx.define("headcount");             // governed definition, never a guess
+const v   = await ctx.resolveValue("employment type", "permanent"); // -> full_time
+const hit = await ctx.search("employee", { types: ["business_term"] });
+```
+
+`reg.serve({ port, host, token })` starts the engine in-process when you don't want
+a separate `registry serve`.
 
 ### The tools (same over MCP and REST)
 
@@ -250,14 +288,21 @@ and browse it — all governed in git.
 
 ### 0. Get the `registry` command
 
-The packages aren't on npm yet, so build this repo and link the CLI onto your PATH:
+`@smartbots/registry` is a **private** npm package: one install, one `registry`
+command, one library. You'll be sent a read-only access token; set it once, then
+install like any package:
 
 ```bash
-git clone https://github.com/jpsmartbots/semantic-registry.git
-cd semantic-registry
-pnpm install && pnpm build
-cd packages/cli && npm link && cd ../..     # now `registry` works anywhere
+npm config set //registry.npmjs.org/:_authToken=<your-token>
+npm install -g @smartbots/registry
 registry --help                              # commands + a quick-start footer
+```
+
+Working on this repo instead? Build it and link the bundle onto your PATH:
+
+```bash
+pnpm install && pnpm build
+cd packages/registry && npm link && cd ../..   # now `registry` works anywhere
 ```
 
 ### 1. See a working registry (2-minute tour)
@@ -288,15 +333,15 @@ cat dist/neo4j/schema.cypher                   # graph schema constraints
 
 ### 2. Build your own from scratch
 
-Scaffold a private registry with the **`create-smartbots-registry`** command — it
-creates the folder and lays down everything: `registry.config.yaml` +
-`adapters.config.yaml`, `domains/`, `tests/`, and `.claude/skills/` (the
-`semantic-authoring` + `semantic-discovery` skills). Don't hand-roll the folder
-with `mkdir` — you'd lose the skills and config the scaffolder provides.
+Scaffold a private registry with **`registry init`** — it creates the folder and
+lays down everything: `registry.config.yaml` + `adapters.config.yaml`, `domains/`,
+`tests/`, and `.claude/skills/` (the `semantic-authoring` + `semantic-discovery`
+skills). Don't hand-roll the folder with `mkdir` — you'd lose the skills and
+config the scaffolder provides.
 
 ```bash
 cd ~
-create-smartbots-registry acme-registry --org "Acme"   # creates the whole tree
+registry init acme-registry --org "Acme" --domain hr   # creates the whole tree
 cd acme-registry
 pnpm install        # installs the framework (pins @smartbots/*)
 git init -q         # your registry is its own private repo
@@ -588,9 +633,16 @@ same source, so everyone agrees on what an entity means and how it joins:
 
 ```bash
 pnpm install
-pnpm build       # build all packages
+pnpm build       # build all packages (incl. the publishable bundle in packages/registry)
 pnpm test        # unit + adapter + CLI integration tests
 ```
+
+Only **`packages/registry`** is published. It bundles `cli`, `core`, `serve`, the
+adapters and the UI server into one `dist/index.js` (CLI) + `dist/lib.js`
+(library), and ships the scaffold template; the other packages are `private`
+workspace internals. Release: bump the version in `packages/registry/package.json`,
+then `cd packages/registry && pnpm publish` (the `prepack` hook builds it;
+`publishConfig.access` is `restricted`).
 
 ## Roadmap (deliberately deferred)
 

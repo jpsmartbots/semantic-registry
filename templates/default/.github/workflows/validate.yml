@@ -14,7 +14,11 @@ jobs:
         with:
           node-version: 20
           cache: pnpm
+          registry-url: https://registry.npmjs.org
+          scope: "@smartbots"
       - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # read-only token for the private @smartbots/registry package
       - run: pnpm registry validate
       - run: pnpm registry test
       - run: pnpm registry plan
